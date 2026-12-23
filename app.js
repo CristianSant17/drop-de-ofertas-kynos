@@ -476,13 +476,9 @@ function ligarCarrossel() {
   const slides = $("#slides");
   const total = slides.children.length;
   $("#car-dots").innerHTML = Array.from({ length: total }, (_, i) =>
-    `<button type="button" data-dot="${i}" class="${i === 0 ? "ativo" : ""}" aria-label="Slide ${i + 1}"></button>`).join("");
+    `<span data-dot="${i}" class="${i === 0 ? "ativo" : ""}"></span>`).join("");
   const ir = (i) => slides.scrollTo({ left: i * slides.clientWidth, behavior: "smooth" });
   const atual = () => Math.round(slides.scrollLeft / slides.clientWidth);
-  $("#car-prev").addEventListener("click", () => ir((atual() - 1 + total) % total));
-  $("#car-next").addEventListener("click", () => ir((atual() + 1) % total));
-  $("#car-dots").querySelectorAll("[data-dot]").forEach((d) =>
-    d.addEventListener("click", () => ir(Number(d.dataset.dot))));
   slides.addEventListener("scroll", () => {
     const i = atual();
     $("#car-dots").querySelectorAll("[data-dot]").forEach((d, j) => d.classList.toggle("ativo", i === j));
@@ -575,6 +571,13 @@ async function init() {
         const doBanco = (await r.json()).map(normalizar);
         const links = new Set(ofertas.map((o) => o.link));
         ofertas = [...doBanco.filter((o) => !links.has(o.link)), ...ofertas];
+      }
+      const ro = await fetch(cfg.url + "/rest/v1/ofertas_ocultas?select=link", {
+        headers: { apikey: cfg.publishableKey, Authorization: "Bearer " + cfg.publishableKey },
+      });
+      if (ro.ok) {
+        const ocultos = new Set((await ro.json()).map((o) => o.link));
+        ofertas = ofertas.filter((o) => !ocultos.has(o.link));
       }
     }
   } catch { /* banco fora do ar: site segue com o ofertas.json */ }

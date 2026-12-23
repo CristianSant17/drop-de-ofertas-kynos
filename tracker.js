@@ -124,6 +124,11 @@ async function carregar() {
       ...o, precoAntigo: o.preco_antigo, freteGratis: o.frete_gratis, criadoEm: o.criado_em,
     })), ...ofertas];
   } catch { /* sem banco, segue só com o ofertas.json */ }
+  try {
+    const ocultas = await api("ofertas_ocultas?select=link");
+    const ocultos = new Set(ocultas.map((o) => o.link));
+    ofertas = ofertas.filter((o) => !ocultos.has(o.link));
+  } catch { /* sem lista de ocultas, segue */ }
   ofertas = ofertas.filter((o) => o.status !== "invalida" && o.status !== "expirada");
   postagens = posts;
 }

@@ -147,3 +147,28 @@ create policy "admin gerencia ofertas" on public.ofertas_site
   for all to authenticated using (public.eh_admin()) with check (public.eh_admin());
 grant select on public.ofertas_site to anon, authenticated;
 grant insert, update, delete on public.ofertas_site to authenticated;
+
+-- Gerenciamento pelo dashboard (2026-12-23): apagar produtos e registros
+create table if not exists public.ofertas_ocultas (
+  link text primary key,
+  criado_em timestamptz not null default now()
+);
+alter table public.ofertas_ocultas enable row level security;
+drop policy if exists "ocultas leitura publica" on public.ofertas_ocultas;
+create policy "ocultas leitura publica" on public.ofertas_ocultas
+  for select to anon, authenticated using (true);
+drop policy if exists "admin gerencia ocultas" on public.ofertas_ocultas;
+create policy "admin gerencia ocultas" on public.ofertas_ocultas
+  for all to authenticated using (public.eh_admin()) with check (public.eh_admin());
+grant select on public.ofertas_ocultas to anon, authenticated;
+grant insert, update, delete on public.ofertas_ocultas to authenticated;
+
+drop policy if exists "admin apaga postagens" on public.postagens;
+create policy "admin apaga postagens" on public.postagens
+  for delete to authenticated using (public.eh_admin());
+grant delete on public.postagens to authenticated;
+
+drop policy if exists "admin apaga lancamentos" on public.lancamentos;
+create policy "admin apaga lancamentos" on public.lancamentos
+  for delete to authenticated using (public.eh_admin());
+grant delete on public.lancamentos to authenticated;
