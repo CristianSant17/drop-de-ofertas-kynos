@@ -243,7 +243,7 @@ async function copiarComFoto(o) {
     } catch {
       await navigator.clipboard.write([new ClipboardItem({ "image/png": png })]);
     }
-    toast("Foto + legenda copiadas! No WhatsApp Web, cola no canal (Ctrl+V) e cola de novo na legenda.");
+    toast("Foto + legenda copiadas! Cola no app do WhatsApp no PC (Ctrl+V) e cola de novo na legenda.");
   } catch (e) {
     if (e?.name === "AbortError") return;
     console.warn(e);
@@ -330,11 +330,10 @@ function render() {
       <section class="missao">
         <div style="flex:1;min-width:240px">
           <h2>Tua missão: ${cats.length ? esc(cats.join(" · ")) : "todas as categorias"}</h2>
-          <p>Abre o WhatsApp Web, aperta “Copiar foto + legenda”, cola no canal (Ctrl+V na foto e de novo na legenda) e aperta “Confirmado, já enviei” — o produto sai da fila e vai pra seção de já enviados.</p>
+          <p>No celular, aperta “Enviar foto + legenda”, escolhe o WhatsApp e o canal, envia e aperta “Confirmado, já enviei” — o produto sai da fila e vai pra seção de já enviados.</p>
           <div class="progresso"><div style="width:${minhaFila.length ? Math.round(feitas / minhaFila.length * 100) : 0}%"></div></div>
           <p>${feitas} de ${minhaFila.length} enviadas</p>
         </div>
-        <a class="btn btn-whats" href="https://web.whatsapp.com/" target="_blank" rel="noopener">${icon("chat")} Abrir WhatsApp Web</a>
       </section>
 
       <section class="toolbar" style="margin-top:16px">
