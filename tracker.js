@@ -198,36 +198,60 @@ async function copiarTexto(o) {
   toast("Texto copiado! Cola no WhatsApp e depois aperta \u201cConfirmado, já enviei\u201d.");
 }
 
+async function baixarFoto(o) {
+  let blob;
+  try { blob = await (await fetch(o.imagem)).blob(); }
+  catch { blob = await (await fetch("https://wsrv.nl/?url=" + encodeURIComponent(o.imagem) + "&output=jpg")).blob(); }
+  if (!blob.type.startsWith("image/")) throw new Error("foto inválida");
+  const ext = blob.type.includes("png") ? "png" : blob.type.includes("webp") ? "webp" : "jpg";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "drop-" + o.id.slice(0, 40) + "." + ext;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  return blob;
+}
+
 async function copiarComFoto(o) {
   const texto = textoWhats(o);
   if (!o.imagem) return copiarTexto(o);
-  try {
-    let blob;
-    try { blob = await (await fetch(o.imagem)).blob(); }
-    catch { blob = await (await fetch("https://wsrv.nl/?url=" + encodeURIComponent(o.imagem) + "&output=png")).blob(); }
-    if (!blob.type.startsWith("image/")) throw new Error("foto inválida");
-    const arquivo = new File([blob], "produto.png", { type: blob.type });
-    if (navigator.canShare?.({ files: [arquivo] })) {
-      await navigator.share({ files: [arquivo], text: texto });
-      toast("Foto + legenda prontas. Depois aperta \u201cConfirmado, já enviei\u201d.");
-      return;
+  const celular = window.matchMedia("(pointer: coarse)").matches;
+  if (celular && navigator.canShare) {
+    try {
+      const blob = await baixarFotoBlob(o);
+      const arquivo = new File([blob], "produto.jpg", { type: blob.type });
+      if (navigator.canShare({ files: [arquivo] })) {
+        await navigator.share({ files: [arquivo], text: texto });
+        toast("Foto + legenda prontas. Depois aperta \u201cConfirmado, já enviei\u201d.");
+        return;
+      }
+    } catch (e) {
+      if (e?.name === "AbortError") return;
+      console.warn(e);
     }
-    const bmp = await createImageBitmap(blob);
-    const canvas = document.createElement("canvas");
-    canvas.width = bmp.width; canvas.height = bmp.height;
-    canvas.getContext("2d").drawImage(bmp, 0, 0);
-    const png = await new Promise((res) => canvas.toBlob(res, "image/png"));
-    await navigator.clipboard.write([new ClipboardItem({
-      "image/png": png,
-      "text/plain": new Blob([texto], { type: "text/plain" }),
-    })]);
-    toast("Foto + texto copiados! Cola no canal: a foto entra, aí cola de novo na legenda.");
+  }
+  // PC: caminho que não buga — legenda copiada (texto puro) + foto baixada pra anexar
+  try { await navigator.clipboard.writeText(texto); }
+  catch {
+    const ta = document.createElement("textarea");
+    ta.value = texto; document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); ta.remove();
+  }
+  try {
+    await baixarFoto(o);
+    toast("Legenda copiada e foto baixada! No canal: anexa a foto e cola a legenda (Ctrl+V).");
   } catch (e) {
-    if (e?.name === "AbortError") return;
     console.warn(e);
-    await copiarTexto(o);
+    toast("Legenda copiada! A foto abriu numa aba: salva ela e anexa no canal.");
     window.open(o.imagem, "_blank");
   }
+}
+
+async function baixarFotoBlob(o) {
+  try { return await (await fetch(o.imagem)).blob(); }
+  catch { return await (await fetch("https://wsrv.nl/?url=" + encodeURIComponent(o.imagem) + "&output=jpg")).blob(); }
 }
 
 async function confirmarEnviado(o) {
@@ -268,10 +292,9 @@ function render() {
         ${o.preco != null ? `<div class="preco"><small>R$</small> ${moeda(o.preco).replace("R$", "").trim()}</div>` : ""}
         ${o.cupom?.codigo ? `<div class="cupom-card">${icon("ticket")} Cupom ${esc(o.cupom.codigo)}</div>` : ""}
         <div class="card-acoes">
-          ${enviada
-            ? `<button class="btn-sec" data-copiar="${esc(o.id)}" type="button">${icon("copy")} Copiar de novo</button>`
-            : `<button class="btn btn-laranja" data-copiar="${esc(o.id)}" type="button">${icon("copy")} Copiar com foto</button>
-               <button class="btn btn-whats" data-confirmar="${esc(o.id)}" type="button">${icon("check")} Confirmado, já enviei</button>`}
+          <button class="btn btn-laranja" data-copiar="${esc(o.id)}" type="button">${icon("copy")} Foto + legenda</button>
+          <button class="btn-sec" data-legenda="${esc(o.id)}" type="button">Só copiar legenda</button>
+          ${enviada ? "" : `<button class="btn btn-whats" data-confirmar="${esc(o.id)}" type="button">${icon("check")} Confirmado, já enviei</button>`}
           <a class="btn-sec" href="${esc(o.link)}" target="_blank" rel="noopener sponsored">Ver na loja</a>
         </div>
       </div>
@@ -291,7 +314,7 @@ function render() {
       <section class="missao">
         <div style="flex:1;min-width:240px">
           <h2>Tua missão: ${cats.length ? esc(cats.join(" · ")) : "todas as categorias"}</h2>
-          <p>Copia com foto, cola no canal do WhatsApp e aperta “Confirmado, já enviei” — o produto sai da fila e vai pra seção de já enviados.</p>
+          <p>Aperta “Foto + legenda”, anexa a foto no canal, cola a legenda e aperta “Confirmado, já enviei” — o produto sai da fila e vai pra seção de já enviados.</p>
           <div class="progresso"><div style="width:${minhaFila.length ? Math.round(feitas / minhaFila.length * 100) : 0}%"></div></div>
           <p>${feitas} de ${minhaFila.length} enviadas</p>
         </div>
@@ -334,6 +357,7 @@ function render() {
   document.querySelector("#periodo").onchange = (e) => { filtros.periodo = e.target.value; render(); };
   document.querySelector("#ordem").onchange = (e) => { filtros.ordem = e.target.value; render(); };
   document.querySelectorAll("[data-copiar]").forEach((b) => b.onclick = () => copiarComFoto(ofertas.find((o) => o.id === b.dataset.copiar)));
+  document.querySelectorAll("[data-legenda]").forEach((b) => b.onclick = () => copiarTexto(ofertas.find((o) => o.id === b.dataset.legenda)));
   document.querySelectorAll("[data-confirmar]").forEach((b) => b.onclick = () => confirmarEnviado(ofertas.find((o) => o.id === b.dataset.confirmar)));
 }
 
