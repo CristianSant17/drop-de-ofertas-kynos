@@ -73,3 +73,15 @@ divulgar só nos canais cadastrados e identificar com `#publi`.
 Limites honestos: a API oficial do Mercado Livre exige token OAuth e a loja bloqueia
 robô em parte das páginas — quando a leitura falha, a oferta entra com os dados do
 texto colado e `revisao: true`. Comentários individuais não são coletados.
+
+## Equipe, responsáveis e validade automática
+
+- `equipe` no `ofertas.json` define quem cuida de cada categoria
+  (ex.: Cristian = tech/gamer, Carioca = Casa Tech). O tracker atribui o
+  responsável automaticamente e a fila filtra por "minhas categorias".
+- Cada admin escolhe o nome no tracker; ao marcar postada, fica registrado
+  quem postou e quando. "Sincronizar quem postou" gera blocos `POSTAGEM|...`
+  pra colar na inbox — o robô grava em `postagens` (o GitHub é o banco grátis).
+- Filtros de período (3h/5h/1 dia/1 semana) e validade no site e no tracker.
+- `scripts/revalidar.mjs` roda a cada 6h no Actions: confere preço/status,
+  marca oferta inválida/expirada, cupom vencido e guarda histórico de preço.

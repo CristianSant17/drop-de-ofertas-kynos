@@ -34,6 +34,8 @@ const estado = {
   freteGratis: false,
   soFavoritos: false,
   soPendentes: false,
+  periodoHoras: null,
+  mostrarInvalidas: false,
   ordenar: "relevancia",
 };
 
@@ -77,6 +79,8 @@ function normalizar(o) {
     avaliacoes: o.avaliacoes ?? null,
     parcelas: o.parcelas || "",
     destaque: !!o.destaque,
+    status: o.status || "valida",
+    responsavel: o.responsavel || "",
     data: o.data || "",
     criadoEm: o.criadoEm || "",
   };
@@ -114,6 +118,8 @@ function passa(o) {
   if (e.freteGratis && !o.freteGratis) return false;
   if (e.soFavoritos && !favoritos().includes(o.id)) return false;
   if (e.soPendentes && postadas().includes(o.id)) return false;
+  if (!e.mostrarInvalidas && (o.status === "invalida" || o.status === "expirada")) return false;
+  if (e.periodoHoras && o.criadoEm && (Date.now() - new Date(o.criadoEm)) > e.periodoHoras * 3600000) return false;
   return true;
 }
 function ordenarLista(lista) {
@@ -129,7 +135,7 @@ function ordenarLista(lista) {
 function filtrando() {
   const e = estado;
   return !!(e.busca || e.categorias.size || e.lojas.size || e.precoMin !== null || e.precoMax !== null
-    || e.descontoMin || e.freteGratis || e.soFavoritos || e.soPendentes
+    || e.descontoMin || e.freteGratis || e.soFavoritos || e.soPendentes || e.periodoHoras || e.mostrarInvalidas
     || Object.values(e.atributos).some((s) => s.size));
 }
 
@@ -151,6 +157,7 @@ function cardHTML(o) {
     <div class="card-img">${o.imagem ? `<img src="${esc(o.imagem)}" alt="${esc(o.titulo)}" loading="lazy">` : `<div class="sem-img">${icon(ICONE_CATEGORIA[o.categoria] || "bag")}</div>`}</div>
     <div class="card-body">
       <span class="loja-badge ${esc(loja.classe)}">${esc(loja.nome)}</span>
+      ${o.status === "invalida" || o.status === "expirada" ? `<span class="loja-badge" style="background:#fee2e2;color:#991b1b">${o.status}</span>` : ""}
       <h3>${esc(o.titulo)}</h3>
       ${estrelas(o)}
       ${attrs ? `<div class="atributos">${esc(attrs)}</div>` : ""}
@@ -219,9 +226,10 @@ function renderFeed() {
 
   /* vitrine: seções por categoria */
   let html = "";
-  if (cupons.length) {
+  const cuponsAtivos = cupons.filter((c) => c.status !== "expirado");
+  if (cuponsAtivos.length) {
     html += `<section class="secao"><div class="secao-head"><h2>${icon("ticket")} Cupons ativos</h2></div>
-      <div class="cupons">${cupons.map((c) => `<div class="cupom-box">
+      <div class="cupons">${cuponsAtivos.map((c) => `<div class="cupom-box">
         <button type="button" class="cupom-codigo grande" data-cupom="${esc(c.codigo)}">${esc(c.codigo)} ⧉</button>
         <p>${esc(c.descricao || "")}</p>
         ${c.linkAtivar ? `<a href="${esc(c.linkAtivar)}" target="_blank" rel="noopener sponsored">Ativar cupom ›</a>` : ""}
@@ -295,6 +303,12 @@ function renderFiltros() {
     <div class="filtro-grupo"><h3>Desconto mínimo</h3>
       ${[0, 10, 30, 50].map((d) => `<label><input type="radio" name="desconto" value="${d}" ${estado.descontoMin === d ? "checked" : ""}> ${d === 0 ? "Qualquer desconto" : d + "% OFF ou mais"}</label>`).join("")}
     </div>
+    <div class="filtro-grupo"><h3>Período</h3>
+      ${[[null,"Qualquer época"],[3,"Últimas 3 horas"],[5,"Últimas 5 horas"],[24,"Último dia"],[168,"Última semana"]].map(([h,r]) => `<label><input type="radio" name="periodo" value="${h ?? ""}" ${estado.periodoHoras === h ? "checked" : ""}> ${r}</label>`).join("")}
+    </div>
+    <div class="filtro-grupo"><h3>Validade</h3>
+      <label><input type="checkbox" id="f-invalidas" ${estado.mostrarInvalidas ? "checked" : ""}> Mostrar expiradas/inválidas</label>
+    </div>
     <div class="filtro-grupo"><h3>Extras</h3>
       <label><input type="checkbox" id="f-frete" ${estado.freteGratis ? "checked" : ""}> Frete grátis</label>
       <label><input type="checkbox" id="f-favoritos" ${estado.soFavoritos ? "checked" : ""}> Só favoritos</label>
@@ -324,6 +338,9 @@ function renderFiltros() {
   pM.addEventListener("change", aplicarPreco);
   $("#filtros").querySelectorAll("input[name=desconto]").forEach((r) =>
     r.addEventListener("change", () => { estado.descontoMin = Number(r.value); render(); }));
+  $("#filtros").querySelectorAll("input[name=periodo]").forEach((r) =>
+    r.addEventListener("change", () => { estado.periodoHoras = r.value === "" ? null : Number(r.value); render(); }));
+  $("#f-invalidas").addEventListener("change", (e) => { estado.mostrarInvalidas = e.target.checked; render(); });
   $("#f-frete").addEventListener("change", (e) => { estado.freteGratis = e.target.checked; render(); });
   $("#f-favoritos").addEventListener("change", (e) => { estado.soFavoritos = e.target.checked; render(); });
   $("#f-pendentes").addEventListener("change", (e) => { estado.soPendentes = e.target.checked; render(); });
@@ -379,6 +396,7 @@ function limparFiltros() {
   estado.precoMin = estado.precoMax = null;
   estado.descontoMin = 0;
   estado.freteGratis = estado.soFavoritos = estado.soPendentes = false;
+  estado.periodoHoras = null; estado.mostrarInvalidas = false;
   render();
 }
 

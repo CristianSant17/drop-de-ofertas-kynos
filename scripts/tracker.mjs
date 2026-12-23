@@ -185,6 +185,9 @@ async function processarBloco(bloco, existentes) {
     avaliacao: meta?.avaliacao || undefined,
     avaliacoes: meta?.avaliacoes || undefined,
     obs: cupom?.descricao || "",
+    responsavel: undefined,
+    status: "valida",
+    ultimaVerificacao: agora.toISOString(),
     data: agora.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" }),
     criadoEm: agora.toISOString(),
     revisao: (!titulo || (precoTexto ?? meta?.preco) == null || !meta?.imagem) ? true : undefined,
@@ -199,10 +202,25 @@ async function main() {
   const lista = Array.isArray(dados) ? { ofertas: dados } : dados;
   lista.ofertas = lista.ofertas || [];
   lista.cupons = lista.cupons || [];
+  lista.postagens = lista.postagens || [];
+  const responsavelDe = (categoria) =>
+    (lista.equipe || []).find((m) => (m.categorias || []).includes(categoria))?.nome || "";
 
   const relatorio = { executadoEm: new Date().toISOString(), blocos: blocos.length, adicionadas: [], cupons: [], duplicadas: [], ignorados: [] };
   for (const bloco of blocos) {
+    const postagem = bloco.match(/^POSTAGEM\|([^|]+)\|([^|]+)\|(\S+)/m);
+    if (postagem) {
+      const [, ofertaId, quem, quando] = postagem;
+      if (!lista.postagens.some((x) => x.ofertaId === ofertaId && x.quem === quem)) {
+        lista.postagens.unshift({ ofertaId, quem, quando });
+        const oferta = lista.ofertas.find((o) => o.id === ofertaId);
+        if (oferta) oferta.postadaPor = quem;
+        relatorio.adicionadas.push("postagem: " + ofertaId + " por " + quem);
+      }
+      continue;
+    }
     const r = await processarBloco(bloco, lista.ofertas);
+    if (r.tipo === "oferta") r.oferta.responsavel = responsavelDe(r.oferta.categoria) || undefined;
     if (r.tipo === "oferta") { lista.ofertas.unshift(r.oferta); relatorio.adicionadas.push(r.oferta.titulo); }
     else if (r.tipo === "cupons") {
       for (const c of r.cupons) {

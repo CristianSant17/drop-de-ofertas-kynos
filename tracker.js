@@ -6,6 +6,19 @@ const postadas = () => { try { return JSON.parse(localStorage.getItem("drop:post
 
 let ofertas = [];
 let cupons = [];
+let equipe = [];
+let postagensRemotas = [];
+const filtrosFila = { categoria: "minhas", periodoHoras: null, status: "validas", busca: "" };
+const adminAtual = () => localStorage.getItem("drop:admin") || equipe[0]?.nome || "Cristian";
+const registroLocal = () => { try { return JSON.parse(localStorage.getItem("drop:registro") || "[]"); } catch { return []; } };
+function responsavelDe(o) {
+  return o.responsavel || equipe.find((m) => (m.categorias || []).includes(o.categoria))?.nome || "sem responsável";
+}
+function todasPostagens() {
+  const mapa = new Map();
+  [...postagensRemotas, ...registroLocal()].forEach((x) => mapa.set(x.ofertaId + "|" + x.quem, x));
+  return [...mapa.values()].sort((a, b) => (b.quando || "").localeCompare(a.quando || ""));
+}
 
 function analisarTexto(texto) {
   const urls = [...texto.matchAll(/https?:\/\/[^\s<>"')\]]+/gi)].map((m) => m[0]);
@@ -57,7 +70,7 @@ function textoWhats(o) {
 }
 function textoCupons() {
   const linhas = ["#publi 🔥 *CUPONS DE DESCONTO NO MERCADO LIVRE*", ""];
-  for (const c of cupons) {
+  for (const c of cupons.filter((x) => x.status !== "expirado")) {
     linhas.push("🎟️ *" + c.codigo + "*");
     if (c.descricao) linhas.push("⚠️ " + c.descricao);
     linhas.push("");
@@ -69,12 +82,41 @@ function textoCupons() {
 }
 
 function filaDoDia() {
-  const hoje = new Date().toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
-  const deHoje = ofertas.filter((o) => o.data === hoje);
-  const base = deHoje.length ? deHoje : ofertas.slice(0, 15);
-  return [...base].sort((a, b) => (a.criadoEm || "").localeCompare(b.criadoEm || ""));
+  const minhas = equipe.find((m) => m.nome === adminAtual())?.categorias || [];
+  return ofertas.filter((o) => {
+    if (filtrosFila.categoria === "minhas" && minhas.length && !minhas.includes(o.categoria)) return false;
+    if (filtrosFila.categoria !== "minhas" && filtrosFila.categoria !== "todas" && o.categoria !== filtrosFila.categoria) return false;
+    if (filtrosFila.periodoHoras && o.criadoEm && (Date.now() - new Date(o.criadoEm)) > filtrosFila.periodoHoras * 3600000) return false;
+    if (filtrosFila.status === "validas" && (o.status === "invalida" || o.status === "expirada")) return false;
+    if (filtrosFila.status === "invalidas" && o.status !== "invalida" && o.status !== "expirada") return false;
+    if (filtrosFila.busca && !(o.titulo + " " + o.categoria).toLowerCase().includes(filtrosFila.busca.toLowerCase())) return false;
+    return true;
+  }).sort((a, b) => (a.criadoEm || "").localeCompare(b.criadoEm || ""));
+}
+function renderChipsFila() {
+  const cats = ["minhas", "todas", ...new Set(ofertas.map((o) => o.categoria))];
+  $("#chips-categoria").innerHTML = cats.map((c) =>
+    `<button type="button" class="chip-filtro ${filtrosFila.categoria === c ? "ativo" : ""}" data-chip-cat="${esc(c)}">${c === "minhas" ? "Minhas categorias (" + esc(adminAtual()) + ")" : c === "todas" ? "Todas" : esc(c)}</button>`).join("");
+  const periodos = [[null, "Qualquer época"], [3, "Últimas 3h"], [5, "Últimas 5h"], [24, "Último dia"], [168, "Última semana"]];
+  $("#chips-periodo").innerHTML = periodos.map(([h, r]) =>
+    `<button type="button" class="chip-filtro ${filtrosFila.periodoHoras === h ? "ativo" : ""}" data-chip-periodo="${h ?? ""}">${r}</button>`).join("");
+  const status = [["validas", "Válidas"], ["invalidas", "Expiradas/inválidas"], ["todas", "Todas"]];
+  $("#chips-status").innerHTML = status.map(([v, r]) =>
+    `<button type="button" class="chip-filtro ${filtrosFila.status === v ? "ativo" : ""}" data-chip-status="${v}">${r}</button>`).join("");
+  document.querySelectorAll("[data-chip-cat]").forEach((b) => b.addEventListener("click", () => { filtrosFila.categoria = b.dataset.chipCat; renderFila(); }));
+  document.querySelectorAll("[data-chip-periodo]").forEach((b) => b.addEventListener("click", () => { filtrosFila.periodoHoras = b.dataset.chipPeriodo === "" ? null : Number(b.dataset.chipPeriodo); renderFila(); }));
+  document.querySelectorAll("[data-chip-status]").forEach((b) => b.addEventListener("click", () => { filtrosFila.status = b.dataset.chipStatus; renderFila(); }));
+}
+function renderPostagens() {
+  const lista = todasPostagens();
+  $("#lista-postagens").innerHTML = lista.length ? lista.slice(0, 20).map((x) => {
+    const o = ofertas.find((y) => y.id === x.ofertaId);
+    return `<div>${esc(new Date(x.quando).toLocaleString("pt-BR"))} — <strong>${esc(x.quem)}</strong> postou ${esc(o?.titulo || x.ofertaId)}</div>`;
+  }).join("") : "Nenhuma postagem registrada ainda.";
 }
 function renderFila() {
+  renderChipsFila();
+  renderPostagens();
   const fila = filaDoDia();
   const feitas = postadas();
   const pendentes = fila.filter((o) => !feitas.includes(o.id));
@@ -89,7 +131,7 @@ function renderFila() {
       ${o.imagem ? `<img src="${esc(o.imagem)}" alt="">` : `<div class="fila-sem">${icon("bag")}</div>`}
       <div class="info">
         <h3>${i + 1}. ${esc(o.titulo)}</h3>
-        <span>${o.preco != null ? moeda(o.preco) : "preço a revisar"}${o.cupom ? " · cupom: " + esc(o.cupom.codigo || o.cupom.descricao) : ""}${o.revisao ? " · revisar" : ""}</span>
+        <span class="resp-badge">${esc(responsavelDe(o))}</span> <span>${esc(o.categoria)} · ${o.preco != null ? moeda(o.preco) : "preço a revisar"}${o.cupom ? " · cupom: " + esc(o.cupom.codigo || o.cupom.descricao) : ""}${o.revisao ? " · revisar" : ""}</span>
       </div>
       <button class="btn btn-laranja" data-copiar-fila="${esc(o.id)}" type="button">${icon("copy")} Copiar</button>
       <button class="btn-sec ${feita ? "feito" : ""}" data-postei-fila="${esc(o.id)}" type="button">${feita ? icon("check") + " Postada" : "Marcar postada"}</button>
@@ -103,6 +145,11 @@ function renderFila() {
     let lista = postadas();
     lista = lista.includes(b.dataset.posteiFila) ? lista.filter((id) => id !== b.dataset.posteiFila) : [...lista, b.dataset.posteiFila];
     localStorage.setItem("drop:postadas", JSON.stringify(lista));
+    if (!feitas.includes(b.dataset.posteiFila)) {
+      const reg = registroLocal();
+      reg.unshift({ ofertaId: b.dataset.posteiFila, quem: adminAtual(), quando: new Date().toISOString() });
+      localStorage.setItem("drop:registro", JSON.stringify(reg));
+    }
     renderFila();
   }));
 }
@@ -113,7 +160,21 @@ async function init() {
     const dados = await r.json();
     ofertas = Array.isArray(dados) ? dados : (dados.ofertas || []);
     cupons = Array.isArray(dados) ? [] : (dados.cupons || []);
+    equipe = Array.isArray(dados) ? [] : (dados.equipe || []);
+    postagensRemotas = Array.isArray(dados) ? [] : (dados.postagens || []);
   } catch { ofertas = []; cupons = []; }
+  const sel = $("#admin-atual");
+  sel.innerHTML = (equipe.length ? equipe : [{ nome: "Cristian" }]).map((m) =>
+    `<option value="${esc(m.nome)}" ${m.nome === adminAtual() ? "selected" : ""}>${esc(m.nome)}</option>`).join("");
+  sel.addEventListener("change", () => { localStorage.setItem("drop:admin", sel.value); renderFila(); });
+  $("#busca-fila").addEventListener("input", (e) => { filtrosFila.busca = e.target.value.trim(); renderFila(); });
+  $("#sincronizar-postagens").addEventListener("click", () => {
+    const pendentes = registroLocal().filter((x) =>
+      !postagensRemotas.some((r) => r.ofertaId === x.ofertaId && r.quem === x.quem));
+    if (!pendentes.length) { toast("Nada novo pra sincronizar"); return; }
+    copiar(pendentes.map((x) => `POSTAGEM|${x.ofertaId}|${x.quem}|${x.quando}`).join("\n---\n") + "\n---\n",
+      "Registro copiado! Cola na inbox do GitHub e salva.");
+  });
   renderFila();
 
   $("#analisar").addEventListener("click", () => {

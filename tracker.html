@@ -24,6 +24,9 @@
     .progresso{height:12px;background:#e5e7eb;border-radius:999px;overflow:hidden;margin:12px 0}
     .progresso div{height:100%;background:var(--whats);transition:width .3s}
     .passos{line-height:1.7;color:#333}
+    .chip-filtro{border:1px solid var(--border);background:#fff;border-radius:999px;padding:7px 14px;font-weight:700}
+    .chip-filtro.ativo{background:var(--ink);color:#fdba74;border-color:var(--ink)}
+    .resp-badge{background:#ffedd5;color:#9a3412;border-radius:999px;padding:2px 9px;font-size:.78rem;font-weight:800}
     code{background:#f3f4f6;padding:2px 6px;border-radius:6px}
   </style>
 </head>
@@ -55,13 +58,25 @@
     <section class="painel" id="fila">
       <h2>Fila do dia — ordem pra postar no canal</h2>
       <p class="mini">Ofertas de hoje (ou as mais recentes), na ordem certa. Copia, cola no canal, marca como postada e vai pra próxima — sem repetir.</p>
+      <div class="botoes" style="align-items:center">
+        <label>Quem tá postando:
+          <select id="admin-atual" style="padding:9px;border-radius:8px;border:1px solid var(--border);font:inherit"></select>
+        </label>
+        <input id="busca-fila" type="search" placeholder="Buscar na fila..." style="flex:1;min-width:180px;padding:10px;border-radius:8px;border:1px solid var(--border);font:inherit">
+      </div>
+      <div class="botoes" id="chips-categoria"></div>
+      <div class="botoes" id="chips-periodo"></div>
+      <div class="botoes" id="chips-status"></div>
       <div class="progresso"><div id="progresso-barra" style="width:0%"></div></div>
       <p id="progresso-texto" class="mini"></p>
       <div class="botoes">
         <button class="btn btn-laranja" id="copiar-proxima" type="button"><span data-icon="copy"></span> Copiar próxima da fila</button>
         <button class="btn" id="copiar-cupons" type="button" style="background:#131921;color:#fff"><span data-icon="ticket"></span> Copiar post de cupons</button>
+        <button class="btn" id="sincronizar-postagens" type="button" style="background:#374151;color:#fff">Sincronizar quem postou</button>
       </div>
       <div id="lista-fila"></div>
+      <h3 style="margin-top:22px">Registro de postagens</h3>
+      <div id="lista-postagens" class="mini">Nenhuma postagem registrada ainda.</div>
     </section>
   </main>
 
