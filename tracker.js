@@ -14,6 +14,32 @@ const registroLocal = () => { try { return JSON.parse(localStorage.getItem("drop
 function responsavelDe(o) {
   return o.responsavel || equipe.find((m) => (m.categorias || []).includes(o.categoria))?.nome || "sem responsável";
 }
+const canalAtual = () => document.querySelector("#canal-atual")?.value || "whatsapp";
+async function supabasePostagens() {
+  const cfg = window.DROP_SUPABASE;
+  if (!cfg?.url || !cfg?.publishableKey) return [];
+  try {
+    const r = await fetch(cfg.url + "/rest/v1/postagens?select=oferta_id,quem,canal,acao,quando&order=quando.desc&limit=200", {
+      headers: { apikey: cfg.publishableKey, Authorization: "Bearer " + cfg.publishableKey },
+    });
+    if (!r.ok) return [];
+    return (await r.json()).map((x) => ({ ofertaId: x.oferta_id, quem: x.quem, canal: x.canal, acao: x.acao, quando: x.quando }));
+  } catch { return []; }
+}
+async function registrarSupabase(ofertaId, acao) {
+  const cfg = window.DROP_SUPABASE;
+  if (!cfg?.url || !cfg?.publishableKey) return;
+  try {
+    await fetch(cfg.url + "/rest/v1/postagens", {
+      method: "POST",
+      headers: {
+        apikey: cfg.publishableKey, Authorization: "Bearer " + cfg.publishableKey,
+        "Content-Type": "application/json", Prefer: "resolution=ignore-duplicates",
+      },
+      body: JSON.stringify({ oferta_id: ofertaId, quem: adminAtual(), canal: canalAtual(), acao }),
+    });
+  } catch { /* registro local continua valendo */ }
+}
 function todasPostagens() {
   const mapa = new Map();
   [...postagensRemotas, ...registroLocal()].forEach((x) => mapa.set(x.ofertaId + "|" + x.quem, x));
@@ -111,7 +137,7 @@ function renderPostagens() {
   const lista = todasPostagens();
   $("#lista-postagens").innerHTML = lista.length ? lista.slice(0, 20).map((x) => {
     const o = ofertas.find((y) => y.id === x.ofertaId);
-    return `<div>${esc(new Date(x.quando).toLocaleString("pt-BR"))} — <strong>${esc(x.quem)}</strong> postou ${esc(o?.titulo || x.ofertaId)}</div>`;
+    return `<div>${esc(new Date(x.quando).toLocaleString("pt-BR"))} — <strong>${esc(x.quem)}</strong> ${x.acao === "copiou" ? "copiou" : "postou"} no ${esc(x.canal || "whatsapp")}: ${esc(o?.titulo || x.ofertaId)}</div>`;
   }).join("") : "Nenhuma postagem registrada ainda.";
 }
 function renderFila() {
@@ -139,7 +165,7 @@ function renderFila() {
   }).join("");
   document.querySelectorAll("[data-copiar-fila]").forEach((b) => b.addEventListener("click", () => {
     const o = ofertas.find((x) => x.id === b.dataset.copiarFila);
-    if (o) copiar(textoWhats(o), "Post copiado! Cola no canal.");
+    if (o) { copiar(textoWhats(o), "Post copiado! Cola no canal."); registrarSupabase(o.id, "copiou"); }
   }));
   document.querySelectorAll("[data-postei-fila]").forEach((b) => b.addEventListener("click", () => {
     let lista = postadas();
@@ -149,6 +175,7 @@ function renderFila() {
       const reg = registroLocal();
       reg.unshift({ ofertaId: b.dataset.posteiFila, quem: adminAtual(), quando: new Date().toISOString() });
       localStorage.setItem("drop:registro", JSON.stringify(reg));
+      registrarSupabase(b.dataset.posteiFila, "postou");
     }
     renderFila();
   }));
@@ -162,6 +189,7 @@ async function init() {
     cupons = Array.isArray(dados) ? [] : (dados.cupons || []);
     equipe = Array.isArray(dados) ? [] : (dados.equipe || []);
     postagensRemotas = Array.isArray(dados) ? [] : (dados.postagens || []);
+    postagensRemotas = [...postagensRemotas, ...(await supabasePostagens())];
   } catch { ofertas = []; cupons = []; }
   const sel = $("#admin-atual");
   sel.innerHTML = (equipe.length ? equipe : [{ nome: "Cristian" }]).map((m) =>
