@@ -181,6 +181,7 @@ function ligarCards(raiz) {
 
 /* ---------- feed ---------- */
 function renderFeed() {
+  requestAnimationFrame(() => window.__reveal?.());
   const feed = $("#feed");
   const lista = ordenarLista(ofertas.filter(passa));
 
@@ -513,6 +514,19 @@ async function carregarAnuncios() {
   } catch { /* sem anúncio, sem problema */ }
 }
 
+function ligarReveal() {
+  window.__reveal = ligarRevealInterno;
+  ligarRevealInterno();
+}
+function ligarRevealInterno() {
+  const io = new IntersectionObserver((entradas) => {
+    entradas.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("visivel"); io.unobserve(e.target); } });
+  }, { threshold: 0.08 });
+  document.querySelectorAll(".secao,.cat-tile,.cupom-box,.anuncio-card").forEach((el) => {
+    el.classList.add("reveal"); io.observe(el);
+  });
+}
+
 async function init() {
   lerURL();
   try {
@@ -546,6 +560,7 @@ async function init() {
 
   ligarCarrossel();
   carregarAnuncios();
+  ligarReveal();
   render();
   renderFavoritos();
 }

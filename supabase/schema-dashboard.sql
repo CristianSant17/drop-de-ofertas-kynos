@@ -90,3 +90,23 @@ grant insert, update, delete on public.anuncios to authenticated;
 grant insert, update, delete on public.equipe to authenticated;
 grant usage, select on sequence public.lancamentos_id_seq to authenticated;
 grant usage, select on sequence public.anuncios_id_seq to authenticated;
+
+-- Admin lê os cliques dos anúncios no dashboard
+drop policy if exists "admin le cliques" on public.anuncio_cliques;
+create policy "admin le cliques" on public.anuncio_cliques
+  for select to authenticated using (public.eh_admin());
+grant select on public.anuncio_cliques to authenticated;
+
+-- Missão da equipe no tracker: categorias de cada pessoa (vazio = todas)
+alter table public.perfis add column if not exists categorias text[] not null default '{}';
+update public.perfis set categorias = array['Monitores','Periféricos','Áudio','PC Gamer','Celulares','Games']
+  where nome = 'Cristian' and categorias = '{}';
+
+-- Quem copia no tracker registra com o próprio nome do perfil aprovado
+drop policy if exists "postagens registro da equipe" on public.postagens;
+create policy "postagens registro da equipe" on public.postagens
+  for insert to anon, authenticated
+  with check (
+    exists (select 1 from public.equipe e where e.nome = quem)
+    or quem = public.meu_nome()
+  );

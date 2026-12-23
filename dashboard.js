@@ -171,10 +171,11 @@ async function telaDashboard() {
         <td>${l.pago ? "" : `<button class="mini" data-pagar="${l.id}" type="button">Marcar pago</button>`}</td></tr>`).join("") || '<tr><td colspan="8" class="muted">Nenhum lançamento.</td></tr>'}</tbody></table>
     </section>
 
-    <section class="panel"><h2>Equipe e acesso ao dashboard</h2>
-      <table><thead><tr><th>Nome</th><th>E-mail</th><th>Papel</th><th>Parte (%)</th><th>Acesso</th><th></th></tr></thead>
+    <section class="panel"><h2>Equipe, missão e acesso</h2>
+      <table><thead><tr><th>Nome</th><th>E-mail</th><th>Papel</th><th>Missão no tracker (categorias)</th><th>Parte (%)</th><th>Acesso</th><th></th></tr></thead>
       <tbody>${perfis.map((p) => `<tr><td><strong>${esc(p.nome)}</strong></td><td>${esc(p.email)}</td>
         <td><select class="pct" data-papel="${p.user_id}" style="width:110px"><option value="membro" ${p.papel === "membro" ? "selected" : ""}>membro</option><option value="admin" ${p.papel === "admin" ? "selected" : ""}>admin</option></select></td>
+        <td><input class="pct" style="width:220px" placeholder="Vazio = todas. Ex.: Casa Tech" value="${esc((p.categorias || []).join(", "))}" data-cats="${p.user_id}"></td>
         <td><input class="pct" type="number" min="0" max="100" step="1" value="${p.percentual}" data-pct="${p.user_id}"></td>
         <td><span class="badge ${p.aprovado ? "ok" : "pendente"}">${p.aprovado ? "aprovado" : "pendente"}</span></td>
         <td><button class="mini laranja" data-salvar-perfil="${p.user_id}" data-aprovado="${p.aprovado}" type="button">${p.aprovado ? "Salvar" : "Aprovar e salvar"}</button></td></tr>`).join("")}</tbody></table>
@@ -231,6 +232,7 @@ async function telaDashboard() {
       aprovado: true,
       papel: document.querySelector(`[data-papel="${id}"]`).value,
       percentual: Number(document.querySelector(`[data-pct="${id}"]`).value || 100),
+      categorias: document.querySelector(`[data-cats="${id}"]`).value.split(",").map((x) => x.trim()).filter(Boolean),
     }) });
     telaDashboard();
   });

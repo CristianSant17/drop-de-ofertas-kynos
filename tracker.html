@@ -1,95 +1,45 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Tracker — Drop de Ofertas</title>
   <link rel="icon" href="logo.jpg">
   <link rel="stylesheet" href="styles.css">
   <style>
-    .tracker-wrap{max-width:900px;margin:0 auto;padding:18px 14px 50px}
-    .painel{background:#fff;border-radius:14px;box-shadow:var(--shadow);padding:20px;margin-bottom:18px}
-    .painel h2{margin-top:0}
-    textarea{width:100%;min-height:170px;border:1px solid var(--border);border-radius:10px;padding:12px;font:inherit;resize:vertical}
-    .botoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
-    .previa{border:1px solid var(--border);border-radius:10px;padding:14px;margin-top:12px;background:#fffdf7}
-    .previa pre{white-space:pre-wrap;background:#131921;color:#e5e7eb;padding:14px;border-radius:10px;line-height:1.55}
-    .fila-item{display:flex;gap:12px;align-items:center;border:1px solid var(--border);border-radius:10px;padding:12px;margin-top:10px;background:#fff}
-    .fila-item img,.fila-sem{width:64px;height:64px;object-fit:contain;border:1px solid var(--border);border-radius:8px;flex-shrink:0}
-    .fila-sem{display:grid;place-items:center;font-size:1.6rem}
-    .fila-item .info{flex:1;min-width:0}
-    .fila-item h3{margin:0 0 4px;font-size:.95rem}
-    .fila-item.feita{opacity:.55}
-    .progresso{height:12px;background:#e5e7eb;border-radius:999px;overflow:hidden;margin:12px 0}
-    .progresso div{height:100%;background:var(--whats);transition:width .3s}
-    .passos{line-height:1.7;color:#333}
-    .chip-filtro{border:1px solid var(--border);background:#fff;border-radius:999px;padding:7px 14px;font-weight:700}
+    .login-wrap{min-height:82vh;display:grid;place-items:center;padding:20px}
+    .login-card{width:min(420px,94vw);background:#111827;color:#e5e7eb;border:1px solid #1f2937;border-radius:20px;padding:30px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35);animation:fadeUp .5s ease both}
+    .login-card img{width:92px;height:92px;border-radius:50%;animation:floaty 4s ease-in-out infinite}
+    .login-card h1{color:#fff;margin:14px 0 4px;font-size:1.4rem}
+    .login-card p{color:#9ca3af}
+    .field{text-align:left;margin-bottom:12px}
+    .field label{display:block;font-size:.82rem;font-weight:700;margin-bottom:5px}
+    .field input{width:100%;padding:12px;border-radius:10px;border:1px solid #374151;background:#0b1220;color:#fff;font-size:1rem}
+    .btn-main{width:100%;padding:13px;border:0;border-radius:10px;background:linear-gradient(90deg,#f97316,#ea580c);color:#fff;font-weight:900;cursor:pointer}
+    .link-btn{background:none;border:0;color:#fdba74;cursor:pointer;font-weight:700;margin-top:14px}
+    .erro{color:#fca5a5;min-height:1.2em}
+    .missao{background:linear-gradient(120deg,#1f2937,#111827);color:#fff;border-radius:16px;padding:18px 20px;margin-top:18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;animation:fadeUp .5s ease both}
+    .missao h2{margin:0;font-size:1.15rem}
+    .missao p{margin:3px 0 0;color:#d1d5db}
+    .chip-filtro{border:1px solid var(--border);background:#fff;border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer;transition:all .2s}
+    .chip-filtro:hover{transform:translateY(-2px)}
     .chip-filtro.ativo{background:var(--ink);color:#fdba74;border-color:var(--ink)}
-    .resp-badge{background:#ffedd5;color:#9a3412;border-radius:999px;padding:2px 9px;font-size:.78rem;font-weight:800}
-    code{background:#f3f4f6;padding:2px 6px;border-radius:6px}
+    .filtros{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .filtros select,.filtros input{padding:9px 12px;border:1px solid var(--border);border-radius:999px;background:#fff;font:inherit}
+    .busca-tracker{flex:1;min-width:200px}
+    .card.postada{opacity:.62}
+    .postada-badge{position:absolute;top:10px;left:10px;z-index:2;background:#052e16;color:#86efac;border-radius:999px;padding:3px 10px;font-size:.74rem;font-weight:900}
+    .ordem-badge{position:absolute;top:10px;right:10px;z-index:2;background:#111827;color:#fdba74;border-radius:50%;width:30px;height:30px;display:grid;place-items:center;font-weight:900}
+    .progresso{height:12px;background:#e5e7eb;border-radius:999px;overflow:hidden;margin-top:10px}
+    .progresso div{height:100%;background:var(--whats);transition:width .5s ease}
   </style>
 </head>
 <body>
-  <header class="topbar"><div class="wrap topbar-in">
-    <a class="brand" href="index.html"><img src="logo.jpg" alt="" width="52" height="52">
-      <span class="brand-txt"><strong>Drop de Ofertas</strong><small>TRACKER DO CRISTIAN</small></span></a>
-  </div></header>
-
-  <main class="tracker-wrap">
-    <section class="painel">
-      <h2>Jogar oferta no tracker</h2>
-      <ol class="passos">
-        <li>Cola aqui embaixo o texto bagunçado do grupo (ou só teu link de afiliado).</li>
-        <li>Confere a prévia — o tracker já separa título, preço, cupom e link.</li>
-        <li>Clica em <strong>“Copiar bloco”</strong> e cola no arquivo <code>inbox/links.txt</code> do GitHub.</li>
-        <li>Salva (commit). O robô lê, busca foto/nota/descrição e cadastra no site sozinho.</li>
-      </ol>
-      <textarea id="entrada" placeholder="*Teclado Gamer Mecânico ... por R$97,85*&#10;Com cupom de 20% OFF do anúncio&#10;Compre aqui: https://meli.la/seu-link"></textarea>
-      <div class="botoes">
-        <button class="btn btn-laranja" id="analisar" type="button"><span data-icon="search"></span> Analisar</button>
-        <button class="btn btn-whats" id="copiar-bloco" type="button"><span data-icon="copy"></span> Copiar bloco pra inbox</button>
-        <a class="btn" style="background:#131921;color:#fff" href="https://github.com/CristianSant17/promocoes-do-iza/edit/main/inbox/links.txt" target="_blank" rel="noopener">Abrir inbox no GitHub ↗</a>
-      </div>
-      <div id="previa"></div>
-      <p class="mini">Usa sempre <strong>teu</strong> link de afiliado gerado no painel. Link copiado de outro grupo paga comissão pra outra pessoa. Cupom de outro grupo: confere se ainda vale antes de postar.</p>
-    </section>
-
-    <section class="painel" id="fila">
-      <h2>Fila do dia — ordem pra postar no canal</h2>
-      <p class="mini">Ofertas de hoje (ou as mais recentes), na ordem certa. Copia, cola no canal, marca como postada e vai pra próxima — sem repetir.</p>
-      <div class="botoes" style="align-items:center">
-        <label>Quem tá postando:
-          <select id="admin-atual" style="padding:9px;border-radius:8px;border:1px solid var(--border);font:inherit"></select>
-        </label>
-        <label>Canal:
-          <select id="canal-atual" style="padding:9px;border-radius:8px;border:1px solid var(--border);font:inherit">
-            <option value="whatsapp">WhatsApp</option>
-            <option value="discord">Discord</option>
-          </select>
-        </label>
-        <input id="busca-fila" type="search" placeholder="Buscar na fila..." style="flex:1;min-width:180px;padding:10px;border-radius:8px;border:1px solid var(--border);font:inherit">
-      </div>
-      <div class="botoes" id="chips-categoria"></div>
-      <div class="botoes" id="chips-periodo"></div>
-      <div class="botoes" id="chips-status"></div>
-      <div class="progresso"><div id="progresso-barra" style="width:0%"></div></div>
-      <p id="progresso-texto" class="mini"></p>
-      <div class="botoes">
-        <button class="btn btn-laranja" id="copiar-proxima" type="button"><span data-icon="copy"></span> Copiar próxima da fila</button>
-        <button class="btn" id="copiar-cupons" type="button" style="background:#131921;color:#fff"><span data-icon="ticket"></span> Copiar post de cupons</button>
-        <button class="btn" id="sincronizar-postagens" type="button" style="background:#374151;color:#fff">Sincronizar quem postou</button>
-      </div>
-      <div id="lista-fila"></div>
-      <h3 style="margin-top:22px">Registro de postagens</h3>
-      <div id="lista-postagens" class="mini">Nenhuma postagem registrada ainda.</div>
-    </section>
-  </main>
-
-  <div id="toast" class="toast" role="status"></div>
+  <div id="app"></div>
+  <div id="toast" class="toast" hidden></div>
   <script src="icons.js"></script>
   <script src="supabase-config.js"></script>
   <script src="tracker.js"></script>
-  <p style="text-align:center;padding:18px"><a href="dashboard.html" style="color:#9ca3af;font-size:.85rem">Área da equipe</a></p>
 </body>
 </html>

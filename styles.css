@@ -257,3 +257,19 @@ footer{background:var(--ink);color:#fff}
 .anuncio-card h3{margin:2px 0 4px;font-size:1.05rem}
 .anuncio-card p{margin:0;color:#d1d5db;font-size:.9rem}
 .anuncio-tag{font-size:.68rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#fdba74}
+
+/* animações suaves da página inicial */
+html{scroll-behavior:smooth}
+body{animation:fadeUp .45s ease both}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.22,.8,.32,1)}
+.reveal.visivel{opacity:1;transform:none}
+.card,.cat-tile,.cupom-box{will-change:transform}
+.btn,.btn-sec,.chip-filtro,.top-btn{transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+.btn:hover,.btn-sec:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(15,17,17,.16)}
+.btn:active,.btn-sec:active{transform:scale(.97)}
+.carrossel{animation:fadeUp .6s ease both}
+.sidebar,.toolbar{animation:fadeUp .55s ease both}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  .reveal{opacity:1;transform:none;transition:none}
+}
