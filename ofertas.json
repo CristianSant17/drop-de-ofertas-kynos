@@ -17,6 +17,21 @@
       "nome": "Shopee"
     }
   },
-  "ofertas": [],
+  "ofertas": [
+    {
+      "id": "triciclo-eletrico-3000w-r-1-599-2026-12-23",
+      "titulo": "Triciclo Eletrico 3000w - R$ 1.599",
+      "categoria": "Outros",
+      "loja": "mercadolivre",
+      "atributos": {},
+      "preco": null,
+      "imagem": "https://http2.mlstatic.com/D_NQ_NP_806152-MLU77555875272_072024-P.webp",
+      "link": "https://meli.la/2nWpa7X",
+      "obs": "",
+      "data": "23/12/2026",
+      "criadoEm": "2026-12-23T19:58:41.535Z",
+      "revisao": true
+    }
+  ],
   "cupons": []
 }
