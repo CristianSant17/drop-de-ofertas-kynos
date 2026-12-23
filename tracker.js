@@ -330,7 +330,7 @@ function render() {
       <section class="missao">
         <div style="flex:1;min-width:240px">
           <h2>Tua missão: ${cats.length ? esc(cats.join(" · ")) : "todas as categorias"}</h2>
-          <p>No celular, aperta “Enviar foto + legenda”, escolhe o WhatsApp e o canal, envia e aperta “Confirmado, já enviei” — o produto sai da fila e vai pra seção de já enviados.</p>
+          <p>Aperta “Enviar foto + legenda”, cola no canal no aplicativo do WhatsApp no PC (Ctrl+V na foto e de novo na legenda), envia e aperta “Confirmado, já enviei” — o produto sai da fila e vai pra seção de já enviados.</p>
           <div class="progresso"><div style="width:${minhaFila.length ? Math.round(feitas / minhaFila.length * 100) : 0}%"></div></div>
           <p>${feitas} de ${minhaFila.length} enviadas</p>
         </div>
