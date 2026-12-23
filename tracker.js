@@ -192,6 +192,33 @@ async function registrar(o, acao) {
   else if (!postadaPor(o.id) && acao === "postou") postagens.unshift({ oferta_id: o.id, quem: perfil.nome, acao, quando: new Date().toISOString() });
 }
 
+function textoInsta(o) {
+  const d = desconto(o);
+  const titulo = (o.titulo || "Oferta").replace(/\s*[-–—]\s*R\$\s*[\d.,]+\s*$/i, "").trim();
+  const linhas = ["🔥 " + titulo, ""];
+  if (o.preco != null) {
+    linhas.push("💵 " + moeda(o.preco)
+      + (o.precoAntigo ? " (de " + moeda(o.precoAntigo) + ")" : "")
+      + (d ? " — " + d + "% OFF" : ""));
+  }
+  if (o.freteGratis) linhas.push("🚚 Frete grátis");
+  if (o.cupom?.codigo) linhas.push("🎟️ Cupom: " + o.cupom.codigo);
+  linhas.push("", "👉 Link na bio ou direto aqui:", o.link, "",
+    "#promocao #ofertas #desconto #achadinhos #dropdeofertas #publi");
+  return linhas.join("\n");
+}
+
+async function copiarLegendaInsta(o) {
+  const texto = textoInsta(o);
+  try { await navigator.clipboard.writeText(texto); }
+  catch {
+    const ta = document.createElement("textarea");
+    ta.value = texto; document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); ta.remove();
+  }
+  toast("Legenda do Instagram copiada! Cola no post (a foto tu copia no botão Copiar foto).");
+}
+
 async function copiarTexto(o) {
   const texto = textoWhats(o);
   try { await navigator.clipboard.writeText(texto); }
@@ -274,6 +301,7 @@ function render() {
         <div class="card-acoes">
           <button class="btn btn-laranja" data-foto="${esc(o.id)}" type="button">${icon("copy")} Copiar foto</button>
           <button class="btn-sec" data-legenda="${esc(o.id)}" type="button">${icon("copy")} Copiar legenda</button>
+          <button class="btn-sec" data-insta="${esc(o.id)}" type="button">${icon("copy")} Legenda Insta</button>
           ${enviada ? "" : `<button class="btn btn-whats" data-confirmar="${esc(o.id)}" type="button">${icon("check")} Confirmado, já enviei</button>`}
           <a class="btn-sec" href="${esc(o.link)}" target="_blank" rel="noopener sponsored">Ver na loja</a>
         </div>
@@ -337,6 +365,7 @@ function render() {
   document.querySelector("#ordem").onchange = (e) => { filtros.ordem = e.target.value; render(); };
   document.querySelectorAll("[data-foto]").forEach((b) => b.onclick = () => copiarFoto(ofertas.find((o) => o.id === b.dataset.foto)));
   document.querySelectorAll("[data-legenda]").forEach((b) => b.onclick = () => copiarTexto(ofertas.find((o) => o.id === b.dataset.legenda)));
+  document.querySelectorAll("[data-insta]").forEach((b) => b.onclick = () => copiarLegendaInsta(ofertas.find((o) => o.id === b.dataset.insta)));
   document.querySelectorAll("[data-confirmar]").forEach((b) => b.onclick = () => confirmarEnviado(ofertas.find((o) => o.id === b.dataset.confirmar)));
 }
 
