@@ -35,37 +35,38 @@
 
   <main class="tracker-wrap">
     <section class="painel">
-      <h2>📥 Jogar oferta no tracker</h2>
+      <h2>Jogar oferta no tracker</h2>
       <ol class="passos">
         <li>Cola aqui embaixo o texto bagunçado do grupo (ou só teu link de afiliado).</li>
         <li>Confere a prévia — o tracker já separa título, preço, cupom e link.</li>
         <li>Clica em <strong>“Copiar bloco”</strong> e cola no arquivo <code>inbox/links.txt</code> do GitHub.</li>
         <li>Salva (commit). O robô lê, busca foto/nota/descrição e cadastra no site sozinho.</li>
       </ol>
-      <textarea id="entrada" placeholder="*Teclado Gamer Mecânico ... por R$97,85*&#10;🎟️ Com cupom de 20% OFF do anúncio&#10;Compre aqui: https://meli.la/seu-link"></textarea>
+      <textarea id="entrada" placeholder="*Teclado Gamer Mecânico ... por R$97,85*&#10;Com cupom de 20% OFF do anúncio&#10;Compre aqui: https://meli.la/seu-link"></textarea>
       <div class="botoes">
-        <button class="btn btn-laranja" id="analisar" type="button">🔎 Analisar</button>
-        <button class="btn btn-whats" id="copiar-bloco" type="button">📋 Copiar bloco pra inbox</button>
+        <button class="btn btn-laranja" id="analisar" type="button"><span data-icon="search"></span> Analisar</button>
+        <button class="btn btn-whats" id="copiar-bloco" type="button"><span data-icon="copy"></span> Copiar bloco pra inbox</button>
         <a class="btn" style="background:#131921;color:#fff" href="https://github.com/CristianSant17/promocoes-do-iza/edit/main/inbox/links.txt" target="_blank" rel="noopener">Abrir inbox no GitHub ↗</a>
       </div>
       <div id="previa"></div>
-      <p class="mini">⚠️ Usa sempre <strong>teu</strong> link de afiliado gerado no painel. Link copiado de outro grupo paga comissão pra outra pessoa. Cupom de outro grupo: confere se ainda vale antes de postar.</p>
+      <p class="mini">Usa sempre <strong>teu</strong> link de afiliado gerado no painel. Link copiado de outro grupo paga comissão pra outra pessoa. Cupom de outro grupo: confere se ainda vale antes de postar.</p>
     </section>
 
     <section class="painel" id="fila">
-      <h2>🗓️ Fila do dia — ordem pra postar no canal</h2>
+      <h2>Fila do dia — ordem pra postar no canal</h2>
       <p class="mini">Ofertas de hoje (ou as mais recentes), na ordem certa. Copia, cola no canal, marca como postada e vai pra próxima — sem repetir.</p>
       <div class="progresso"><div id="progresso-barra" style="width:0%"></div></div>
       <p id="progresso-texto" class="mini"></p>
       <div class="botoes">
-        <button class="btn btn-laranja" id="copiar-proxima" type="button">📋 Copiar próxima da fila</button>
-        <button class="btn" id="copiar-cupons" type="button" style="background:#131921;color:#fff">🎟️ Copiar post de cupons</button>
+        <button class="btn btn-laranja" id="copiar-proxima" type="button"><span data-icon="copy"></span> Copiar próxima da fila</button>
+        <button class="btn" id="copiar-cupons" type="button" style="background:#131921;color:#fff"><span data-icon="ticket"></span> Copiar post de cupons</button>
       </div>
       <div id="lista-fila"></div>
     </section>
   </main>
 
   <div id="toast" class="toast" role="status"></div>
+  <script src="icons.js"></script>
   <script src="tracker.js"></script>
 </body>
 </html>

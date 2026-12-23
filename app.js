@@ -13,7 +13,7 @@ const LOJAS_PADRAO = {
 };
 
 const CATEGORIAS_BASE = ["Monitores", "Periféricos", "Áudio", "PC Gamer", "Celulares", "Games", "Casa Tech"];
-const ICONES_CAT = { "Monitores": "🖥️", "Periféricos": "⌨️", "Áudio": "🎧", "PC Gamer": "🎮", "Celulares": "📱", "Games": "🕹️", "Casa Tech": "🏠" };
+
 const FAIXAS_PRECO = [
   { rotulo: "Até R$ 100", min: null, max: 100 },
   { rotulo: "R$ 100 a R$ 300", min: 100, max: 300 },
@@ -137,7 +137,7 @@ function filtrando() {
 function estrelas(o) {
   if (!o.avaliacao) return "";
   const cheias = Math.round(o.avaliacao);
-  return `<div class="avaliacao">${"★".repeat(cheias)}${"☆".repeat(5 - cheias)} <span>${String(o.avaliacao).replace(".", ",")}${o.avaliacoes ? " (" + o.avaliacoes + ")" : ""}</span></div>`;
+  return `<div class="avaliacao">${icon("star").repeat(cheias)} <span>${String(o.avaliacao).replace(".", ",")}${o.avaliacoes ? " (" + o.avaliacoes + ")" : ""}</span></div>`;
 }
 function cardHTML(o) {
   const d = desconto(o);
@@ -147,8 +147,8 @@ function cardHTML(o) {
   const attrs = Object.entries(atributosDaOferta(o)).map(([k, v]) => rotuloAtributo(k, v)).join(" · ");
   return `<article class="card">
     ${d ? `<span class="badge-off">-${d}%</span>` : ""}
-    <button class="fav-btn ${fav ? "ativo" : ""}" data-fav="${esc(o.id)}" type="button" aria-label="Favoritar">${fav ? "❤️" : "🤍"}</button>
-    <div class="card-img">${o.imagem ? `<img src="${esc(o.imagem)}" alt="${esc(o.titulo)}" loading="lazy">` : `<div class="sem-img">${ICONES_CAT[o.categoria] || "🛍️"}</div>`}</div>
+    <button class="fav-btn ${fav ? "ativo" : ""}" data-fav="${esc(o.id)}" type="button" aria-label="Favoritar">${icon(fav ? "heart-fill" : "heart")}</button>
+    <div class="card-img">${o.imagem ? `<img src="${esc(o.imagem)}" alt="${esc(o.titulo)}" loading="lazy">` : `<div class="sem-img">${icon(ICONE_CATEGORIA[o.categoria] || "bag")}</div>`}</div>
     <div class="card-body">
       <span class="loja-badge ${esc(loja.classe)}">${esc(loja.nome)}</span>
       <h3>${esc(o.titulo)}</h3>
@@ -158,12 +158,12 @@ function cardHTML(o) {
       ${o.precoAntigo ? `<div class="preco-antigo">De: <s>${moeda(o.precoAntigo)}</s></div>` : ""}
       ${o.preco !== null ? `<div class="preco"><small>R$</small> ${moeda(o.preco).replace("R$", "").trim()}</div>` : ""}
       ${o.parcelas ? `<div class="parcelas">${esc(o.parcelas)}</div>` : ""}
-      ${o.freteGratis ? `<div class="frete">Frete GRÁTIS</div>` : ""}
-      ${o.cupom ? `<div class="cupom-card">🎟️ ${esc(o.cupom.descricao || ("Cupom " + o.cupom.codigo))}${o.cupom.codigo ? ` <button type="button" class="cupom-codigo" data-cupom="${esc(o.cupom.codigo)}">${esc(o.cupom.codigo)} ⧉</button>` : ""}</div>` : ""}
+      ${o.freteGratis ? `<div class="frete">${icon("truck")} Frete GRÁTIS</div>` : ""}
+      ${o.cupom ? `<div class="cupom-card">${icon("ticket")} ${esc(o.cupom.descricao || ("Cupom " + o.cupom.codigo))}${o.cupom.codigo ? ` <button type="button" class="cupom-codigo" data-cupom="${esc(o.cupom.codigo)}">${esc(o.cupom.codigo)} ⧉</button>` : ""}</div>` : ""}
       <div class="card-acoes">
         <a class="btn btn-oferta" href="${esc(o.link)}" target="_blank" rel="noopener sponsored">Ver oferta na ${esc(loja.nome)}</a>
-        <button class="btn-sec" data-copiar="${esc(o.id)}" type="button">📋 Copiar post do WhatsApp</button>
-        <button class="btn-sec ${feito ? "feito" : ""}" data-postei="${esc(o.id)}" type="button">${feito ? "✅ Já postei no canal" : "Marcar como postada"}</button>
+        <button class="btn-sec" data-copiar="${esc(o.id)}" type="button">${icon("copy")} Copiar post do WhatsApp</button>
+        <button class="btn-sec ${feito ? "feito" : ""}" data-postei="${esc(o.id)}" type="button">${feito ? icon("check") + " Já postei no canal" : "Marcar como postada"}</button>
       </div>
     </div>
   </article>`;
@@ -176,7 +176,7 @@ function ligarCards(raiz) {
   }));
   raiz.querySelectorAll("[data-cupom]").forEach((b) => b.addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(b.dataset.cupom); } catch {}
-    toast("🎟️ Cupom " + b.dataset.cupom + " copiado!");
+    toast("Cupom " + b.dataset.cupom + " copiado!");
   }));
   raiz.querySelectorAll("[data-postei]").forEach((b) => b.addEventListener("click", () => {
     let lista = postadas();
@@ -197,11 +197,11 @@ function renderFeed() {
 
   if (!ofertas.length) {
     feed.innerHTML = `
-      <div class="vazio"><strong>Os primeiros drops estão chegando 🔥</strong>
+      <div class="vazio"><strong>Os primeiros drops estão chegando</strong>
         Entra no canal do WhatsApp pra ser avisado assim que a primeira oferta cair.<br><br>
-        <a class="btn btn-whats" href="${CANAL}" target="_blank" rel="noopener">📲 Entrar no canal</a></div>
+        <a class="btn btn-whats" href="${CANAL}" target="_blank" rel="noopener">Entrar no canal</a></div>
       <section class="secao"><div class="secao-head"><h2>Comprar por categoria</h2></div>
-        <div class="cat-tiles">${CATEGORIAS_BASE.map((c) => `<button class="cat-tile" data-cat-tile="${esc(c)}" type="button"><span>${ICONES_CAT[c] || "🛍️"}</span>${esc(c)}</button>`).join("")}</div>
+        <div class="cat-tiles">${CATEGORIAS_BASE.map((c) => `<button class="cat-tile" data-cat-tile="${esc(c)}" type="button"><span>${icon(ICONE_CATEGORIA[c] || "bag")}</span>${esc(c)}</button>`).join("")}</div>
       </section>`;
     ligarTiles(feed);
     return;
@@ -210,7 +210,7 @@ function renderFeed() {
   if (filtrando()) {
     feed.innerHTML = lista.length
       ? `<div class="grid">${lista.map(cardHTML).join("")}</div>`
-      : `<div class="vazio"><strong>Nenhuma oferta com essa combinação 😅</strong>Tenta afrouxar um filtro ou limpar tudo.<br><br><button class="btn btn-laranja" id="vazio-limpar" type="button">Limpar filtros</button></div>`;
+      : `<div class="vazio"><strong>Nenhuma oferta com essa combinação</strong>Tenta afrouxar um filtro ou limpar tudo.<br><br><button class="btn btn-laranja" id="vazio-limpar" type="button">Limpar filtros</button></div>`;
     const lc = $("#vazio-limpar");
     if (lc) lc.addEventListener("click", limparFiltros);
     ligarCards(feed);
@@ -220,7 +220,7 @@ function renderFeed() {
   /* vitrine: seções por categoria */
   let html = "";
   if (cupons.length) {
-    html += `<section class="secao"><div class="secao-head"><h2>🎟️ Cupons ativos</h2></div>
+    html += `<section class="secao"><div class="secao-head"><h2>${icon("ticket")} Cupons ativos</h2></div>
       <div class="cupons">${cupons.map((c) => `<div class="cupom-box">
         <button type="button" class="cupom-codigo grande" data-cupom="${esc(c.codigo)}">${esc(c.codigo)} ⧉</button>
         <p>${esc(c.descricao || "")}</p>
@@ -229,18 +229,18 @@ function renderFeed() {
   }
   const destaques = ordenarLista(ofertas.filter((o) => o.destaque || desconto(o) >= 30)).slice(0, 12);
   if (destaques.length) {
-    html += `<section class="secao"><div class="secao-head"><h2>🔥 Ofertas em destaque</h2></div>
+    html += `<section class="secao"><div class="secao-head"><h2>${icon("flame")} Ofertas em destaque</h2></div>
       <div class="fileira">${destaques.map(cardHTML).join("")}</div></section>`;
   }
   const cats = [...new Set(ofertas.map((o) => o.categoria))];
   for (const cat of cats) {
     const daCat = ordenarLista(ofertas.filter((o) => o.categoria === cat));
-    html += `<section class="secao"><div class="secao-head"><h2>${ICONES_CAT[cat] || "🛍️"} ${esc(cat)}</h2>
+    html += `<section class="secao"><div class="secao-head"><h2>${icon(ICONE_CATEGORIA[cat] || "bag")} ${esc(cat)}</h2>
       <button class="link-btn" data-ver-cat="${esc(cat)}" type="button">Ver tudo ›</button></div>
       <div class="fileira">${daCat.map(cardHTML).join("")}</div></section>`;
   }
   html += `<section class="secao"><div class="secao-head"><h2>Comprar por categoria</h2></div>
-    <div class="cat-tiles">${CATEGORIAS_BASE.map((c) => `<button class="cat-tile" data-cat-tile="${esc(c)}" type="button"><span>${ICONES_CAT[c] || "🛍️"}</span>${esc(c)}</button>`).join("")}</div></section>`;
+    <div class="cat-tiles">${CATEGORIAS_BASE.map((c) => `<button class="cat-tile" data-cat-tile="${esc(c)}" type="button"><span>${icon(ICONE_CATEGORIA[c] || "bag")}</span>${esc(c)}</button>`).join("")}</div></section>`;
   feed.innerHTML = html;
   feed.querySelectorAll("[data-ver-cat]").forEach((b) => b.addEventListener("click", () => {
     estado.categorias = new Set([b.dataset.verCat]);
@@ -297,7 +297,7 @@ function renderFiltros() {
     </div>
     <div class="filtro-grupo"><h3>Extras</h3>
       <label><input type="checkbox" id="f-frete" ${estado.freteGratis ? "checked" : ""}> Frete grátis</label>
-      <label><input type="checkbox" id="f-favoritos" ${estado.soFavoritos ? "checked" : ""}> Só favoritos 🤍</label>
+      <label><input type="checkbox" id="f-favoritos" ${estado.soFavoritos ? "checked" : ""}> Só favoritos</label>
       <label><input type="checkbox" id="f-pendentes" ${estado.soPendentes ? "checked" : ""}> Só não postadas no canal</label>
     </div>`;
 
@@ -388,7 +388,7 @@ function alternarFavorito(id) {
   const tinha = lista.includes(id);
   lista = tinha ? lista.filter((x) => x !== id) : [...lista, id];
   localStorage.setItem("drop:favoritos", JSON.stringify(lista));
-  toast(tinha ? "Removido dos favoritos" : "❤️ Salvo nos favoritos!");
+  toast(tinha ? "Removido dos favoritos" : "Salvo nos favoritos!");
   render();
   renderFavoritos();
 }
@@ -397,7 +397,7 @@ function renderFavoritos() {
   $("#fav-count").textContent = lista.length;
   $("#lista-favoritos").innerHTML = lista.length ? lista.map((o) => `
     <div class="fav-item">
-      ${o.imagem ? `<img src="${esc(o.imagem)}" alt="">` : `<div class="fav-sem">${ICONES_CAT[o.categoria] || "🛍️"}</div>`}
+      ${o.imagem ? `<img src="${esc(o.imagem)}" alt="">` : `<div class="fav-sem">${icon(ICONE_CATEGORIA[o.categoria] || "bag")}</div>`}
       <div>
         <h3>${esc(o.titulo)}</h3>
         <span class="loja-badge ${esc(lojaDe(o).classe)}">${esc(lojaDe(o).nome)}</span>
@@ -408,7 +408,7 @@ function renderFavoritos() {
         </div>
       </div>
     </div>`).join("")
-    : `<div class="vazio" style="box-shadow:none"><strong>Nenhum favorito ainda 🤍</strong>Toca no coração de uma oferta pra salvar ela aqui.</div>`;
+    : `<div class="vazio" style="box-shadow:none"><strong>Nenhum favorito ainda</strong>Toca no coração de uma oferta pra salvar ela aqui.</div>`;
   $("#lista-favoritos").querySelectorAll("[data-desfav]").forEach((b) =>
     b.addEventListener("click", () => alternarFavorito(b.dataset.desfav)));
 }
@@ -437,7 +437,7 @@ async function copiar(texto) {
     ta.value = texto; document.body.appendChild(ta); ta.select();
     document.execCommand("copy"); ta.remove();
   }
-  toast("✅ Post copiado! Cola lá no canal.");
+  toast("Post copiado! Cola lá no canal.");
 }
 let toastTimer;
 function toast(msg) {
@@ -478,7 +478,7 @@ function render(reconstruirFiltros = true) {
 function renderCatnav() {
   const cats = ["Todas", ...new Set([...CATEGORIAS_BASE, ...ofertas.map((o) => o.categoria)])];
   $("#catnav").innerHTML = cats.map((c) =>
-    `<button type="button" data-navcat="${esc(c)}" class="${(c === "Todas" && !estado.categorias.size) || estado.categorias.has(c) ? "ativa" : ""}">${c === "Todas" ? "☰ Todas" : esc(c)}</button>`).join("");
+    `<button type="button" data-navcat="${esc(c)}" class="${(c === "Todas" && !estado.categorias.size) || estado.categorias.has(c) ? "ativa" : ""}">${c === "Todas" ? icon("menu") + " Todas" : esc(c)}</button>`).join("");
   $("#catnav").querySelectorAll("[data-navcat]").forEach((b) => b.addEventListener("click", () => {
     estado.categorias = b.dataset.navcat === "Todas" ? new Set() : new Set([b.dataset.navcat]);
     render();

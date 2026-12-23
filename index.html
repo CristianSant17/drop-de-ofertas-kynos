@@ -17,11 +17,11 @@
       </a>
       <form class="search" id="search-form" role="search">
         <input id="busca" type="search" placeholder="Buscar monitor, headset, placa de vídeo..." autocomplete="off" aria-label="Buscar ofertas">
-        <button type="submit" aria-label="Buscar">🔎</button>
+        <button type="submit" aria-label="Buscar"><span data-icon="search"></span></button>
       </form>
       <nav class="top-actions">
-        <button class="top-btn" id="btn-favoritos" type="button">🤍 <span>Favoritos</span> <b id="fav-count">0</b></button>
-        <a class="top-btn whats" href="https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26" target="_blank" rel="noopener">📲 <span>Canal</span></a>
+        <button class="top-btn" id="btn-favoritos" type="button"><span data-icon="heart"></span> <span>Favoritos</span> <b id="fav-count">0</b></button>
+        <a class="top-btn whats" href="https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26" target="_blank" rel="noopener"><span data-icon="chat"></span> <span>Canal</span></a>
       </nav>
     </div>
     <div class="catnav"><div class="wrap" id="catnav"></div></div>
@@ -31,7 +31,7 @@
     <div class="slides" id="slides">
       <article class="slide slide-whats">
         <div>
-          <p class="slide-tag">📲 CANAL NO WHATSAPP</p>
+          <p class="slide-tag">CANAL NO WHATSAPP</p>
           <h2>As ofertas caem primeiro no canal</h2>
           <p>Entra no canal do Drop de Ofertas e recebe cada drop assim que ele sai — antes de esgotar.</p>
           <a class="btn btn-whats" href="https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26" target="_blank" rel="noopener">Entrar no canal grátis</a>
@@ -40,21 +40,21 @@
       </article>
       <article class="slide slide-tech">
         <div>
-          <p class="slide-tag">🔥 TECH &amp; GAMER</p>
+          <p class="slide-tag">TECH &amp; GAMER</p>
           <h2>Monitor, periférico, áudio e PC gamer</h2>
           <p>Garimpo diário com filtro de verdade: categoria + polegadas + faixa de preço, do mais barato pro mais caro.</p>
           <button class="btn btn-laranja" type="button" data-goto-cat="Monitores">Ver monitores</button>
         </div>
-        <div class="slide-emoji">🖥️🎧⌨️</div>
+        <div class="slide-emoji"><span data-icon="monitor"></span><span data-icon="headphones"></span><span data-icon="keyboard"></span></div>
       </article>
       <article class="slide slide-fav">
         <div>
-          <p class="slide-tag">🤍 FAVORITOS</p>
+          <p class="slide-tag">FAVORITOS</p>
           <h2>Salvou, comparou, comprou</h2>
           <p>Favorite as ofertas que te interessam e volte nelas quando quiser — o botão leva direto pra loja oficial.</p>
           <button class="btn btn-laranja" type="button" id="slide-fav-btn">Meus favoritos</button>
         </div>
-        <div class="slide-emoji">❤️🛒</div>
+        <div class="slide-emoji"><span data-icon="heart"></span><span data-icon="cart"></span></div>
       </article>
     </div>
     <button class="car-btn prev" id="car-prev" type="button" aria-label="Anterior">‹</button>
@@ -74,7 +74,7 @@
 
     <section class="content">
       <div class="toolbar">
-        <button type="button" id="abrir-filtros" class="btn btn-filtros only-mobile">⚙️ Filtros</button>
+        <button type="button" id="abrir-filtros" class="btn btn-filtros only-mobile"><span data-icon="filter"></span> Filtros</button>
         <p id="resultado-info" class="resultado-info"></p>
         <label class="ordenar">Ordenar por
           <select id="ordenar">
@@ -104,20 +104,21 @@
   <footer>
     <div class="wrap foot">
       <div class="brand"><img src="logo.jpg" alt="" width="44" height="44"><span class="brand-txt"><strong>Drop de Ofertas</strong><small>TECH &amp; GAMER</small></span></div>
-      <span><a href="https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26" target="_blank" rel="noopener">📲 Canal no WhatsApp</a> · <a href="tracker.html">Tracker</a></span>
+      <span><a href="https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26" target="_blank" rel="noopener"><span data-icon="chat"></span> Canal no WhatsApp</a> · <a href="tracker.html">Tracker</a></span>
     </div>
   </footer>
 
   <div class="drawer-bg" id="drawer-bg" hidden></div>
   <aside class="drawer" id="drawer-favoritos" aria-label="Meus favoritos" hidden>
     <div class="drawer-head">
-      <h2>🤍 Meus favoritos</h2>
+      <h2>Meus favoritos</h2>
       <button type="button" id="fechar-favoritos" class="link-btn">Fechar ✕</button>
     </div>
     <div id="lista-favoritos"></div>
   </aside>
 
   <div id="toast" class="toast" role="status"></div>
+  <script src="icons.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

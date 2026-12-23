@@ -86,18 +86,18 @@ function renderFila() {
   $("#lista-fila").innerHTML = fila.map((o, i) => {
     const feita = feitas.includes(o.id);
     return `<div class="fila-item ${feita ? "feita" : ""}">
-      ${o.imagem ? `<img src="${esc(o.imagem)}" alt="">` : `<div class="fila-sem">🛍️</div>`}
+      ${o.imagem ? `<img src="${esc(o.imagem)}" alt="">` : `<div class="fila-sem">${icon("bag")}</div>`}
       <div class="info">
         <h3>${i + 1}. ${esc(o.titulo)}</h3>
-        <span>${o.preco != null ? moeda(o.preco) : "preço a revisar"}${o.cupom ? " · 🎟️ " + esc(o.cupom.codigo || o.cupom.descricao) : ""}${o.revisao ? " · ⚠️ revisar" : ""}</span>
+        <span>${o.preco != null ? moeda(o.preco) : "preço a revisar"}${o.cupom ? " · cupom: " + esc(o.cupom.codigo || o.cupom.descricao) : ""}${o.revisao ? " · revisar" : ""}</span>
       </div>
-      <button class="btn btn-laranja" data-copiar-fila="${esc(o.id)}" type="button">📋 Copiar</button>
-      <button class="btn-sec ${feita ? "feito" : ""}" data-postei-fila="${esc(o.id)}" type="button">${feita ? "✅ Postada" : "Marcar postada"}</button>
+      <button class="btn btn-laranja" data-copiar-fila="${esc(o.id)}" type="button">${icon("copy")} Copiar</button>
+      <button class="btn-sec ${feita ? "feito" : ""}" data-postei-fila="${esc(o.id)}" type="button">${feita ? icon("check") + " Postada" : "Marcar postada"}</button>
     </div>`;
   }).join("");
   document.querySelectorAll("[data-copiar-fila]").forEach((b) => b.addEventListener("click", () => {
     const o = ofertas.find((x) => x.id === b.dataset.copiarFila);
-    if (o) copiar(textoWhats(o), "✅ Post copiado! Cola no canal.");
+    if (o) copiar(textoWhats(o), "Post copiado! Cola no canal.");
   }));
   document.querySelectorAll("[data-postei-fila]").forEach((b) => b.addEventListener("click", () => {
     let lista = postadas();
@@ -123,23 +123,23 @@ async function init() {
         "Título: " + (a.titulo || "(vai buscar na página do produto)"),
         "Preço: " + (a.preco != null ? moeda(a.preco) : "(vai buscar na página)"),
         "Cupom: " + (a.codigos.length ? a.codigos.join(", ") : a.cupom || "nenhum"),
-        "Link: " + (a.urlLoja || "⚠️ nenhum link de loja encontrado"),
+        "Link: " + (a.urlLoja || "nenhum link de loja encontrado"),
       ].join("\n"))}</pre>
       <p class="mini">Foto, nota, avaliações e descrição o robô tenta puxar da página do produto quando processar a inbox. Se a loja bloquear, entra com o texto colado e marca pra revisão.</p></div>`;
   });
   $("#copiar-bloco").addEventListener("click", () => {
     const texto = $("#entrada").value.trim();
-    if (!texto) { toast("Cola alguma coisa primeiro 😅"); return; }
-    copiar(texto + "\n---\n", "📋 Bloco copiado! Cola na inbox do GitHub e salva.");
+    if (!texto) { toast("Cola alguma coisa primeiro"); return; }
+    copiar(texto + "\n---\n", "Bloco copiado! Cola na inbox do GitHub e salva.");
   });
   $("#copiar-proxima").addEventListener("click", () => {
     const proxima = filaDoDia().find((o) => !postadas().includes(o.id));
-    if (!proxima) { toast("Fila zerada 🎉"); return; }
-    copiar(textoWhats(proxima), "✅ Próxima copiada: " + proxima.titulo);
+    if (!proxima) { toast("Fila zerada"); return; }
+    copiar(textoWhats(proxima), "Próxima copiada: " + proxima.titulo);
   });
   $("#copiar-cupons").addEventListener("click", () => {
     if (!cupons.length) { toast("Nenhum cupom cadastrado ainda"); return; }
-    copiar(textoCupons(), "🎟️ Post de cupons copiado!");
+    copiar(textoCupons(), "Post de cupons copiado!");
   });
 }
 init();
