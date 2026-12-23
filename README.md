@@ -56,3 +56,20 @@ Tudo vive em `ofertas.json`. Formato de uma oferta:
 
 Regras de afiliado: usar sempre o link gerado no painel da loja (sem encurtar/esconder),
 divulgar só nos canais cadastrados e identificar com `#publi`.
+
+## Tracker (inbox → site automático)
+
+1. Cole o texto bagunçado da oferta (ou só o link de afiliado) em `inbox/links.txt`,
+   um bloco por oferta, separados por uma linha com `---`. Dá pra usar a página
+   `tracker.html` do site pra analisar/copiar o bloco e abrir a inbox no GitHub.
+2. Ao salvar (commit), o GitHub Actions roda `scripts/tracker.mjs`: extrai título,
+   preço, cupom e link; tenta buscar foto, nota, avaliações e descrição na página
+   pública do produto (Open Graph/JSON-LD, sem login/cookies); barra duplicados;
+   cadastra em `ofertas.json` e limpa a inbox. Bloco só de cupons alimenta a lista
+   `cupons` (seção "Cupons ativos" do site + post pronto no tracker).
+3. A página `tracker.html` também tem a **fila do dia**: ofertas na ordem de postar
+   no canal, com copiar próxima + marcar postada pra não repetir.
+
+Limites honestos: a API oficial do Mercado Livre exige token OAuth e a loja bloqueia
+robô em parte das páginas — quando a leitura falha, a oferta entra com os dados do
+texto colado e `revisao: true`. Comentários individuais não são coletados.

@@ -1,0 +1,3 @@
+# Cole aqui os links/textos de ofertas (um bloco por oferta, separados por uma linha com ---).
+# Pode colar o texto bagunçado do grupo mesmo: título, preço, cupom e link de afiliado.
+# O tracker lê, organiza e cadastra no site sozinho. Exemplos de formato no README.

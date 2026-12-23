@@ -39,6 +39,7 @@ const estado = {
 
 let LOJAS = { ...LOJAS_PADRAO };
 let ofertas = [];
+let cupons = [];
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -158,6 +159,7 @@ function cardHTML(o) {
       ${o.preco !== null ? `<div class="preco"><small>R$</small> ${moeda(o.preco).replace("R$", "").trim()}</div>` : ""}
       ${o.parcelas ? `<div class="parcelas">${esc(o.parcelas)}</div>` : ""}
       ${o.freteGratis ? `<div class="frete">Frete GRÁTIS</div>` : ""}
+      ${o.cupom ? `<div class="cupom-card">🎟️ ${esc(o.cupom.descricao || ("Cupom " + o.cupom.codigo))}${o.cupom.codigo ? ` <button type="button" class="cupom-codigo" data-cupom="${esc(o.cupom.codigo)}">${esc(o.cupom.codigo)} ⧉</button>` : ""}</div>` : ""}
       <div class="card-acoes">
         <a class="btn btn-oferta" href="${esc(o.link)}" target="_blank" rel="noopener sponsored">Ver oferta na ${esc(loja.nome)}</a>
         <button class="btn-sec" data-copiar="${esc(o.id)}" type="button">📋 Copiar post do WhatsApp</button>
@@ -171,6 +173,10 @@ function ligarCards(raiz) {
   raiz.querySelectorAll("[data-copiar]").forEach((b) => b.addEventListener("click", () => {
     const o = ofertas.find((x) => x.id === b.dataset.copiar);
     if (o) copiar(textoWhats(o));
+  }));
+  raiz.querySelectorAll("[data-cupom]").forEach((b) => b.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(b.dataset.cupom); } catch {}
+    toast("🎟️ Cupom " + b.dataset.cupom + " copiado!");
   }));
   raiz.querySelectorAll("[data-postei]").forEach((b) => b.addEventListener("click", () => {
     let lista = postadas();
@@ -213,6 +219,14 @@ function renderFeed() {
 
   /* vitrine: seções por categoria */
   let html = "";
+  if (cupons.length) {
+    html += `<section class="secao"><div class="secao-head"><h2>🎟️ Cupons ativos</h2></div>
+      <div class="cupons">${cupons.map((c) => `<div class="cupom-box">
+        <button type="button" class="cupom-codigo grande" data-cupom="${esc(c.codigo)}">${esc(c.codigo)} ⧉</button>
+        <p>${esc(c.descricao || "")}</p>
+        ${c.linkAtivar ? `<a href="${esc(c.linkAtivar)}" target="_blank" rel="noopener sponsored">Ativar cupom ›</a>` : ""}
+      </div>`).join("")}</div></section>`;
+  }
   const destaques = ordenarLista(ofertas.filter((o) => o.destaque || desconto(o) >= 30)).slice(0, 12);
   if (destaques.length) {
     html += `<section class="secao"><div class="secao-head"><h2>🔥 Ofertas em destaque</h2></div>
@@ -411,6 +425,7 @@ function textoWhats(o) {
   if (o.precoAntigo) linhas.push("De: " + moeda(o.precoAntigo));
   if (o.preco !== null) linhas.push("Por: *" + moeda(o.preco) + "*" + (d ? " (" + d + "% OFF)" : ""));
   if (o.freteGratis) linhas.push("🚚 Frete grátis");
+  if (o.cupom) linhas.push("🎟️ " + (o.cupom.codigo ? "Cupom: *" + o.cupom.codigo + "* " : "") + (o.cupom.descricao || ""));
   if (o.obs) linhas.push("", o.obs);
   linhas.push("", "🛒 " + o.link, "", "📲 Mais drops no canal: " + CANAL);
   return linhas.join("\n");
@@ -480,6 +495,7 @@ async function init() {
     } else {
       LOJAS = { ...LOJAS_PADRAO, ...(dados.lojas || {}) };
       ofertas = (dados.ofertas || []).map(normalizar);
+      cupons = dados.cupons || [];
     }
   } catch { ofertas = []; }
 

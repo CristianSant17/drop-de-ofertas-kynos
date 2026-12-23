@@ -166,3 +166,11 @@ footer{background:var(--ink);color:#fff}
   .grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
   .card-img{height:150px}
 }
+
+/* cupons */
+.cupom-card{background:#fff7ed;border:1px dashed var(--laranja);border-radius:8px;padding:7px 9px;font-size:.84rem;color:#9a3412}
+.cupom-codigo{background:var(--ink);color:#fdba74;border:0;border-radius:6px;padding:3px 9px;font-weight:900;letter-spacing:.04em}
+.cupom-codigo.grande{font-size:1.02rem;padding:8px 14px}
+.cupons{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;padding-top:14px}
+.cupom-box{background:var(--card);border:2px dashed var(--laranja);border-radius:var(--radius);padding:16px;text-align:center;box-shadow:var(--shadow)}
+.cupom-box p{color:var(--muted);font-size:.88rem;line-height:1.45}

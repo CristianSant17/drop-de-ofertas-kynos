@@ -1,1 +1,22 @@
-{"lojas":{"amazon":{"classe":"amazon","nome":"Amazon"},"magalu":{"classe":"magalu","nome":"Magalu"},"mercadolivre":{"classe":"","nome":"Mercado Livre"},"shopee":{"classe":"shopee","nome":"Shopee"}},"ofertas":[]}
+{
+  "lojas": {
+    "amazon": {
+      "classe": "amazon",
+      "nome": "Amazon"
+    },
+    "magalu": {
+      "classe": "magalu",
+      "nome": "Magalu"
+    },
+    "mercadolivre": {
+      "classe": "",
+      "nome": "Mercado Livre"
+    },
+    "shopee": {
+      "classe": "shopee",
+      "nome": "Shopee"
+    }
+  },
+  "ofertas": [],
+  "cupons": []
+}
