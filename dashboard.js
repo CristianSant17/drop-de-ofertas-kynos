@@ -17,9 +17,9 @@ async function auth(path, body) {
   if (!r.ok) {
     const bruto = dados.msg || dados.message || dados.error_description || "";
     const mapa = [
-      [/invalid login credentials/i, "E-mail ou senha incorretos. Se tu acabou de criar a conta, confirma o e-mail primeiro."],
-      [/email not confirmed/i, "E-mail ainda não confirmado. Abre o link que chegou no teu e-mail e tenta de novo."],
-      [/already registered|already been registered/i, "Esse e-mail já tem conta. Volta pra tela de entrar (ou confirma o e-mail)."],
+      [/invalid login credentials/i, "E-mail ou senha incorretos. Se ainda não criou a conta, clica em criar conta do admin."],
+      [/email not confirmed/i, "Conta ainda não liberada. Tenta cadastrar de novo."],
+      [/already registered|already been registered/i, "Esse e-mail já tem conta. Volta pra tela de entrar."],
       [/password should be/i, "Senha muito curta: usa pelo menos 6 caracteres."],
       [/rate limit/i, "Muitas tentativas seguidas. Espera um minutinho e tenta de novo."],
     ];
@@ -48,24 +48,16 @@ async function api(path, opcoes = {}) {
 function telaLogin(erro = "") {
   app.innerHTML = `<div class="login-wrap"><div class="login-card">
     <img src="logo.jpg" alt="Drop de Ofertas">
-    <h1>${modoCadastro ? "Criar conta da equipe" : "Dashboard Drop de Ofertas"}</h1>
-    <p>${modoCadastro ? "Depois do cadastro, o Cristian aprova teu acesso." : "Área da equipe. O tracker continua público, sem login."}</p>
+    <h1>${modoCadastro ? "Criar conta do admin" : "Dashboard Drop de Ofertas"}</h1>
+    <p>${modoCadastro ? "Primeira vez só. Sem confirmação de e-mail." : "Área do admin. O tracker continua público, sem login."}</p>
     ${modoCadastro ? `<div class="field"><label>Teu nome (igual ao da equipe)</label><input id="nome" autocomplete="name" placeholder="Ex.: Carioca"></div>` : ""}
     <div class="field"><label>E-mail</label><input id="email" type="email" autocomplete="email"></div>
     <div class="field"><label>Senha</label><input id="senha" type="password" autocomplete="${modoCadastro ? "new-password" : "current-password"}"></div>
     <p class="erro">${esc(erro)}</p>
     <button class="btn-main" id="entrar" type="button">${modoCadastro ? "Cadastrar" : "Entrar"}</button>
-    <br><button class="link-btn" id="alternar" type="button">${modoCadastro ? "Já tenho conta" : "Primeiro acesso? Criar conta"}</button>
-    ${modoCadastro ? "" : '<br><button class="link-btn" id="reenviar" type="button">Reenviar e-mail de confirmação</button>'}
+    <br><button class="link-btn" id="alternar" type="button">${modoCadastro ? "Já tenho conta" : "Primeira vez? Criar conta do admin"}</button>
     <br><a class="link-btn" href="tracker.html" style="display:inline-block;text-decoration:none">Ir pro tracker público</a>
   </div></div>`;
-  const btnReenviar = document.querySelector("#reenviar");
-  if (btnReenviar) btnReenviar.onclick = async () => {
-    const email = document.querySelector("#email").value.trim();
-    if (!email) return telaLogin("Coloca teu e-mail aí em cima e clica em reenviar.");
-    try { await auth("resend", { type: "signup", email }); telaLogin("E-mail de confirmação reenviado. Confere a caixa de entrada e o spam."); }
-    catch (e) { telaLogin(e.message); }
-  };
   document.querySelector("#alternar").onclick = () => { modoCadastro = !modoCadastro; telaLogin(); };
   document.querySelector("#entrar").onclick = async () => {
     const email = document.querySelector("#email").value.trim();
@@ -75,7 +67,7 @@ function telaLogin(erro = "") {
         const nome = document.querySelector("#nome").value.trim();
         if (!nome) throw new Error("Coloca teu nome da equipe.");
         const d = await auth("signup", { email, password: senha, data: { nome } });
-        if (!d.access_token) { modoCadastro = false; telaLogin("Conta criada! Confirma o e-mail pelo link que chegou e depois entra aqui."); return; }
+        if (!d.access_token) { modoCadastro = false; telaLogin("Conta criada! Agora entra com e-mail e senha."); return; }
         sessao = d;
       } else {
         sessao = await auth("token?grant_type=password", { email, password: senha });
@@ -92,9 +84,9 @@ async function iniciar() {
     const perfis = await api("perfis?select=*&user_id=eq." + sessao.user.id);
     perfil = perfis[0];
     if (!perfil) throw new Error("Perfil não encontrado. Roda o schema-dashboard.sql no Supabase.");
-    if (!perfil.aprovado) {
+    if (!perfil.aprovado || perfil.papel !== "admin") {
       app.innerHTML = `<div class="login-wrap"><div class="login-card">
-        <img src="logo.jpg" alt=""><h1>Aguardando aprovação</h1>
+        <img src="logo.jpg" alt=""><h1>Só pro admin</h1>
         <p>Oi, ${esc(perfil.nome)}. Tua conta foi criada, mas o Cristian ainda precisa aprovar teu acesso ao dashboard.</p>
         <button class="btn-main" id="sair" type="button">Sair</button></div></div>`;
       document.querySelector("#sair").onclick = sair;
