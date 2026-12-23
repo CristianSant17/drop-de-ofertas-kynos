@@ -63,7 +63,7 @@ function lojaDe(o) {
 function normalizar(o) {
   return {
     id: o.id || Math.random().toString(36).slice(2),
-    titulo: o.titulo || "Oferta",
+    titulo: (o.titulo || "Oferta").replace(/\s*-\s*R\$[\d.,]+\s*$/i, ""),
     categoria: o.categoria || "Outros",
     loja: (o.loja || "mercadolivre").toLowerCase(),
     preco: o.preco ?? null,

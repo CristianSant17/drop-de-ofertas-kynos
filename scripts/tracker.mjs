@@ -70,7 +70,7 @@ export function adivinharCategoria(titulo) {
 }
 export function adivinharAtributos(titulo) {
   const attrs = {};
-  const pol = titulo.match(/(\d{2}(?:[.,]\d)?)\s*(?:"|polegadas|pol\b)/i);
+  const pol = titulo.match(/(\d{2}(?:[.,]\d)?)\s*(?:"|polegadas|pol\b)/i) || titulo.match(/tela de\s*(\d{2})/i);
   if (pol) attrs.polegadas = Number(pol[1].replace(",", "."));
   const hz = titulo.match(/(\d{2,3})\s*hz/i);
   if (hz) attrs.hz = hz[1] + "Hz";
@@ -164,7 +164,7 @@ async function processarBloco(bloco, existentes) {
   const antigoM = bloco.match(/\bDe:?\s*R\$\s*([\d.]+,\d{2}|[\d.]+)/i);
   const precoAntigoTexto = antigoM ? Number(antigoM[1].replace(/\./g, "").replace(",", ".")) : null;
   const meta = await buscarMeta(urlLoja);
-  const titulo = (meta?.titulo || tituloTexto || "").replace(/\s*\|\s*Mercado Livre.*$/i, "").trim();
+  const titulo = (meta?.titulo || tituloTexto || "").replace(/\s*\|\s*Mercado Livre.*$/i, "").replace(/\s*-\s*R\$[\d.,]+\s*$/i, "").trim();
   const itemId = idDoProduto(meta?.finalUrl || urlLoja);
 
   const duplicada = existentes.some((o) =>
