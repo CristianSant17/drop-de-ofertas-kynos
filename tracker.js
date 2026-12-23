@@ -185,37 +185,6 @@ async function copiarTexto(o) {
   render();
 }
 
-async function enviarComFoto(o) {
-  const texto = textoWhats(o);
-  try {
-    if (!o.imagem) throw new Error("sem foto");
-    const blob = await (await fetch(o.imagem)).blob();
-    const arquivo = new File([blob], "produto.jpg", { type: blob.type || "image/jpeg" });
-    if (navigator.canShare?.({ files: [arquivo] })) {
-      await navigator.share({ files: [arquivo], text: texto });
-      await registrar(o, "postou");
-      toast("Foto + texto enviados. Marcado como postado!");
-      render();
-      return;
-    }
-    const bmp = await createImageBitmap(blob);
-    const canvas = document.createElement("canvas");
-    canvas.width = bmp.width; canvas.height = bmp.height;
-    canvas.getContext("2d").drawImage(bmp, 0, 0);
-    const png = await new Promise((res) => canvas.toBlob(res, "image/png"));
-    await navigator.clipboard.write([new ClipboardItem({
-      "image/png": png,
-      "text/plain": new Blob([texto], { type: "text/plain" }),
-    })]);
-    await registrar(o, "postou");
-    toast("Foto copiada e marcado como postado! Cola no WhatsApp.");
-    render();
-  } catch (e) {
-    if (e?.name === "AbortError") return;
-    await copiarTexto(o);
-    if (o.imagem) window.open(o.imagem, "_blank");
-  }
-}
 
 function render() {
   const cats = minhasCategorias();
@@ -239,11 +208,10 @@ function render() {
       <section class="missao">
         <div style="flex:1;min-width:240px">
           <h2>Tua missão: ${cats.length ? esc(cats.join(" · ")) : "todas as categorias"}</h2>
-          <p>Fila na ordem de postar. Copiou, já marca como postado automaticamente — sem repetir.</p>
+          <p>Fila na ordem de postar. Copia, cola no WhatsApp e pronto — a foto vem do link. Copiou, já marca como postado.</p>
           <div class="progresso"><div style="width:${minhaFila.length ? Math.round(feitas / minhaFila.length * 100) : 0}%"></div></div>
           <p>${feitas} de ${minhaFila.length} postadas</p>
         </div>
-        <button class="btn btn-whats" id="proxima" type="button">${icon("flame")} Enviar próxima com foto</button>
       </section>
 
       <section class="toolbar" style="margin-top:16px">
@@ -280,8 +248,7 @@ function render() {
             ${o.preco != null ? `<div class="preco"><small>R$</small> ${moeda(o.preco).replace("R$", "").trim()}</div>` : ""}
             ${o.cupom?.codigo ? `<div class="cupom-card">${icon("ticket")} Cupom ${esc(o.cupom.codigo)}</div>` : ""}
             <div class="card-acoes">
-              <button class="btn btn-laranja" data-foto="${esc(o.id)}" type="button">${icon("copy")} Enviar com foto</button>
-              <button class="btn-sec" data-texto="${esc(o.id)}" type="button">Só texto</button>
+              <button class="btn btn-laranja" data-copiar="${esc(o.id)}" type="button">${icon("copy")} Copiar pro WhatsApp</button>
               <a class="btn-sec" href="${esc(o.link)}" target="_blank" rel="noopener sponsored">Ver na loja</a>
             </div>
           </div>
@@ -296,15 +263,7 @@ function render() {
   document.querySelector("#periodo").onchange = (e) => { filtros.periodo = e.target.value; render(); };
   document.querySelector("#status").onchange = (e) => { filtros.status = e.target.value; render(); };
   document.querySelector("#ordem").onchange = (e) => { filtros.ordem = e.target.value; render(); };
-  document.querySelectorAll("[data-foto]").forEach((b) => b.onclick = () => enviarComFoto(ofertas.find((o) => o.id === b.dataset.foto)));
-  document.querySelectorAll("[data-texto]").forEach((b) => b.onclick = () => copiarTexto(ofertas.find((o) => o.id === b.dataset.texto)));
-  document.querySelector("#proxima").onclick = () => {
-    const proxima = minhaFila
-      .filter((o) => !postadaPor(o.id))
-      .sort((a, b) => new Date(a.criadoEm || 0) - new Date(b.criadoEm || 0))[0];
-    if (proxima) enviarComFoto(proxima);
-    else toast("Fila zerada. Nada pendente na tua missão.");
-  };
+  document.querySelectorAll("[data-copiar]").forEach((b) => b.onclick = () => copiarTexto(ofertas.find((o) => o.id === b.dataset.copiar)));
 }
 
 iniciar();
