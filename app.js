@@ -193,8 +193,12 @@ function renderFeed() {
   const feed = $("#feed");
   const lista = ordenarLista(ofertas.filter(passa));
 
-  $("#resultado-info").textContent = filtrando()
-    ? `${lista.length} ${lista.length === 1 ? "oferta encontrada" : "ofertas encontradas"}`
+  const ondeEstou = estado.categorias.size ? [...estado.categorias].join(" + ")
+    : estado.busca ? `Busca: “${estado.busca}”`
+    : estado.soFavoritos ? "Meus favoritos"
+    : estado.modoBusca ? "Todas as ofertas" : "Ofertas filtradas";
+  $("#resultado-info").innerHTML = filtrando()
+    ? `Você está em: <strong>${esc(ondeEstou)}</strong> · ${lista.length} ${lista.length === 1 ? "oferta encontrada" : "ofertas encontradas"}`
     : ofertas.length ? `${ofertas.length} ofertas no drop` : "";
 
   if (!ofertas.length) {
@@ -498,6 +502,8 @@ function renderCatnav() {
   const cats = ["Todas", ...new Set([...CATEGORIAS_BASE, ...ofertas.map((o) => o.categoria)])];
   $("#catnav").innerHTML = cats.map((c) =>
     `<button type="button" data-navcat="${esc(c)}" class="${(c === "Todas" && !estado.categorias.size) || estado.categorias.has(c) ? "ativa" : ""}">${c === "Todas" ? icon("menu") + " Todas" : esc(c)}</button>`).join("");
+  const ativa = $("#catnav").querySelector("button.ativa");
+  if (ativa) $("#catnav").scrollTo({ left: ativa.offsetLeft - $("#catnav").clientWidth / 2 + ativa.clientWidth / 2, behavior: "smooth" });
   $("#catnav").querySelectorAll("[data-navcat]").forEach((b) => b.addEventListener("click", () => {
     estado.categorias = b.dataset.navcat === "Todas" ? new Set() : new Set([b.dataset.navcat]);
     render();

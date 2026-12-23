@@ -346,3 +346,16 @@ body{animation:fadeUp .45s ease both}
   .home-ml .secao-head h2{font-size:1.25rem}
   .home-ml.filtrando .sidebar{background:#fff}
 }
+
+/* seção/filtro ativo bem visível (pra ninguém se perder) */
+.home-ml .catnav .wrap{gap:6px;padding-top:7px;padding-bottom:9px}
+.home-ml .catnav button{padding:7px 14px;border-radius:999px;font-size:.92rem;transition:background .2s,color .2s,transform .15s}
+.home-ml .catnav button:hover{background:rgba(0,0,0,.09);color:#333}
+.home-ml .catnav button.ativa{background:#333;color:#ffe600;font-weight:900;box-shadow:0 3px 8px rgba(0,0,0,.28);transform:scale(1.04)}
+.home-ml.filtrando .resultado-info{color:#333;font-size:1.08rem}
+.home-ml.filtrando .resultado-info strong{background:#333;color:#ffe600;border-radius:999px;padding:3px 13px;font-weight:900;white-space:nowrap}
+.home-ml .chip-ativo{background:#333;border-color:#333;color:#ffe600}
+.home-ml .chip-ativo button{color:#ffe600}
+.home-ml .filtro-grupo label{border-radius:8px;padding:5px 8px}
+.home-ml .filtro-grupo label:has(input:checked){background:#fff3b0;font-weight:800;color:#333}
+.home-ml .filtro-grupo input{accent-color:#f97316;width:17px;height:17px}
