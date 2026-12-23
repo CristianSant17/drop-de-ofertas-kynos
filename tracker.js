@@ -154,13 +154,17 @@ const desconto = (o) => o.precoAntigo && o.preco && o.precoAntigo > o.preco
 
 function textoWhats(o) {
   const d = desconto(o);
-  const linhas = ["#publi 🔥 *" + o.titulo + "*", ""];
-  if (o.precoAntigo) linhas.push("De: " + moeda(o.precoAntigo));
-  if (o.preco != null) linhas.push("Por: *" + moeda(o.preco) + "*" + (d ? " (" + d + "% OFF)" : ""));
+  const titulo = (o.titulo || "Oferta").replace(/\s*-\s*R\$[\d.,]+\s*$/i, "").trim();
+  const linhas = ["🔥 *" + titulo + "*", ""];
+  if (o.preco != null) {
+    linhas.push("💵 *" + moeda(o.preco) + "*"
+      + (o.precoAntigo ? " ~" + moeda(o.precoAntigo) + "~" : "")
+      + (d ? " (" + d + "% OFF)" : ""));
+  }
   if (o.freteGratis) linhas.push("🚚 Frete grátis");
   if (o.cupom) linhas.push("🎟️ " + (o.cupom.codigo ? "Cupom: *" + o.cupom.codigo + "* " : "") + (o.cupom.descricao || ""));
   if (o.obs && o.obs !== o.cupom?.descricao) linhas.push("", o.obs);
-  linhas.push("", "🛒 Compre aqui: " + o.link, "", "📲 Mais drops no canal: " + CANAL);
+  linhas.push("", "✨ Link do produto:", o.link, "", "#publi");
   return linhas.join("\n");
 }
 
@@ -191,7 +195,39 @@ async function copiarTexto(o) {
     ta.value = texto; document.body.appendChild(ta); ta.select();
     document.execCommand("copy"); ta.remove();
   }
-  toast("Copiado! Cola no WhatsApp e depois aperta \u201cConfirmado, já enviei\u201d.");
+  toast("Texto copiado! Cola no WhatsApp e depois aperta \u201cConfirmado, já enviei\u201d.");
+}
+
+async function copiarComFoto(o) {
+  const texto = textoWhats(o);
+  if (!o.imagem) return copiarTexto(o);
+  try {
+    let blob;
+    try { blob = await (await fetch(o.imagem)).blob(); }
+    catch { blob = await (await fetch("https://wsrv.nl/?url=" + encodeURIComponent(o.imagem) + "&output=png")).blob(); }
+    if (!blob.type.startsWith("image/")) throw new Error("foto inválida");
+    const arquivo = new File([blob], "produto.png", { type: blob.type });
+    if (navigator.canShare?.({ files: [arquivo] })) {
+      await navigator.share({ files: [arquivo], text: texto });
+      toast("Foto + legenda prontas. Depois aperta \u201cConfirmado, já enviei\u201d.");
+      return;
+    }
+    const bmp = await createImageBitmap(blob);
+    const canvas = document.createElement("canvas");
+    canvas.width = bmp.width; canvas.height = bmp.height;
+    canvas.getContext("2d").drawImage(bmp, 0, 0);
+    const png = await new Promise((res) => canvas.toBlob(res, "image/png"));
+    await navigator.clipboard.write([new ClipboardItem({
+      "image/png": png,
+      "text/plain": new Blob([texto], { type: "text/plain" }),
+    })]);
+    toast("Foto + texto copiados! Cola no canal: a foto entra, aí cola de novo na legenda.");
+  } catch (e) {
+    if (e?.name === "AbortError") return;
+    console.warn(e);
+    await copiarTexto(o);
+    window.open(o.imagem, "_blank");
+  }
 }
 
 async function confirmarEnviado(o) {
@@ -234,7 +270,7 @@ function render() {
         <div class="card-acoes">
           ${enviada
             ? `<button class="btn-sec" data-copiar="${esc(o.id)}" type="button">${icon("copy")} Copiar de novo</button>`
-            : `<button class="btn btn-laranja" data-copiar="${esc(o.id)}" type="button">${icon("copy")} Copiar pro WhatsApp</button>
+            : `<button class="btn btn-laranja" data-copiar="${esc(o.id)}" type="button">${icon("copy")} Copiar com foto</button>
                <button class="btn btn-whats" data-confirmar="${esc(o.id)}" type="button">${icon("check")} Confirmado, já enviei</button>`}
           <a class="btn-sec" href="${esc(o.link)}" target="_blank" rel="noopener sponsored">Ver na loja</a>
         </div>
@@ -255,7 +291,7 @@ function render() {
       <section class="missao">
         <div style="flex:1;min-width:240px">
           <h2>Tua missão: ${cats.length ? esc(cats.join(" · ")) : "todas as categorias"}</h2>
-          <p>Copia, cola no WhatsApp e aperta “Confirmado, já enviei” — o produto sai da fila e vai pra seção de já enviados.</p>
+          <p>Copia com foto, cola no canal do WhatsApp e aperta “Confirmado, já enviei” — o produto sai da fila e vai pra seção de já enviados.</p>
           <div class="progresso"><div style="width:${minhaFila.length ? Math.round(feitas / minhaFila.length * 100) : 0}%"></div></div>
           <p>${feitas} de ${minhaFila.length} enviadas</p>
         </div>
@@ -297,7 +333,7 @@ function render() {
   document.querySelectorAll("[data-cat]").forEach((b) => b.onclick = () => { filtros.categoria = b.dataset.cat; render(); });
   document.querySelector("#periodo").onchange = (e) => { filtros.periodo = e.target.value; render(); };
   document.querySelector("#ordem").onchange = (e) => { filtros.ordem = e.target.value; render(); };
-  document.querySelectorAll("[data-copiar]").forEach((b) => b.onclick = () => copiarTexto(ofertas.find((o) => o.id === b.dataset.copiar)));
+  document.querySelectorAll("[data-copiar]").forEach((b) => b.onclick = () => copiarComFoto(ofertas.find((o) => o.id === b.dataset.copiar)));
   document.querySelectorAll("[data-confirmar]").forEach((b) => b.onclick = () => confirmarEnviado(ofertas.find((o) => o.id === b.dataset.confirmar)));
 }
 
