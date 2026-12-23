@@ -195,7 +195,7 @@ async function copiarTexto(o) {
     ta.value = texto; document.body.appendChild(ta); ta.select();
     document.execCommand("copy"); ta.remove();
   }
-  toast("Texto copiado! Cola no WhatsApp e depois aperta \u201cConfirmado, já enviei\u201d.");
+  toast("Legenda copiada! Cola no campo de legenda da foto (Ctrl+V).");
 }
 
 function fotoGrande(url) {
@@ -211,53 +211,23 @@ async function baixarFotoBlob(o) {
   }
 }
 
-async function copiarComFoto(o) {
-  // Fluxo WhatsApp Web: copia foto + legenda juntos pra colar no canal com Ctrl+V
-  const texto = textoWhats(o);
-  if (!o.imagem) return copiarTexto(o);
-  const celular = window.matchMedia("(pointer: coarse)").matches;
+async function copiarFoto(o) {
+  if (!o.imagem) { toast("Essa oferta não tem foto."); return; }
   try {
     const blob = await baixarFotoBlob(o);
     if (!blob.type.startsWith("image/")) throw new Error("foto inválida");
-    if (celular && navigator.canShare) {
-      const arquivo = new File([blob], "produto.jpg", { type: blob.type });
-      if (navigator.canShare({ files: [arquivo] })) {
-        await navigator.share({ files: [arquivo], text: texto });
-        toast("Foto + legenda prontas. Depois aperta \u201cConfirmado, já enviei\u201d.");
-        return;
-      }
-    }
     const bmp = await createImageBitmap(blob);
     const canvas = document.createElement("canvas");
     canvas.width = bmp.width; canvas.height = bmp.height;
     canvas.getContext("2d").drawImage(bmp, 0, 0);
     const png = await new Promise((res) => canvas.toBlob(res, "image/png"));
-    const dataUrl = canvas.toDataURL("image/png");
-    const html = '<img src="' + dataUrl + '"><br>' + esc(texto).replace(/\n/g, "<br>");
-    try {
-      await navigator.clipboard.write([new ClipboardItem({
-        "image/png": png,
-        "text/plain": new Blob([texto], { type: "text/plain" }),
-        "text/html": new Blob([html], { type: "text/html" }),
-      })]);
-    } catch {
-      try {
-        await navigator.clipboard.write([new ClipboardItem({
-          "image/png": png,
-          "text/plain": new Blob([texto], { type: "text/plain" }),
-        })]);
-      } catch {
-        await navigator.clipboard.write([new ClipboardItem({ "image/png": png })]);
-      }
-    }
-    toast("Foto + legenda copiadas! Cola no app do WhatsApp no PC (Ctrl+V) e cola de novo na legenda.");
+    await navigator.clipboard.write([new ClipboardItem({ "image/png": png })]);
+    toast("Foto copiada! Cola no canal (Ctrl+V), depois volta e copia a legenda.");
   } catch (e) {
-    if (e?.name === "AbortError") return;
     console.warn(e);
-    toast("Não consegui copiar. Tenta de novo ou recarrega a página (Ctrl+F5).");
+    toast("Não consegui copiar a foto. Tenta de novo ou recarrega a página (Ctrl+F5).");
   }
 }
-
 
 async function confirmarEnviado(o) {
   try {
@@ -297,7 +267,8 @@ function render() {
         ${o.preco != null ? `<div class="preco"><small>R$</small> ${moeda(o.preco).replace("R$", "").trim()}</div>` : ""}
         ${o.cupom?.codigo ? `<div class="cupom-card">${icon("ticket")} Cupom ${esc(o.cupom.codigo)}</div>` : ""}
         <div class="card-acoes">
-          <button class="btn btn-laranja" data-copiar="${esc(o.id)}" type="button">${icon("copy")} Foto + legenda</button>
+          <button class="btn btn-laranja" data-foto="${esc(o.id)}" type="button">${icon("copy")} Copiar foto</button>
+          <button class="btn-sec" data-legenda="${esc(o.id)}" type="button">${icon("copy")} Copiar legenda</button>
           ${enviada ? "" : `<button class="btn btn-whats" data-confirmar="${esc(o.id)}" type="button">${icon("check")} Confirmado, já enviei</button>`}
           <a class="btn-sec" href="${esc(o.link)}" target="_blank" rel="noopener sponsored">Ver na loja</a>
         </div>
@@ -318,7 +289,6 @@ function render() {
       <section class="missao">
         <div style="flex:1;min-width:240px">
           <h2>Tua missão: ${cats.length ? esc(cats.join(" · ")) : "todas as categorias"}</h2>
-          <p>Aperta “Copiar foto + legenda”, cola no canal no aplicativo do WhatsApp no PC (Ctrl+V; se a legenda não vier junto, cola de novo no campo de legenda), envia e aperta “Confirmado, já enviei” — o produto sai da fila e vai pra seção de já enviados.</p>
           <div class="progresso"><div style="width:${minhaFila.length ? Math.round(feitas / minhaFila.length * 100) : 0}%"></div></div>
           <p>${feitas} de ${minhaFila.length} enviadas</p>
         </div>
@@ -360,7 +330,8 @@ function render() {
   document.querySelectorAll("[data-cat]").forEach((b) => b.onclick = () => { filtros.categoria = b.dataset.cat; render(); });
   document.querySelector("#periodo").onchange = (e) => { filtros.periodo = e.target.value; render(); };
   document.querySelector("#ordem").onchange = (e) => { filtros.ordem = e.target.value; render(); };
-  document.querySelectorAll("[data-copiar]").forEach((b) => b.onclick = () => copiarComFoto(ofertas.find((o) => o.id === b.dataset.copiar)));
+  document.querySelectorAll("[data-foto]").forEach((b) => b.onclick = () => copiarFoto(ofertas.find((o) => o.id === b.dataset.foto)));
+  document.querySelectorAll("[data-legenda]").forEach((b) => b.onclick = () => copiarTexto(ofertas.find((o) => o.id === b.dataset.legenda)));
   document.querySelectorAll("[data-confirmar]").forEach((b) => b.onclick = () => confirmarEnviado(ofertas.find((o) => o.id === b.dataset.confirmar)));
 }
 
