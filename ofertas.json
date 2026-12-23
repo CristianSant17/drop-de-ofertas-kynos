@@ -17,7 +17,79 @@
       "nome": "Shopee"
     }
   },
-  "ofertas": [],
+  "ofertas": [
+    {
+      "id": "fritadeira-sem-oleo-air-fryer-4l-mondial-1500w-afn-40-bft-r--2026-12-23",
+      "titulo": "Fritadeira Sem Óleo Air Fryer 4l Mondial 1500W AFN-40-BFT - R$ 247,20",
+      "categoria": "Casa Tech",
+      "loja": "mercadolivre",
+      "atributos": {},
+      "preco": 247.2,
+      "precoAntigo": 716.9,
+      "imagem": "https://http2.mlstatic.com/D_NQ_NP_866262-MLA99776946004_122025-P.webp",
+      "link": "https://meli.la/23GmsVh",
+      "obs": "",
+      "responsavel": "Carioca",
+      "status": "valida",
+      "ultimaVerificacao": "2026-12-23T20:12:41.959Z",
+      "data": "23/12/2026",
+      "criadoEm": "2026-12-23T20:12:41.959Z"
+    },
+    {
+      "id": "teclado-mecanico-gamer-redragon-k617-compacto-fizz-rgb-cinza-2026-12-23",
+      "titulo": "Teclado Mecânico Gamer Redragon K617 Compacto Fizz RGB Cinza e Branco - R$ 167,99",
+      "categoria": "Periféricos",
+      "loja": "mercadolivre",
+      "atributos": {},
+      "preco": 141.49,
+      "precoAntigo": 239.9,
+      "imagem": "https://http2.mlstatic.com/D_NQ_NP_741411-MLA99899807745_112025-P.webp",
+      "link": "https://meli.la/1QDgkDJ",
+      "obs": "",
+      "responsavel": "Cristian",
+      "status": "valida",
+      "ultimaVerificacao": "2026-12-23T20:12:41.541Z",
+      "data": "23/12/2026",
+      "criadoEm": "2026-12-23T20:12:41.541Z"
+    },
+    {
+      "id": "mouse-otico-para-jogos-logitech-g203-lightsync-preto-r-106-6-2026-12-23",
+      "titulo": "Mouse Ótico para Jogos Logitech G203 LIGHTSYNC Preto - R$ 106,66",
+      "categoria": "Periféricos",
+      "loja": "mercadolivre",
+      "atributos": {},
+      "preco": 106.66,
+      "precoAntigo": 189.9,
+      "imagem": "https://http2.mlstatic.com/D_NQ_NP_957206-MLA99870256007_112025-P.webp",
+      "link": "https://meli.la/29D8eVe",
+      "obs": "",
+      "responsavel": "Cristian",
+      "status": "valida",
+      "ultimaVerificacao": "2026-12-23T20:12:41.100Z",
+      "data": "23/12/2026",
+      "criadoEm": "2026-12-23T20:12:41.100Z"
+    },
+    {
+      "id": "monitor-gamer-samsung-com-tela-de-27-165hz-e-resolucao-qhd-p-2026-12-23",
+      "titulo": "Monitor Gamer Samsung Com Tela De 27 165hz E Resolução Qhd+ Preto - R$ 915,04",
+      "categoria": "Monitores",
+      "loja": "mercadolivre",
+      "atributos": {
+        "hz": "165Hz",
+        "resolucao": "QHD"
+      },
+      "preco": 934,
+      "precoAntigo": 1999,
+      "imagem": "https://http2.mlstatic.com/D_NQ_NP_929601-MLA99994006017_112025-P.webp",
+      "link": "https://meli.la/2Z1tXAy",
+      "obs": "",
+      "responsavel": "Cristian",
+      "status": "valida",
+      "ultimaVerificacao": "2026-12-23T20:12:40.649Z",
+      "data": "23/12/2026",
+      "criadoEm": "2026-12-23T20:12:40.649Z"
+    }
+  ],
   "cupons": [],
   "equipe": [
     {

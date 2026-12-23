@@ -1,16 +1,2 @@
-*Monitor Gamer Samsung 27" 165Hz QHD Preto por R$934,00*
-De R$1.999,00 no crédito
-Compre aqui: https://meli.la/2Z1tXAy
----
-*Mouse Gamer Logitech G203 LIGHTSYNC Preto por R$106,66*
-De R$189,90 no crédito
-Compre aqui: https://meli.la/29D8eVe
----
-*Teclado Mecânico Gamer Redragon K617 Fizz RGB por R$141,49*
-De R$239,90 no crédito
-Compre aqui: https://meli.la/1QDgkDJ
----
-*Air Fryer Mondial 4L 1500W AFN-40-BFT por R$247,20*
-De R$716,90 no Pix
-Compre aqui: https://meli.la/23GmsVh
----
+# Cole aqui os links/textos de ofertas (um bloco por oferta, separados por uma linha com ---).
+# O tracker lê, organiza e cadastra no site sozinho. Exemplos de formato no README.
