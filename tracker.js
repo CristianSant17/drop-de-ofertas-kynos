@@ -72,6 +72,33 @@ function toast(msg) {
   t.classList.add("mostra");
   setTimeout(() => t.classList.remove("mostra"), 2600);
 }
+async function compartilharComFoto(o) {
+  const texto = textoWhats(o);
+  registrarSupabase(o.id, "copiou");
+  try {
+    if (!o.imagem) throw new Error("sem foto");
+    const blob = await (await fetch(o.imagem)).blob();
+    const arquivo = new File([blob], "produto.jpg", { type: blob.type || "image/jpeg" });
+    if (navigator.canShare?.({ files: [arquivo] })) {
+      await navigator.share({ files: [arquivo], text: texto });
+      toast("Foto + texto enviados pro compartilhamento. Escolhe o WhatsApp.");
+      return;
+    }
+    // Desktop: copia a foto (PNG) junto do texto pra colar no WhatsApp Web
+    const bmp = await createImageBitmap(blob);
+    const canvas = document.createElement("canvas");
+    canvas.width = bmp.width; canvas.height = bmp.height;
+    canvas.getContext("2d").drawImage(bmp, 0, 0);
+    const png = await new Promise((res) => canvas.toBlob(res, "image/png"));
+    await navigator.clipboard.write([new ClipboardItem({ "image/png": png, "text/plain": new Blob([texto], { type: "text/plain" }) })]);
+    toast("Foto copiada! Cola no WhatsApp e confere a legenda (o texto também foi copiado).");
+  } catch (e) {
+    if (e?.name === "AbortError") return;
+    await copiar(texto, "Não consegui pegar a foto aqui; texto copiado. Baixa a foto pelo botão ao lado.");
+    if (o.imagem) window.open(o.imagem, "_blank");
+  }
+}
+
 async function copiar(texto, msg) {
   try { await navigator.clipboard.writeText(texto); }
   catch {
@@ -159,10 +186,15 @@ function renderFila() {
         <h3>${i + 1}. ${esc(o.titulo)}</h3>
         <span class="resp-badge">${esc(responsavelDe(o))}</span> <span>${esc(o.categoria)} · ${o.preco != null ? moeda(o.preco) : "preço a revisar"}${o.cupom ? " · cupom: " + esc(o.cupom.codigo || o.cupom.descricao) : ""}${o.revisao ? " · revisar" : ""}</span>
       </div>
-      <button class="btn btn-laranja" data-copiar-fila="${esc(o.id)}" type="button">${icon("copy")} Copiar</button>
+      <button class="btn btn-laranja" data-foto-fila="${esc(o.id)}" type="button">${icon("copy")} Enviar com foto</button>
+      <button class="btn-sec" data-copiar-fila="${esc(o.id)}" type="button">${icon("copy")} Só texto</button>
       <button class="btn-sec ${feita ? "feito" : ""}" data-postei-fila="${esc(o.id)}" type="button">${feita ? icon("check") + " Postada" : "Marcar postada"}</button>
     </div>`;
   }).join("");
+  document.querySelectorAll("[data-foto-fila]").forEach((b) => b.addEventListener("click", () => {
+    const o = ofertas.find((x) => x.id === b.dataset.fotoFila);
+    if (o) compartilharComFoto(o);
+  }));
   document.querySelectorAll("[data-copiar-fila]").forEach((b) => b.addEventListener("click", () => {
     const o = ofertas.find((x) => x.id === b.dataset.copiarFila);
     if (o) { copiar(textoWhats(o), "Post copiado! Cola no canal."); registrarSupabase(o.id, "copiou"); }
@@ -224,7 +256,7 @@ async function init() {
   $("#copiar-proxima").addEventListener("click", () => {
     const proxima = filaDoDia().find((o) => !postadas().includes(o.id));
     if (!proxima) { toast("Fila zerada"); return; }
-    copiar(textoWhats(proxima), "Próxima copiada: " + proxima.titulo);
+    compartilharComFoto(proxima);
   });
   $("#copiar-cupons").addEventListener("click", () => {
     if (!cupons.length) { toast("Nenhum cupom cadastrado ainda"); return; }

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard — Drop de Ofertas</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="logo.jpg">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body{background:#0b1220;color:#e5e7eb}
+    .dash{max-width:1180px;margin:0 auto;padding:22px 16px 60px}
+    .dash-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+    .dash-top img{width:54px;height:54px;border-radius:50%}
+    .dash-top h1{margin:0;font-size:1.5rem;color:#fff}
+    .dash-top p{margin:2px 0 0;color:#9ca3af}
+    .spacer{flex:1}
+    .login-wrap{min-height:86vh;display:grid;place-items:center}
+    .login-card{width:min(420px,94vw);background:#111827;border:1px solid #1f2937;border-radius:20px;padding:30px;box-shadow:0 24px 60px rgba(0,0,0,.5);animation:fadeUp .5s ease both;text-align:center}
+    .login-card img{width:92px;height:92px;border-radius:50%;animation:floaty 4s ease-in-out infinite}
+    .login-card h1{color:#fff;margin:14px 0 4px;font-size:1.4rem}
+    .login-card p{color:#9ca3af;margin:0 0 18px}
+    .field{text-align:left;margin-bottom:12px}
+    .field label{display:block;font-size:.82rem;font-weight:700;color:#d1d5db;margin-bottom:5px}
+    .field input,.field select{width:100%;padding:12px;border-radius:10px;border:1px solid #374151;background:#0b1220;color:#fff;font-size:1rem}
+    .btn-main{width:100%;padding:13px;border:0;border-radius:10px;background:linear-gradient(90deg,#f97316,#ea580c);color:#fff;font-weight:900;font-size:1rem;cursor:pointer;transition:transform .15s}
+    .btn-main:hover{transform:translateY(-2px)}
+    .link-btn{background:none;border:0;color:#fdba74;cursor:pointer;font-weight:700;margin-top:14px}
+    .erro{color:#fca5a5;min-height:1.2em;font-size:.9rem}
+    .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:22px 0}
+    .stat{background:#111827;border:1px solid #1f2937;border-radius:16px;padding:18px;animation:fadeUp .5s ease both}
+    .stat small{color:#9ca3af;font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:.7rem}
+    .stat strong{display:block;font-size:1.7rem;color:#fff;margin-top:4px}
+    .panel{background:#111827;border:1px solid #1f2937;border-radius:16px;padding:20px;margin-bottom:16px;animation:fadeUp .55s ease both}
+    .panel h2{margin:0 0 14px;color:#fff;font-size:1.12rem}
+    table{width:100%;border-collapse:collapse;font-size:.92rem}
+    th,td{padding:9px 8px;border-bottom:1px solid #1f2937;text-align:left;vertical-align:middle}
+    th{color:#9ca3af;font-size:.74rem;text-transform:uppercase;letter-spacing:.05em}
+    .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;align-items:end}
+    .mini{padding:8px 12px;border-radius:8px;border:1px solid #374151;background:#1f2937;color:#fff;cursor:pointer;font-weight:700}
+    .mini:hover{background:#374151}
+    .mini.laranja{background:#ea580c;border-color:#ea580c}
+    .badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.74rem;font-weight:800;background:#1f2937;color:#fdba74}
+    .badge.ok{background:#052e16;color:#86efac}
+    .badge.pendente{background:#3b2f04;color:#fde68a}
+    .pct{width:76px;padding:7px;border-radius:8px;border:1px solid #374151;background:#0b1220;color:#fff}
+    .muted{color:#9ca3af}
+    @media(max-width:640px){th,td{padding:7px 4px;font-size:.85rem}}
+  </style>
+</head>
+<body>
+  <main class="dash" id="app"></main>
+  <script src="icons.js"></script>
+  <script src="supabase-config.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>

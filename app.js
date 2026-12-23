@@ -117,7 +117,6 @@ function passa(o) {
   if (e.descontoMin && desconto(o) < e.descontoMin) return false;
   if (e.freteGratis && !o.freteGratis) return false;
   if (e.soFavoritos && !favoritos().includes(o.id)) return false;
-  if (e.soPendentes && postadas().includes(o.id)) return false;
   if (!e.mostrarInvalidas && (o.status === "invalida" || o.status === "expirada")) return false;
   if (e.periodoHoras && o.criadoEm && (Date.now() - new Date(o.criadoEm)) > e.periodoHoras * 3600000) return false;
   return true;
@@ -148,7 +147,6 @@ function estrelas(o) {
 function cardHTML(o) {
   const d = desconto(o);
   const fav = favoritos().includes(o.id);
-  const feito = postadas().includes(o.id);
   const loja = lojaDe(o);
   const attrs = Object.entries(atributosDaOferta(o)).map(([k, v]) => rotuloAtributo(k, v)).join(" · ");
   return `<article class="card">
@@ -169,27 +167,15 @@ function cardHTML(o) {
       ${o.cupom ? `<div class="cupom-card">${icon("ticket")} ${esc(o.cupom.descricao || ("Cupom " + o.cupom.codigo))}${o.cupom.codigo ? ` <button type="button" class="cupom-codigo" data-cupom="${esc(o.cupom.codigo)}">${esc(o.cupom.codigo)} ⧉</button>` : ""}</div>` : ""}
       <div class="card-acoes">
         <a class="btn btn-oferta" href="${esc(o.link)}" target="_blank" rel="noopener sponsored">Ver oferta na ${esc(loja.nome)}</a>
-        <button class="btn-sec" data-copiar="${esc(o.id)}" type="button">${icon("copy")} Copiar post do WhatsApp</button>
-        <button class="btn-sec ${feito ? "feito" : ""}" data-postei="${esc(o.id)}" type="button">${feito ? icon("check") + " Já postei no canal" : "Marcar como postada"}</button>
       </div>
     </div>
   </article>`;
 }
 function ligarCards(raiz) {
   raiz.querySelectorAll("[data-fav]").forEach((b) => b.addEventListener("click", () => alternarFavorito(b.dataset.fav)));
-  raiz.querySelectorAll("[data-copiar]").forEach((b) => b.addEventListener("click", () => {
-    const o = ofertas.find((x) => x.id === b.dataset.copiar);
-    if (o) copiar(textoWhats(o));
-  }));
   raiz.querySelectorAll("[data-cupom]").forEach((b) => b.addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(b.dataset.cupom); } catch {}
     toast("Cupom " + b.dataset.cupom + " copiado!");
-  }));
-  raiz.querySelectorAll("[data-postei]").forEach((b) => b.addEventListener("click", () => {
-    let lista = postadas();
-    lista = lista.includes(b.dataset.postei) ? lista.filter((id) => id !== b.dataset.postei) : [...lista, b.dataset.postei];
-    localStorage.setItem("drop:postadas", JSON.stringify(lista));
-    render();
   }));
 }
 
@@ -312,7 +298,6 @@ function renderFiltros() {
     <div class="filtro-grupo"><h3>Extras</h3>
       <label><input type="checkbox" id="f-frete" ${estado.freteGratis ? "checked" : ""}> Frete grátis</label>
       <label><input type="checkbox" id="f-favoritos" ${estado.soFavoritos ? "checked" : ""}> Só favoritos</label>
-      <label><input type="checkbox" id="f-pendentes" ${estado.soPendentes ? "checked" : ""}> Só não postadas no canal</label>
     </div>`;
 
   const mapaGrupos = { "Categoria": estado.categorias, "Loja": estado.lojas };
@@ -343,7 +328,6 @@ function renderFiltros() {
   $("#f-invalidas").addEventListener("change", (e) => { estado.mostrarInvalidas = e.target.checked; render(); });
   $("#f-frete").addEventListener("change", (e) => { estado.freteGratis = e.target.checked; render(); });
   $("#f-favoritos").addEventListener("change", (e) => { estado.soFavoritos = e.target.checked; render(); });
-  $("#f-pendentes").addEventListener("change", (e) => { estado.soPendentes = e.target.checked; render(); });
 }
 
 /* ---------- chips de filtros ativos + URL ---------- */
@@ -359,7 +343,6 @@ function renderChips() {
   if (estado.descontoMin) chips.push({ rotulo: `${estado.descontoMin}% OFF+`, limpar: () => { estado.descontoMin = 0; } });
   if (estado.freteGratis) chips.push({ rotulo: "Frete grátis", limpar: () => { estado.freteGratis = false; } });
   if (estado.soFavoritos) chips.push({ rotulo: "Favoritos", limpar: () => { estado.soFavoritos = false; } });
-  if (estado.soPendentes) chips.push({ rotulo: "Não postadas", limpar: () => { estado.soPendentes = false; } });
 
   $("#chips-ativos").innerHTML = chips.map((c, i) =>
     `<span class="chip-ativo">${esc(c.rotulo)}<button type="button" data-chip="${i}" aria-label="Remover filtro">✕</button></span>`).join("");

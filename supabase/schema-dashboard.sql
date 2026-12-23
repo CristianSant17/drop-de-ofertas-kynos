@@ -1,0 +1,92 @@
+-- Drop de Ofertas — dashboard com login, equipe e financeiro
+-- Rode no SQL Editor do Supabase (depois do schema.sql)
+
+create table if not exists public.perfis (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  nome text not null,
+  email text not null default '',
+  papel text not null default 'membro' check (papel in ('admin','membro')),
+  aprovado boolean not null default false,
+  percentual numeric(5,2) not null default 100 check (percentual >= 0 and percentual <= 100),
+  criado_em timestamptz not null default now()
+);
+
+create table if not exists public.lancamentos (
+  id bigint generated always as identity primary key,
+  quem text not null,
+  oferta_id text not null default '',
+  descricao text not null default '',
+  valor_venda numeric(12,2) not null default 0,
+  comissao numeric(12,2) not null default 0,
+  percentual_aplicado numeric(5,2) not null default 100,
+  valor_admin numeric(12,2) generated always as (round(comissao * percentual_aplicado / 100, 2)) stored,
+  pago boolean not null default false,
+  data date not null default current_date,
+  criado_em timestamptz not null default now()
+);
+
+create or replace function public.eh_admin()
+returns boolean language sql security definer set search_path = public as $$
+  select exists (select 1 from public.perfis p where p.user_id = auth.uid() and p.papel = 'admin' and p.aprovado);
+$$;
+
+create or replace function public.meu_nome()
+returns text language sql security definer set search_path = public as $$
+  select nome from public.perfis where user_id = auth.uid() and aprovado;
+$$;
+
+-- Ao criar conta, nasce um perfil pendente. O primeiro usuário vira admin aprovado.
+create or replace function public.criar_perfil()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare primeiro boolean;
+begin
+  select not exists (select 1 from public.perfis) into primeiro;
+  insert into public.perfis (user_id, nome, email, papel, aprovado)
+  values (new.id,
+          coalesce(new.raw_user_meta_data->>'nome', split_part(new.email, '@', 1)),
+          coalesce(new.email, ''),
+          case when primeiro then 'admin' else 'membro' end,
+          primeiro)
+  on conflict (user_id) do nothing;
+  return new;
+end $$;
+
+drop trigger if exists ao_criar_usuario on auth.users;
+create trigger ao_criar_usuario after insert on auth.users
+  for each row execute function public.criar_perfil();
+
+alter table public.perfis enable row level security;
+alter table public.lancamentos enable row level security;
+
+drop policy if exists "perfil proprio ou admin" on public.perfis;
+create policy "perfil proprio ou admin" on public.perfis
+  for select to authenticated using (user_id = auth.uid() or public.eh_admin());
+
+drop policy if exists "admin edita perfis" on public.perfis;
+create policy "admin edita perfis" on public.perfis
+  for update to authenticated using (public.eh_admin()) with check (public.eh_admin());
+
+drop policy if exists "lancamentos admin ou dono" on public.lancamentos;
+create policy "lancamentos admin ou dono" on public.lancamentos
+  for select to authenticated using (public.eh_admin() or quem = public.meu_nome());
+
+drop policy if exists "admin gerencia lancamentos" on public.lancamentos;
+create policy "admin gerencia lancamentos" on public.lancamentos
+  for all to authenticated using (public.eh_admin()) with check (public.eh_admin());
+
+-- Admin também cadastra/edita anúncios pelo dashboard
+drop policy if exists "admin gerencia anuncios" on public.anuncios;
+create policy "admin gerencia anuncios" on public.anuncios
+  for all to authenticated using (public.eh_admin()) with check (public.eh_admin());
+
+-- Admin gerencia a equipe que aparece no tracker público
+drop policy if exists "admin gerencia equipe" on public.equipe;
+create policy "admin gerencia equipe" on public.equipe
+  for all to authenticated using (public.eh_admin()) with check (public.eh_admin());
+
+grant select, update on public.perfis to authenticated;
+grant select, insert, update, delete on public.lancamentos to authenticated;
+grant insert, update, delete on public.anuncios to authenticated;
+grant insert, update, delete on public.equipe to authenticated;
+grant usage, select on sequence public.lancamentos_id_seq to authenticated;
+grant usage, select on sequence public.anuncios_id_seq to authenticated;
