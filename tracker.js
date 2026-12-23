@@ -133,9 +133,6 @@ function listaFiltrada() {
     if (filtros.categoria !== "todas" && o.categoria !== filtros.categoria) return false;
     if (filtros.busca && !(o.titulo + " " + o.categoria).toLowerCase().includes(filtros.busca.toLowerCase())) return false;
     if (limite && o.criadoEm && agora - new Date(o.criadoEm).getTime() > limite * 3600e3) return false;
-    const feita = !!postadaPor(o.id);
-    if (filtros.status === "pendentes" && feita) return false;
-    if (filtros.status === "postadas" && !feita) return false;
     return true;
   });
   if (filtros.ordem === "menor") lista.sort((a, b) => (a.preco ?? 1e12) - (b.preco ?? 1e12));
@@ -180,8 +177,12 @@ async function copiarTexto(o) {
     ta.value = texto; document.body.appendChild(ta); ta.select();
     document.execCommand("copy"); ta.remove();
   }
+  toast("Copiado! Cola no WhatsApp e depois aperta \u201cConfirmado, já enviei\u201d.");
+}
+
+async function confirmarEnviado(o) {
   await registrar(o, "postou");
-  toast("Copiado e marcado como postado. Cola no canal!");
+  toast("Confirmado! O produto foi pra seção de já enviados.");
   render();
 }
 
@@ -194,6 +195,33 @@ function render() {
   const minhaFila = ofertas.filter((o) => !cats.length || cats.includes(o.categoria));
   const feitas = minhaFila.filter((o) => postadaPor(o.id)).length;
   const lista = listaFiltrada();
+  const fila = lista.filter((o) => !postadaPor(o.id));
+  const enviadas = lista.filter((o) => postadaPor(o.id))
+    .sort((a, b) => new Date(postadaPor(b.id).quando || 0) - new Date(postadaPor(a.id).quando || 0));
+
+  const card = (o, i, enviada) => {
+    const feita = postadaPor(o.id);
+    const d = desconto(o);
+    return `<article class="card ${enviada ? "postada" : ""}" style="animation-delay:${Math.min(i, 8) * 0.05}s">
+      ${enviada ? `<span class="postada-badge">Enviada por ${esc(feita.quem)}</span>` : `<span class="ordem-badge">${i + 1}</span>`}
+      ${d ? `<span class="badge-off">-${d}%</span>` : ""}
+      <div class="card-img">${o.imagem ? `<img src="${esc(o.imagem)}" alt="" loading="lazy">` : ""}</div>
+      <div class="card-body">
+        <span class="loja-badge">${esc(o.categoria)}</span>
+        <h3>${esc(o.titulo)}</h3>
+        ${o.precoAntigo ? `<div class="preco-antigo">De: <s>${moeda(o.precoAntigo)}</s></div>` : ""}
+        ${o.preco != null ? `<div class="preco"><small>R$</small> ${moeda(o.preco).replace("R$", "").trim()}</div>` : ""}
+        ${o.cupom?.codigo ? `<div class="cupom-card">${icon("ticket")} Cupom ${esc(o.cupom.codigo)}</div>` : ""}
+        <div class="card-acoes">
+          ${enviada
+            ? `<button class="btn-sec" data-copiar="${esc(o.id)}" type="button">${icon("copy")} Copiar de novo</button>`
+            : `<button class="btn btn-laranja" data-copiar="${esc(o.id)}" type="button">${icon("copy")} Copiar pro WhatsApp</button>
+               <button class="btn btn-whats" data-confirmar="${esc(o.id)}" type="button">${icon("check")} Confirmado, já enviei</button>`}
+          <a class="btn-sec" href="${esc(o.link)}" target="_blank" rel="noopener sponsored">Ver na loja</a>
+        </div>
+      </div>
+    </article>`;
+  };
 
   app.innerHTML = `
     <header class="topbar"><div class="wrap topbar-in">
@@ -208,9 +236,9 @@ function render() {
       <section class="missao">
         <div style="flex:1;min-width:240px">
           <h2>Tua missão: ${cats.length ? esc(cats.join(" · ")) : "todas as categorias"}</h2>
-          <p>Fila na ordem de postar. Copia, cola no WhatsApp e pronto — a foto vem do link. Copiou, já marca como postado.</p>
+          <p>Copia, cola no WhatsApp e aperta “Confirmado, já enviei” — o produto sai da fila e vai pra seção de já enviados.</p>
           <div class="progresso"><div style="width:${minhaFila.length ? Math.round(feitas / minhaFila.length * 100) : 0}%"></div></div>
-          <p>${feitas} de ${minhaFila.length} postadas</p>
+          <p>${feitas} de ${minhaFila.length} enviadas</p>
         </div>
       </section>
 
@@ -223,10 +251,6 @@ function render() {
             ${[["tudo","Qualquer época"],["3h","Últimas 3h"],["5h","Últimas 5h"],["1d","Último dia"],["1s","Última semana"]]
               .map(([v, r]) => `<option value="${v}" ${filtros.periodo === v ? "selected" : ""}>${r}</option>`).join("")}
           </select>
-          <select id="status">
-            ${[["pendentes","Pendentes"],["postadas","Já postadas"],["todas","Todas"]]
-              .map(([v, r]) => `<option value="${v}" ${filtros.status === v ? "selected" : ""}>${r}</option>`).join("")}
-          </select>
           <select id="ordem">
             ${[["fila","Ordem da fila"],["menor","Menor preço"],["maior","Maior preço"],["desconto","Maior desconto"]]
               .map(([v, r]) => `<option value="${v}" ${filtros.ordem === v ? "selected" : ""}>${r}</option>`).join("")}
@@ -234,36 +258,28 @@ function render() {
         </div>
       </section>
 
-      ${lista.length ? `<div class="grid">${lista.map((o, i) => {
-        const feita = postadaPor(o.id);
-        const d = desconto(o);
-        return `<article class="card ${feita ? "postada" : ""}" style="animation-delay:${Math.min(i, 8) * 0.05}s">
-          ${feita ? `<span class="postada-badge">Postada por ${esc(feita.quem)}</span>` : `<span class="ordem-badge">${i + 1}</span>`}
-          ${d ? `<span class="badge-off">-${d}%</span>` : ""}
-          <div class="card-img">${o.imagem ? `<img src="${esc(o.imagem)}" alt="" loading="lazy">` : ""}</div>
-          <div class="card-body">
-            <span class="loja-badge">${esc(o.categoria)}</span>
-            <h3>${esc(o.titulo)}</h3>
-            ${o.precoAntigo ? `<div class="preco-antigo">De: <s>${moeda(o.precoAntigo)}</s></div>` : ""}
-            ${o.preco != null ? `<div class="preco"><small>R$</small> ${moeda(o.preco).replace("R$", "").trim()}</div>` : ""}
-            ${o.cupom?.codigo ? `<div class="cupom-card">${icon("ticket")} Cupom ${esc(o.cupom.codigo)}</div>` : ""}
-            <div class="card-acoes">
-              <button class="btn btn-laranja" data-copiar="${esc(o.id)}" type="button">${icon("copy")} Copiar pro WhatsApp</button>
-              <a class="btn-sec" href="${esc(o.link)}" target="_blank" rel="noopener sponsored">Ver na loja</a>
-            </div>
-          </div>
-        </article>`;
-      }).join("")}</div>`
-      : `<div class="vazio" style="margin-top:22px"><strong>Nada por aqui</strong><br>${filtros.status === "pendentes" ? "Fila zerada nessa missão. Boa!" : "Nenhuma oferta com esses filtros."}</div>`}
+      <section>
+        <h2 class="secao-titulo">${icon("flame")} Na fila pra enviar <span class="secao-count">${fila.length}</span></h2>
+        ${fila.length
+          ? `<div class="grid">${fila.map((o, i) => card(o, i, false)).join("")}</div>`
+          : `<div class="vazio"><strong>Fila zerada</strong><br>Nada esperando envio nessa missão. Boa!</div>`}
+      </section>
+
+      <section>
+        <h2 class="secao-titulo">${icon("check")} Já enviados <span class="secao-count">${enviadas.length}</span></h2>
+        ${enviadas.length
+          ? `<div class="grid">${enviadas.map((o, i) => card(o, i, true)).join("")}</div>`
+          : `<div class="vazio"><strong>Nada enviado ainda</strong><br>Quando confirmar um envio, o produto aparece aqui.</div>`}
+      </section>
     </main>`;
 
   document.querySelector("#sair").onclick = sair;
   document.querySelector("#busca").oninput = (e) => { filtros.busca = e.target.value; render(); document.querySelector("#busca").focus(); };
   document.querySelectorAll("[data-cat]").forEach((b) => b.onclick = () => { filtros.categoria = b.dataset.cat; render(); });
   document.querySelector("#periodo").onchange = (e) => { filtros.periodo = e.target.value; render(); };
-  document.querySelector("#status").onchange = (e) => { filtros.status = e.target.value; render(); };
   document.querySelector("#ordem").onchange = (e) => { filtros.ordem = e.target.value; render(); };
   document.querySelectorAll("[data-copiar]").forEach((b) => b.onclick = () => copiarTexto(ofertas.find((o) => o.id === b.dataset.copiar)));
+  document.querySelectorAll("[data-confirmar]").forEach((b) => b.onclick = () => confirmarEnviado(ofertas.find((o) => o.id === b.dataset.confirmar)));
 }
 
 iniciar();
