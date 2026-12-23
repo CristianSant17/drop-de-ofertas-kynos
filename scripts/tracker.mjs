@@ -29,7 +29,7 @@ const CATEGORIAS = [
   ["PC Gamer", /placa de vídeo|gpu|processador|ryzen|intel|ssd|nvme|memória ram|placa-mãe|fonte|gabinete|notebook|pc gamer|water cooler/i],
   ["Celulares", /smartphone|celular|iphone|galaxy|redmi|poco|carregador|smartwatch/i],
   ["Games", /playstation|xbox|nintendo|jogo|game\b/i],
-  ["Casa Tech", /air fryer|robô aspirador|echo|alexa|smart tv|tv \d/i],
+  ["Casa Tech", /air fryer|fritadeira|robô aspirador|aspirador|echo|alexa|smart tv|tv \d|organizador|geladeira|fogão|micro-ondas|cafeteira|liquidificador|ventilador|ar-condicionado|máquina de lavar/i],
 ];
 
 export function extrairUrls(texto) {
@@ -92,6 +92,13 @@ export function dividirBlocos(texto) {
   return [limpo];
 }
 
+function tituloSlug(url) {
+  try {
+    const partes = new URL(url).pathname.split("/").filter(Boolean);
+    const slug = partes.find((p) => p.includes("-") && p.length > 12);
+    return slug ? decodeURIComponent(slug).replace(/-/g, " ") : "";
+  } catch { return ""; }
+}
 async function buscarMeta(url) {
   try {
     const ctrl = new AbortController();
@@ -99,7 +106,7 @@ async function buscarMeta(url) {
     const resp = await fetch(url, {
       redirect: "follow",
       signal: ctrl.signal,
-      headers: { "user-agent": "Mozilla/5.0 (compatible; DropDeOfertasTracker/1.0)", "accept-language": "pt-BR" },
+      headers: { "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36", "accept-language": "pt-BR,pt;q=0.9" },
     });
     clearTimeout(timer);
     const finalUrl = resp.url || url;
@@ -120,11 +127,21 @@ async function buscarMeta(url) {
     }
     const ofertaLd = Array.isArray(jsonLd.offers) ? jsonLd.offers[0] : jsonLd.offers || {};
     const imagemLd = Array.isArray(jsonLd.image) ? jsonLd.image[0] : jsonLd.image;
+    /* Amazon não traz OG/JSON-LD útil: lê título/preço/foto do HTML público */
+    const textoTag = (re) => { const m = html.match(re); return m ? m[1].replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").trim() : ""; };
+    const precoTag = (re) => { const t = textoTag(re); const m = t.match(/R\$\s*([\d.]+,\d{2})/); return m ? Number(m[1].replace(/\./g, "").replace(",", ".")) : null; };
+    const tituloAmz = textoTag(/id="productTitle"[^>]*>([\s\S]*?)<\/span>/);
+    const precoAmz = precoTag(/class="a-price[^"]*priceToPay[^"]*"[^>]*>[\s\S]*?class="a-offscreen">([^<]+)</)
+      || precoTag(/id="corePrice[^"]*"[^>]*>[\s\S]*?class="a-offscreen">([^<]+)</);
+    const antigoAmz = precoTag(/class="a-price a-text-price[^"]*"[^>]*>[\s\S]*?class="a-offscreen">([^<]+)</);
+    const imagemAmz = (html.match(/data-old-hires="([^"]+)"/) || [])[1]
+      || (html.match(/id="landingImage"[^>]*src="([^"]+)"/) || [])[1] || "";
     return {
       finalUrl,
-      titulo: jsonLd.name || meta("og:title"),
-      imagem: imagemLd || meta("og:image"),
-      preco: ofertaLd.price ? Number(ofertaLd.price) : null,
+      titulo: jsonLd.name || meta("og:title") || tituloAmz || tituloSlug(finalUrl),
+      imagem: imagemLd || meta("og:image") || imagemAmz,
+      preco: ofertaLd.price ? Number(ofertaLd.price) : precoAmz,
+      precoAntigo: antigoAmz,
       avaliacao: jsonLd.aggregateRating?.ratingValue ? Number(jsonLd.aggregateRating.ratingValue) : null,
       avaliacoes: jsonLd.aggregateRating?.reviewCount ? Number(jsonLd.aggregateRating.reviewCount) : null,
       descricao: jsonLd.description || meta("og:description"),
@@ -181,7 +198,7 @@ async function processarBloco(bloco, existentes) {
     loja,
     atributos: adivinharAtributos(titulo),
     preco: precoTexto ?? meta?.preco ?? null,
-    precoAntigo: precoAntigoTexto && precoAntigoTexto > (precoTexto ?? 0) ? precoAntigoTexto : undefined,
+    precoAntigo: (precoAntigoTexto || meta?.precoAntigo) && (precoAntigoTexto || meta?.precoAntigo) > (precoTexto ?? meta?.preco ?? 0) ? (precoAntigoTexto || meta?.precoAntigo) : undefined,
     imagem: meta?.imagem ? meta.imagem.replace(/-[A-Z]\.(webp|jpg|jpeg|png)(\?.*)?$/i, "-F.jpg") : "",
     link: urlLoja,
     cupom: cupom || undefined,
