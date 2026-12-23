@@ -118,7 +118,7 @@
         titulo: oferta.titulo,
         preco: oferta.preco,
         preco_antigo: oferta.precoAntigo,
-        imagem: oferta.imagem || "",
+        imagem: oferta.imagem ? oferta.imagem.replace(/-[A-Z]\.(webp|jpg|jpeg|png)(\?.*)?$/i, "-F.jpg") : "",
         link: oferta.link,
         categoria,
         loja: /amazon\./.test(oferta.link) ? "amazon" : /shopee\./.test(oferta.link) ? "shopee" : /magalu|magazineluiza/.test(oferta.link) ? "magalu" : "mercadolivre",

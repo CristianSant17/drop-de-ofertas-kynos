@@ -116,7 +116,7 @@ async function carregar() {
     api("postagens?select=*&order=quando.desc&limit=1000").catch(() => []),
   ]);
   ofertas = (Array.isArray(dados) ? dados : dados.ofertas || [])
-    .map((o) => ({ ...o, titulo: (o.titulo || "Oferta").replace(/\s*-\s*R\$[\d.,]+\s*$/i, "") }));
+    .map((o) => ({ ...o, titulo: (o.titulo || "Oferta").replace(/\s*[-–—]\s*R\$\s*[\d.,]+\s*$/i, "") }));
   try {
     const doBanco = await api("ofertas_site?select=*&order=criado_em.desc&limit=500");
     const links = new Set(ofertas.map((o) => o.link));
@@ -154,7 +154,7 @@ const desconto = (o) => o.precoAntigo && o.preco && o.precoAntigo > o.preco
 
 function textoWhats(o) {
   const d = desconto(o);
-  const titulo = (o.titulo || "Oferta").replace(/\s*-\s*R\$[\d.,]+\s*$/i, "").trim();
+  const titulo = (o.titulo || "Oferta").replace(/\s*[-–—]\s*R\$\s*[\d.,]+\s*$/i, "").trim();
   const linhas = ["🔥 *" + titulo + "*", ""];
   if (o.preco != null) {
     linhas.push("💵 *" + moeda(o.preco) + "*"
@@ -198,10 +198,20 @@ async function copiarTexto(o) {
   toast("Texto copiado! Cola no WhatsApp e depois aperta \u201cConfirmado, já enviei\u201d.");
 }
 
+function fotoGrande(url) {
+  // mlstatic: -P.webp é miniatura borrada; -F.jpg é a foto grande
+  return url.replace(/-[A-Z]\.(webp|jpg|jpeg|png)(\?.*)?$/i, "-F.jpg");
+}
+async function baixarFotoBlob(o) {
+  const grande = fotoGrande(o.imagem);
+  try { return await (await fetch(grande)).blob(); }
+  catch {
+    try { return await (await fetch(o.imagem)).blob(); }
+    catch { return await (await fetch("https://wsrv.nl/?url=" + encodeURIComponent(grande) + "&output=jpg")).blob(); }
+  }
+}
 async function baixarFoto(o) {
-  let blob;
-  try { blob = await (await fetch(o.imagem)).blob(); }
-  catch { blob = await (await fetch("https://wsrv.nl/?url=" + encodeURIComponent(o.imagem) + "&output=jpg")).blob(); }
+  const blob = await baixarFotoBlob(o);
   if (!blob.type.startsWith("image/")) throw new Error("foto inválida");
   const ext = blob.type.includes("png") ? "png" : blob.type.includes("webp") ? "webp" : "jpg";
   const a = document.createElement("a");

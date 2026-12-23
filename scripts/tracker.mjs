@@ -182,7 +182,7 @@ async function processarBloco(bloco, existentes) {
     atributos: adivinharAtributos(titulo),
     preco: precoTexto ?? meta?.preco ?? null,
     precoAntigo: precoAntigoTexto && precoAntigoTexto > (precoTexto ?? 0) ? precoAntigoTexto : undefined,
-    imagem: meta?.imagem || "",
+    imagem: meta?.imagem ? meta.imagem.replace(/-[A-Z]\.(webp|jpg|jpeg|png)(\?.*)?$/i, "-F.jpg") : "",
     link: urlLoja,
     cupom: cupom || undefined,
     avaliacao: meta?.avaliacao || undefined,
