@@ -116,8 +116,15 @@ async function carregar() {
     api("postagens?select=*&order=quando.desc&limit=1000").catch(() => []),
   ]);
   ofertas = (Array.isArray(dados) ? dados : dados.ofertas || [])
-    .map((o) => ({ ...o, titulo: (o.titulo || "Oferta").replace(/\s*-\s*R\$[\d.,]+\s*$/i, "") }))
-    .filter((o) => o.status !== "invalida" && o.status !== "expirada");
+    .map((o) => ({ ...o, titulo: (o.titulo || "Oferta").replace(/\s*-\s*R\$[\d.,]+\s*$/i, "") }));
+  try {
+    const doBanco = await api("ofertas_site?select=*&order=criado_em.desc&limit=500");
+    const links = new Set(ofertas.map((o) => o.link));
+    ofertas = [...doBanco.filter((o) => !links.has(o.link)).map((o) => ({
+      ...o, precoAntigo: o.preco_antigo, freteGratis: o.frete_gratis, criadoEm: o.criado_em,
+    })), ...ofertas];
+  } catch { /* sem banco, segue só com o ofertas.json */ }
+  ofertas = ofertas.filter((o) => o.status !== "invalida" && o.status !== "expirada");
   postagens = posts;
 }
 
@@ -158,15 +165,22 @@ function textoWhats(o) {
 }
 
 async function registrar(o, acao) {
+  // Garante que o nome existe na equipe (a tabela postagens referencia equipe).
+  // Se não tiver permissão, segue: o insert abaixo é quem decide.
   try {
-    const novo = await api("postagens", {
+    await api("equipe", {
       method: "POST",
-      headers: { Prefer: "resolution=ignore-duplicates,return=representation" },
-      body: JSON.stringify({ oferta_id: o.id, quem: perfil.nome, canal: "whatsapp", acao }),
+      headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
+      body: JSON.stringify({ nome: perfil.nome, categorias: perfil.categorias || [] }),
     });
-    if (novo?.length) postagens.unshift(novo[0]);
-    else if (!postadaPor(o.id) && acao === "postou") postagens.unshift({ oferta_id: o.id, quem: perfil.nome, acao, quando: new Date().toISOString() });
-  } catch (e) { console.warn(e); }
+  } catch { /* já existe ou sem permissão */ }
+  const novo = await api("postagens", {
+    method: "POST",
+    headers: { Prefer: "resolution=ignore-duplicates,return=representation" },
+    body: JSON.stringify({ oferta_id: o.id, quem: perfil.nome, canal: "whatsapp", acao }),
+  });
+  if (novo?.length) postagens.unshift(novo[0]);
+  else if (!postadaPor(o.id) && acao === "postou") postagens.unshift({ oferta_id: o.id, quem: perfil.nome, acao, quando: new Date().toISOString() });
 }
 
 async function copiarTexto(o) {
@@ -181,9 +195,14 @@ async function copiarTexto(o) {
 }
 
 async function confirmarEnviado(o) {
-  await registrar(o, "postou");
-  toast("Confirmado! O produto foi pra seção de já enviados.");
-  render();
+  try {
+    await registrar(o, "postou");
+    toast("Confirmado! O produto foi pra seção de já enviados.");
+    render();
+  } catch (e) {
+    console.warn(e);
+    toast("Não consegui registrar o envio: " + e.message);
+  }
 }
 
 

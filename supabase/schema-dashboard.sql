@@ -110,3 +110,40 @@ create policy "postagens registro da equipe" on public.postagens
     exists (select 1 from public.equipe e where e.nome = quem)
     or quem = public.meu_nome()
   );
+
+-- Correção 2026-12-23: confirmar envio no tracker não movia pra "já enviados".
+-- O nome do perfil pode não existir em equipe e a FK barrava o registro.
+insert into public.equipe (nome, categorias)
+  select nome, coalesce(categorias, '{}') from public.perfis
+  on conflict (nome) do nothing;
+alter table public.postagens drop constraint if exists postagens_quem_fkey;
+
+-- Ofertas coladas pelo dashboard (colar link de afiliado + Enter)
+create table if not exists public.ofertas_site (
+  id text primary key,
+  titulo text not null,
+  preco numeric,
+  preco_antigo numeric,
+  imagem text default '',
+  link text not null unique,
+  categoria text not null default 'Outros',
+  loja text not null default 'mercadolivre',
+  cupom jsonb,
+  frete_gratis boolean not null default false,
+  avaliacao numeric,
+  avaliacoes integer,
+  parcelas text default '',
+  obs text default '',
+  status text not null default 'valida',
+  responsavel text default '',
+  criado_em timestamptz not null default now()
+);
+alter table public.ofertas_site enable row level security;
+drop policy if exists "ofertas leitura publica" on public.ofertas_site;
+create policy "ofertas leitura publica" on public.ofertas_site
+  for select to anon, authenticated using (true);
+drop policy if exists "admin gerencia ofertas" on public.ofertas_site;
+create policy "admin gerencia ofertas" on public.ofertas_site
+  for all to authenticated using (public.eh_admin()) with check (public.eh_admin());
+grant select on public.ofertas_site to anon, authenticated;
+grant insert, update, delete on public.ofertas_site to authenticated;

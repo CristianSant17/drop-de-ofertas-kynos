@@ -37,6 +37,7 @@ const estado = {
   periodoHoras: null,
   mostrarInvalidas: false,
   ordenar: "relevancia",
+  modoBusca: false,
 };
 
 let LOJAS = { ...LOJAS_PADRAO };
@@ -67,14 +68,14 @@ function normalizar(o) {
     categoria: o.categoria || "Outros",
     loja: (o.loja || "mercadolivre").toLowerCase(),
     preco: o.preco ?? null,
-    precoAntigo: o.precoAntigo ?? null,
+    precoAntigo: o.precoAntigo ?? o.preco_antigo ?? null,
     imagem: o.imagem || "",
     link: o.link || "#",
     obs: o.obs || "",
     marca: o.marca || (o.atributos && o.atributos.marca) || "",
     atributos: o.atributos || {},
     tags: o.tags || [],
-    freteGratis: !!o.freteGratis,
+    freteGratis: !!(o.freteGratis ?? o.frete_gratis),
     avaliacao: o.avaliacao ?? null,
     avaliacoes: o.avaliacoes ?? null,
     parcelas: o.parcelas || "",
@@ -82,7 +83,7 @@ function normalizar(o) {
     status: o.status || "valida",
     responsavel: o.responsavel || "",
     data: o.data || "",
-    criadoEm: o.criadoEm || "",
+    criadoEm: o.criadoEm || o.criado_em || "",
   };
 }
 function atributosDaOferta(o) {
@@ -133,7 +134,7 @@ function ordenarLista(lista) {
 }
 function filtrando() {
   const e = estado;
-  return !!(e.busca || e.categorias.size || e.lojas.size || e.precoMin !== null || e.precoMax !== null
+  return !!(e.modoBusca || e.busca || e.categorias.size || e.lojas.size || e.precoMin !== null || e.precoMax !== null
     || e.descontoMin || e.freteGratis || e.soFavoritos || e.soPendentes || e.periodoHoras || e.mostrarInvalidas
     || Object.values(e.atributos).some((s) => s.size));
 }
@@ -144,29 +145,35 @@ function estrelas(o) {
   const cheias = Math.round(o.avaliacao);
   return `<div class="avaliacao">${icon("star").repeat(cheias)} <span>${String(o.avaliacao).replace(".", ",")}${o.avaliacoes ? " (" + o.avaliacoes + ")" : ""}</span></div>`;
 }
+function precoHTML(v) {
+  if (v === null || v === undefined) return "";
+  const [reais, centavos] = Number(v).toFixed(2).split(".");
+  const reaisFmt = Number(reais).toLocaleString("pt-BR");
+  return `<span class="preco-ml"><small>R$</small> ${reaisFmt}${centavos !== "00" ? `<sup>${centavos}</sup>` : ""}</span>`;
+}
 function cardHTML(o) {
   const d = desconto(o);
   const fav = favoritos().includes(o.id);
   const loja = lojaDe(o);
   const attrs = Object.entries(atributosDaOferta(o)).map(([k, v]) => rotuloAtributo(k, v)).join(" · ");
   return `<article class="card">
-    ${d ? `<span class="badge-off">-${d}%</span>` : ""}
     <button class="fav-btn ${fav ? "ativo" : ""}" data-fav="${esc(o.id)}" type="button" aria-label="Favoritar">${icon(fav ? "heart-fill" : "heart")}</button>
-    <div class="card-img">${o.imagem ? `<img src="${esc(o.imagem)}" alt="${esc(o.titulo)}" loading="lazy">` : `<div class="sem-img">${icon(ICONE_CATEGORIA[o.categoria] || "bag")}</div>`}</div>
+    <a class="card-img" href="${esc(o.link)}" target="_blank" rel="noopener sponsored">${o.imagem ? `<img src="${esc(o.imagem)}" alt="${esc(o.titulo)}" loading="lazy">` : `<div class="sem-img">${icon(ICONE_CATEGORIA[o.categoria] || "bag")}</div>`}</a>
     <div class="card-body">
-      <span class="loja-badge ${esc(loja.classe)}">${esc(loja.nome)}</span>
-      ${o.status === "invalida" || o.status === "expirada" ? `<span class="loja-badge" style="background:#fee2e2;color:#991b1b">${o.status}</span>` : ""}
-      <h3>${esc(o.titulo)}</h3>
+      <a class="card-titulo" href="${esc(o.link)}" target="_blank" rel="noopener sponsored"><h3>${esc(o.titulo)}</h3></a>
       ${estrelas(o)}
       ${attrs ? `<div class="atributos">${esc(attrs)}</div>` : ""}
-      ${o.obs ? `<p class="obs">${esc(o.obs)}</p>` : ""}
-      ${o.precoAntigo ? `<div class="preco-antigo">De: <s>${moeda(o.precoAntigo)}</s></div>` : ""}
-      ${o.preco !== null ? `<div class="preco"><small>R$</small> ${moeda(o.preco).replace("R$", "").trim()}</div>` : ""}
+      ${o.precoAntigo ? `<div class="preco-antigo"><s>${moeda(o.precoAntigo)}</s></div>` : ""}
+      ${o.preco !== null ? `<div class="preco-linha">${precoHTML(o.preco)}${d ? `<span class="off-ml">${d}% OFF</span>` : ""}</div>` : ""}
       ${o.parcelas ? `<div class="parcelas">${esc(o.parcelas)}</div>` : ""}
-      ${o.freteGratis ? `<div class="frete">${icon("truck")} Frete GRÁTIS</div>` : ""}
+      ${o.freteGratis ? `<div class="frete">Frete grátis</div>` : ""}
       ${o.cupom ? `<div class="cupom-card">${icon("ticket")} ${esc(o.cupom.descricao || ("Cupom " + o.cupom.codigo))}${o.cupom.codigo ? ` <button type="button" class="cupom-codigo" data-cupom="${esc(o.cupom.codigo)}">${esc(o.cupom.codigo)} ⧉</button>` : ""}</div>` : ""}
+      <div class="card-rodape">
+        <span class="loja-badge ${esc(loja.classe)}">${esc(loja.nome)}</span>
+        ${o.status === "invalida" || o.status === "expirada" ? `<span class="loja-badge" style="background:#fee2e2;color:#991b1b">${o.status}</span>` : ""}
+      </div>
       <div class="card-acoes">
-        <a class="btn btn-oferta" href="${esc(o.link)}" target="_blank" rel="noopener sponsored">Ver oferta na ${esc(loja.nome)}</a>
+        <a class="btn btn-oferta" href="${esc(o.link)}" target="_blank" rel="noopener sponsored">Ver oferta</a>
       </div>
     </div>
   </article>`;
@@ -181,6 +188,7 @@ function ligarCards(raiz) {
 
 /* ---------- feed ---------- */
 function renderFeed() {
+  document.body.classList.toggle("filtrando", filtrando());
   requestAnimationFrame(() => window.__reveal?.());
   const feed = $("#feed");
   const lista = ordenarLista(ofertas.filter(passa));
@@ -211,8 +219,18 @@ function renderFeed() {
     return;
   }
 
-  /* vitrine: seções por categoria */
+  /* vitrine na ordem estilo Mercado Livre:
+     Ofertas do dia -> Categorias -> Cupons -> seções por categoria */
   let html = "";
+  const destaques = ordenarLista(ofertas.filter((o) => o.destaque || desconto(o) >= 30)).slice(0, 12);
+  const ofertasDoDia = destaques.length ? destaques : ordenarLista(ofertas).slice(0, 12);
+  if (ofertasDoDia.length) {
+    html += `<section class="secao"><div class="secao-head"><h2>Ofertas do dia</h2>
+      <button class="link-btn" data-ver-tudo type="button">Mostrar todas as ofertas</button></div>
+      <div class="fileira">${ofertasDoDia.map(cardHTML).join("")}</div></section>`;
+  }
+  html += `<section class="secao"><div class="secao-head"><h2>Categorias</h2></div>
+    <div class="cat-tiles">${CATEGORIAS_BASE.map((c) => `<button class="cat-tile" data-cat-tile="${esc(c)}" type="button"><span>${icon(ICONE_CATEGORIA[c] || "bag")}</span>${esc(c)}</button>`).join("")}</div></section>`;
   const cuponsAtivos = cupons.filter((c) => c.status !== "expirado");
   if (cuponsAtivos.length) {
     html += `<section class="secao"><div class="secao-head"><h2>${icon("ticket")} Cupons ativos</h2></div>
@@ -222,21 +240,19 @@ function renderFeed() {
         ${c.linkAtivar ? `<a href="${esc(c.linkAtivar)}" target="_blank" rel="noopener sponsored">Ativar cupom ›</a>` : ""}
       </div>`).join("")}</div></section>`;
   }
-  const destaques = ordenarLista(ofertas.filter((o) => o.destaque || desconto(o) >= 30)).slice(0, 12);
-  if (destaques.length) {
-    html += `<section class="secao"><div class="secao-head"><h2>${icon("flame")} Ofertas em destaque</h2></div>
-      <div class="fileira">${destaques.map(cardHTML).join("")}</div></section>`;
-  }
   const cats = [...new Set(ofertas.map((o) => o.categoria))];
   for (const cat of cats) {
     const daCat = ordenarLista(ofertas.filter((o) => o.categoria === cat));
-    html += `<section class="secao"><div class="secao-head"><h2>${icon(ICONE_CATEGORIA[cat] || "bag")} ${esc(cat)}</h2>
-      <button class="link-btn" data-ver-cat="${esc(cat)}" type="button">Ver tudo ›</button></div>
+    html += `<section class="secao"><div class="secao-head"><h2>${esc(cat)}</h2>
+      <button class="link-btn" data-ver-cat="${esc(cat)}" type="button">Ver tudo</button></div>
       <div class="fileira">${daCat.map(cardHTML).join("")}</div></section>`;
   }
-  html += `<section class="secao"><div class="secao-head"><h2>Comprar por categoria</h2></div>
-    <div class="cat-tiles">${CATEGORIAS_BASE.map((c) => `<button class="cat-tile" data-cat-tile="${esc(c)}" type="button"><span>${icon(ICONE_CATEGORIA[c] || "bag")}</span>${esc(c)}</button>`).join("")}</div></section>`;
   feed.innerHTML = html;
+  feed.querySelector("[data-ver-tudo]")?.addEventListener("click", () => {
+    estado.modoBusca = true;
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
   feed.querySelectorAll("[data-ver-cat]").forEach((b) => b.addEventListener("click", () => {
     estado.categorias = new Set([b.dataset.verCat]);
     render();
@@ -344,6 +360,7 @@ function renderChips() {
   if (estado.descontoMin) chips.push({ rotulo: `${estado.descontoMin}% OFF+`, limpar: () => { estado.descontoMin = 0; } });
   if (estado.freteGratis) chips.push({ rotulo: "Frete grátis", limpar: () => { estado.freteGratis = false; } });
   if (estado.soFavoritos) chips.push({ rotulo: "Favoritos", limpar: () => { estado.soFavoritos = false; } });
+  if (estado.modoBusca) chips.push({ rotulo: "Todas as ofertas", limpar: () => { estado.modoBusca = false; } });
 
   $("#chips-ativos").innerHTML = chips.map((c, i) =>
     `<span class="chip-ativo">${esc(c.rotulo)}<button type="button" data-chip="${i}" aria-label="Remover filtro">✕</button></span>`).join("");
@@ -380,7 +397,7 @@ function limparFiltros() {
   estado.precoMin = estado.precoMax = null;
   estado.descontoMin = 0;
   estado.freteGratis = estado.soFavoritos = estado.soPendentes = false;
-  estado.periodoHoras = null; estado.mostrarInvalidas = false;
+  estado.periodoHoras = null; estado.mostrarInvalidas = false; estado.modoBusca = false;
   render();
 }
 
@@ -540,6 +557,21 @@ async function init() {
       cupons = dados.cupons || [];
     }
   } catch { ofertas = []; }
+
+  /* ofertas coladas pelo dashboard (Supabase) entram junto das do ofertas.json */
+  try {
+    const cfg = window.DROP_SUPABASE;
+    if (cfg?.url && cfg?.publishableKey) {
+      const r = await fetch(cfg.url + "/rest/v1/ofertas_site?select=*&order=criado_em.desc&limit=500", {
+        headers: { apikey: cfg.publishableKey, Authorization: "Bearer " + cfg.publishableKey },
+      });
+      if (r.ok) {
+        const doBanco = (await r.json()).map(normalizar);
+        const links = new Set(ofertas.map((o) => o.link));
+        ofertas = [...doBanco.filter((o) => !links.has(o.link)), ...ofertas];
+      }
+    }
+  } catch { /* banco fora do ar: site segue com o ofertas.json */ }
 
   $("#search-form").addEventListener("submit", (e) => { e.preventDefault(); render(); });
   $("#busca").addEventListener("input", (e) => { estado.busca = e.target.value.trim(); render(false); renderChips(); renderFeed(); });
