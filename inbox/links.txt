@@ -1,13 +1,2 @@
-https://amzn.to/4m69Pgp
----
-https://amzn.to/49yAk6X
----
-https://amzn.to/4udh6x3
----
-https://amzn.to/49CG0gc
----
-https://amzn.to/4ug82aH
----
-https://link.amazon/B05zFtT1a
----
-https://link.amazon/B0a0NKLuF
+# Cole aqui os links/textos de ofertas (um bloco por oferta, separados por uma linha com ---).
+# O tracker lê, organiza e cadastra no site sozinho. Exemplos de formato no README.
