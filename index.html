@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Promoções do Iza — Achadinhos todo dia</title>
+  <meta name="description" content="Promoções garimpadas todo dia, com link direto. Entre também no canal do WhatsApp pra receber as ofertas primeiro.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="tag">⚙️ garimpo diário · 100% grátis</p>
+      <h1>Promoções do Iza</h1>
+      <p class="sub">Achadinhos garimpados todo dia. Preço bom de verdade, sem enrolação — clicou, conferiu, comprou se quiser.</p>
+      <a class="btn btn-whats" href="https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26" target="_blank" rel="noopener">📲 Entrar no canal do WhatsApp</a>
+      <p class="mini">No canal as ofertas chegam primeiro. Aqui no site ficam todas reunidas.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="toolbar" aria-label="Buscar e filtrar ofertas">
+      <input id="busca" type="search" placeholder="Buscar promoção..." autocomplete="off">
+      <div id="categorias" class="chips"></div>
+      <label class="check"><input type="checkbox" id="so-pendentes"> Mostrar só as que ainda não postei</label>
+    </section>
+
+    <p id="status" class="status">Carregando ofertas...</p>
+    <section id="ofertas" class="grid" aria-live="polite"></section>
+
+    <section class="how">
+      <h2>Como funciona</h2>
+      <ol>
+        <li>Eu garimpo as promoções e cadastro aqui no site.</li>
+        <li>Você copia a oferta pronta e posta no canal do WhatsApp.</li>
+        <li>Quem clica compra direto na loja, pelo link da oferta.</li>
+      </ol>
+      <p class="mini">Preços e disponibilidade podem mudar a qualquer momento na loja. Confira sempre o valor final antes de fechar a compra. Alguns links são de afiliado: se você comprar por eles, posso receber uma comissão — sem custo extra pra você. #publi</p>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    <p>Promoções do Iza · feito pra garimpar preço bom</p>
+    <a href="https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26" target="_blank" rel="noopener">Canal no WhatsApp</a>
+  </footer>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
