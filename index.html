@@ -3,46 +3,119 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Promoções do Iza — Achadinhos todo dia</title>
-  <meta name="description" content="Promoções garimpadas todo dia, com link direto. Entre também no canal do WhatsApp pra receber as ofertas primeiro.">
+  <title>Drop de Ofertas — Tech &amp; Gamer</title>
+  <meta name="description" content="Drop de Ofertas: promoções tech e gamer garimpadas todo dia, com busca, filtros e link direto pra loja. Entre no canal do WhatsApp e receba primeiro.">
+  <link rel="icon" href="logo.jpg">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="hero">
-    <div class="wrap">
-      <p class="tag">⚙️ garimpo diário · 100% grátis</p>
-      <h1>Promoções do Iza</h1>
-      <p class="sub">Achadinhos garimpados todo dia. Preço bom de verdade, sem enrolação — clicou, conferiu, comprou se quiser.</p>
-      <a class="btn btn-whats" href="https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26" target="_blank" rel="noopener">📲 Entrar no canal do WhatsApp</a>
-      <p class="mini">No canal as ofertas chegam primeiro. Aqui no site ficam todas reunidas.</p>
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <a class="brand" href="#" id="brand">
+        <img src="logo.jpg" alt="Drop de Ofertas — Tech &amp; Gamer" width="52" height="52">
+        <span class="brand-txt"><strong>Drop de Ofertas</strong><small>TECH &amp; GAMER</small></span>
+      </a>
+      <form class="search" id="search-form" role="search">
+        <input id="busca" type="search" placeholder="Buscar monitor, headset, placa de vídeo..." autocomplete="off" aria-label="Buscar ofertas">
+        <button type="submit" aria-label="Buscar">🔎</button>
+      </form>
+      <nav class="top-actions">
+        <button class="top-btn" id="btn-favoritos" type="button">🤍 <span>Favoritos</span> <b id="fav-count">0</b></button>
+        <a class="top-btn whats" href="https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26" target="_blank" rel="noopener">📲 <span>Canal</span></a>
+      </nav>
     </div>
+    <div class="catnav"><div class="wrap" id="catnav"></div></div>
   </header>
 
-  <main class="wrap">
-    <section class="toolbar" aria-label="Buscar e filtrar ofertas">
-      <input id="busca" type="search" placeholder="Buscar promoção..." autocomplete="off">
-      <div id="categorias" class="chips"></div>
-      <label class="check"><input type="checkbox" id="so-pendentes"> Mostrar só as que ainda não postei</label>
-    </section>
+  <section class="carousel wrap" aria-label="Destaques">
+    <div class="slides" id="slides">
+      <article class="slide slide-whats">
+        <div>
+          <p class="slide-tag">📲 CANAL NO WHATSAPP</p>
+          <h2>As ofertas caem primeiro no canal</h2>
+          <p>Entra no canal do Drop de Ofertas e recebe cada drop assim que ele sai — antes de esgotar.</p>
+          <a class="btn btn-whats" href="https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26" target="_blank" rel="noopener">Entrar no canal grátis</a>
+        </div>
+        <img src="logo.jpg" alt="" class="slide-logo">
+      </article>
+      <article class="slide slide-tech">
+        <div>
+          <p class="slide-tag">🔥 TECH &amp; GAMER</p>
+          <h2>Monitor, periférico, áudio e PC gamer</h2>
+          <p>Garimpo diário com filtro de verdade: categoria + polegadas + faixa de preço, do mais barato pro mais caro.</p>
+          <button class="btn btn-laranja" type="button" data-goto-cat="Monitores">Ver monitores</button>
+        </div>
+        <div class="slide-emoji">🖥️🎧⌨️</div>
+      </article>
+      <article class="slide slide-fav">
+        <div>
+          <p class="slide-tag">🤍 FAVORITOS</p>
+          <h2>Salvou, comparou, comprou</h2>
+          <p>Favorite as ofertas que te interessam e volte nelas quando quiser — o botão leva direto pra loja oficial.</p>
+          <button class="btn btn-laranja" type="button" id="slide-fav-btn">Meus favoritos</button>
+        </div>
+        <div class="slide-emoji">❤️🛒</div>
+      </article>
+    </div>
+    <button class="car-btn prev" id="car-prev" type="button" aria-label="Anterior">‹</button>
+    <button class="car-btn next" id="car-next" type="button" aria-label="Próximo">›</button>
+    <div class="dots" id="car-dots"></div>
+  </section>
 
-    <p id="status" class="status">Carregando ofertas...</p>
-    <section id="ofertas" class="grid" aria-live="polite"></section>
+  <main class="wrap layout">
+    <aside class="sidebar" id="sidebar" aria-label="Filtros">
+      <div class="side-head">
+        <h2>Filtros</h2>
+        <button type="button" id="limpar-filtros" class="link-btn">Limpar tudo</button>
+        <button type="button" id="fechar-filtros" class="link-btn only-mobile">Fechar ✕</button>
+      </div>
+      <div id="filtros"></div>
+    </aside>
 
-    <section class="how">
-      <h2>Como funciona</h2>
-      <ol>
-        <li>Eu garimpo as promoções e cadastro aqui no site.</li>
-        <li>Você copia a oferta pronta e posta no canal do WhatsApp.</li>
-        <li>Quem clica compra direto na loja, pelo link da oferta.</li>
-      </ol>
-      <p class="mini">Preços e disponibilidade podem mudar a qualquer momento na loja. Confira sempre o valor final antes de fechar a compra. Alguns links são de afiliado: se você comprar por eles, posso receber uma comissão — sem custo extra pra você. #publi</p>
+    <section class="content">
+      <div class="toolbar">
+        <button type="button" id="abrir-filtros" class="btn btn-filtros only-mobile">⚙️ Filtros</button>
+        <p id="resultado-info" class="resultado-info"></p>
+        <label class="ordenar">Ordenar por
+          <select id="ordenar">
+            <option value="relevancia">Relevância</option>
+            <option value="menor-preco">Menor preço</option>
+            <option value="maior-preco">Maior preço</option>
+            <option value="maior-desconto">Maior desconto</option>
+            <option value="recentes">Mais recentes</option>
+          </select>
+        </label>
+      </div>
+      <div id="chips-ativos" class="chips-ativos"></div>
+      <div id="feed"></div>
     </section>
   </main>
 
-  <footer class="wrap foot">
-    <p>Promoções do Iza · feito pra garimpar preço bom</p>
-    <a href="https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26" target="_blank" rel="noopener">Canal no WhatsApp</a>
+  <section class="wrap how">
+    <h2>Como funciona o Drop</h2>
+    <div class="how-grid">
+      <div><span>1</span><p><strong>Garimpo diário</strong><br>As promoções são cadastradas aqui com preço e link da loja.</p></div>
+      <div><span>2</span><p><strong>Você filtra e favorita</strong><br>Combine categoria, preço e características até achar o teu drop.</p></div>
+      <div><span>3</span><p><strong>Compra na loja oficial</strong><br>O botão leva direto pro Mercado Livre (e futuras lojas parceiras).</p></div>
+    </div>
+    <p class="mini">Preços e disponibilidade podem mudar a qualquer momento na loja — confira o valor final antes de fechar a compra. Alguns links são de afiliado: comprando por eles, posso receber uma comissão, sem custo extra pra você. #publi</p>
+  </section>
+
+  <footer>
+    <div class="wrap foot">
+      <div class="brand"><img src="logo.jpg" alt="" width="44" height="44"><span class="brand-txt"><strong>Drop de Ofertas</strong><small>TECH &amp; GAMER</small></span></div>
+      <a href="https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26" target="_blank" rel="noopener">📲 Canal no WhatsApp</a>
+    </div>
   </footer>
+
+  <div class="drawer-bg" id="drawer-bg" hidden></div>
+  <aside class="drawer" id="drawer-favoritos" aria-label="Meus favoritos" hidden>
+    <div class="drawer-head">
+      <h2>🤍 Meus favoritos</h2>
+      <button type="button" id="fechar-favoritos" class="link-btn">Fechar ✕</button>
+    </div>
+    <div id="lista-favoritos"></div>
+  </aside>
 
   <div id="toast" class="toast" role="status"></div>
   <script src="app.js"></script>

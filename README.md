@@ -1,33 +1,58 @@
-# Promoções do Iza
+# Drop de Ofertas — Tech & Gamer
 
-Sitezinho de promoções (100% grátis, GitHub Pages) + canal de promoções no WhatsApp:
+Vitrine de promoções em estilo e-commerce (100% grátis, GitHub Pages) + canal no WhatsApp:
 https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26
 
-## Como funciona o fluxo
+Site: https://cristiansant17.github.io/promocoes-do-iza/
 
-1. As ofertas ficam em `ofertas.json` (é só esse arquivo que muda no dia a dia).
-2. O site mostra os cards com preço, desconto e botão pro link de afiliado do Mercado Livre.
-3. Cada card tem **"Copiar post do WhatsApp"**: copia o texto pronto (com `#publi`, preço e link)
-   pra colar manualmente no canal.
-4. O botão **"Marcar como postada"** guarda no navegador quais ofertas já foram pro canal,
-   e o filtro "Mostrar só as que ainda não postei" mostra só as pendentes.
+## O que o site faz
 
-## Formato de uma oferta em `ofertas.json`
+- **Carrossel** de divulgação no topo (canal do WhatsApp, categorias, favoritos).
+- **Feed por categorias** na página inicial, com fileiras roláveis e seção de destaques.
+- **Busca + filtros combináveis** (E entre grupos, OU dentro do grupo):
+  categoria, faixa de preço (atalhos ou mín./máx.), loja, atributos do produto
+  (ex.: polegadas, marca, resolução — gerados automaticamente dos dados),
+  desconto mínimo, frete grátis, só favoritos, só não postadas.
+  Exemplo: *preço baixo + Monitores + 24" + ordenar do mais barato pro mais caro*.
+- **Ordenação**: relevância, menor/maior preço, maior desconto, mais recentes.
+- **Favoritos** salvos no navegador, com gaveta que leva direto pra loja oficial.
+- **Copiar post do WhatsApp** em cada oferta (texto pronto com `#publi`) e
+  **marcar como postada** pra controlar o que já foi pro canal.
+- Filtros refletidos na URL (dá pra compartilhar a busca filtrada).
+
+## Adicionar ofertas (e lojas novas sem quebrar nada)
+
+Tudo vive em `ofertas.json`. Formato de uma oferta:
 
 ```json
 {
-  "id": "fone-bluetooth-x-2026-12-23",
-  "titulo": "Fone Bluetooth X",
-  "categoria": "Tech",
-  "precoAntigo": 199.9,
-  "preco": 99.9,
-  "obs": "Frete grátis com Meli+",
+  "id": "monitor-lg-24-2026-12-23",
+  "titulo": "Monitor LG UltraGear 24\" 144Hz",
+  "categoria": "Monitores",
+  "loja": "mercadolivre",
+  "marca": "LG",
+  "atributos": { "polegadas": 24, "hz": "144Hz", "resolucao": "Full HD" },
+  "precoAntigo": 1299.9,
+  "preco": 849.9,
+  "parcelas": "em até 10x sem juros",
+  "freteGratis": true,
+  "avaliacao": 4.8,
+  "avaliacoes": 1234,
+  "obs": "Cupom no app",
   "imagem": "https://...",
-  "link": "https://meli.la/... (link de afiliado gerado no painel do Mercado Livre)",
+  "link": "https://meli.la/... (link de afiliado gerado no painel da loja)",
+  "destaque": true,
   "data": "23/12/2026",
   "criadoEm": "2026-12-23T16:00:00-03:00"
 }
 ```
 
-Regras do programa de afiliados: usar sempre o link gerado no painel (sem encurtar/esconder),
+- Campos opcionais podem ser omitidos; o site se adapta (sem avaliação, sem foto etc.).
+- **Loja nova**: adicione em `"lojas"` no `ofertas.json` (nome + classe de cor opcional)
+  e use a chave dela no campo `"loja"` das ofertas. Filtros e badges aparecem sozinhos.
+- **Atributo novo** (ex.: `"armazenamento": "512GB"`): basta usar em `atributos`;
+  o filtro correspondente é criado automaticamente.
+- Formato antigo (lista pura de ofertas) continua aceito.
+
+Regras de afiliado: usar sempre o link gerado no painel da loja (sem encurtar/esconder),
 divulgar só nos canais cadastrados e identificar com `#publi`.

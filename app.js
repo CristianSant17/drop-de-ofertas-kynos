@@ -1,128 +1,507 @@
+/* Drop de Ofertas — motor da vitrine
+   Pra adicionar uma loja nova: registre em LOJAS (ou em "lojas" no ofertas.json)
+   e cadastre ofertas com "loja": "chave-da-loja". Nada mais precisa mudar:
+   filtros, badges e botões se adaptam sozinhos. */
+
 const CANAL = "https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26";
+
+const LOJAS_PADRAO = {
+  mercadolivre: { nome: "Mercado Livre", classe: "" },
+  amazon: { nome: "Amazon", classe: "amazon" },
+  shopee: { nome: "Shopee", classe: "shopee" },
+  magalu: { nome: "Magalu", classe: "magalu" },
+};
+
+const CATEGORIAS_BASE = ["Monitores", "Periféricos", "Áudio", "PC Gamer", "Celulares", "Games", "Casa Tech"];
+const ICONES_CAT = { "Monitores": "🖥️", "Periféricos": "⌨️", "Áudio": "🎧", "PC Gamer": "🎮", "Celulares": "📱", "Games": "🕹️", "Casa Tech": "🏠" };
+const FAIXAS_PRECO = [
+  { rotulo: "Até R$ 100", min: null, max: 100 },
+  { rotulo: "R$ 100 a R$ 300", min: 100, max: 300 },
+  { rotulo: "R$ 300 a R$ 700", min: 300, max: 700 },
+  { rotulo: "R$ 700 a R$ 1.500", min: 700, max: 1500 },
+  { rotulo: "Acima de R$ 1.500", min: 1500, max: null },
+];
+
+/* estado dos filtros (combináveis: E entre grupos, OU dentro do grupo) */
+const estado = {
+  busca: "",
+  categorias: new Set(),
+  lojas: new Set(),
+  atributos: {},          // { polegadas: Set(["24","27"]), marca: Set(["LG"]) }
+  precoMin: null,
+  precoMax: null,
+  descontoMin: 0,
+  freteGratis: false,
+  soFavoritos: false,
+  soPendentes: false,
+  ordenar: "relevancia",
+};
+
+let LOJAS = { ...LOJAS_PADRAO };
 let ofertas = [];
-let categoriaAtiva = "Todas";
 
 const $ = (s) => document.querySelector(s);
-const postadas = () => JSON.parse(localStorage.getItem("postadas") || "[]");
-const salvarPostadas = (lista) => localStorage.setItem("postadas", JSON.stringify(lista));
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const lerLS = (k) => { try { return JSON.parse(localStorage.getItem(k) || "[]"); } catch { return []; } };
+const favoritos = () => lerLS("drop:favoritos");
+const postadas = () => lerLS("drop:postadas");
 
 function moeda(v) {
   if (v === null || v === undefined || v === "") return "";
   return Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
 function desconto(o) {
-  if (!o.precoAntigo || !o.preco || o.precoAntigo <= o.preco) return null;
+  if (!o.precoAntigo || !o.preco || o.precoAntigo <= o.preco) return 0;
   return Math.round((1 - o.preco / o.precoAntigo) * 100);
 }
+function lojaDe(o) {
+  return LOJAS[o.loja] || { nome: o.loja || "Loja", classe: "" };
+}
+function normalizar(o) {
+  return {
+    id: o.id || Math.random().toString(36).slice(2),
+    titulo: o.titulo || "Oferta",
+    categoria: o.categoria || "Outros",
+    loja: (o.loja || "mercadolivre").toLowerCase(),
+    preco: o.preco ?? null,
+    precoAntigo: o.precoAntigo ?? null,
+    imagem: o.imagem || "",
+    link: o.link || "#",
+    obs: o.obs || "",
+    marca: o.marca || (o.atributos && o.atributos.marca) || "",
+    atributos: o.atributos || {},
+    tags: o.tags || [],
+    freteGratis: !!o.freteGratis,
+    avaliacao: o.avaliacao ?? null,
+    avaliacoes: o.avaliacoes ?? null,
+    parcelas: o.parcelas || "",
+    destaque: !!o.destaque,
+    data: o.data || "",
+    criadoEm: o.criadoEm || "",
+  };
+}
+function atributosDaOferta(o) {
+  const attrs = { ...o.atributos };
+  if (o.marca && !attrs.marca) attrs.marca = o.marca;
+  return attrs;
+}
+function rotuloAtributo(chave, valor) {
+  if (chave === "polegadas") return valor + '"';
+  return String(valor);
+}
+function nomeAtributo(chave) {
+  return { polegadas: "Polegadas", marca: "Marca", resolucao: "Resolução", hz: "Taxa de atualização", armazenamento: "Armazenamento", memoria: "Memória" }[chave]
+    || chave.charAt(0).toUpperCase() + chave.slice(1);
+}
+
+/* ---------- filtragem combinada ---------- */
+function passa(o) {
+  const e = estado;
+  if (e.busca) {
+    const alvo = (o.titulo + " " + o.categoria + " " + o.marca + " " + lojaDe(o).nome + " " + o.tags.join(" ")).toLowerCase();
+    if (!e.busca.toLowerCase().split(/\s+/).every((p) => alvo.includes(p))) return false;
+  }
+  if (e.categorias.size && !e.categorias.has(o.categoria)) return false;
+  if (e.lojas.size && !e.lojas.has(o.loja)) return false;
+  const attrs = atributosDaOferta(o);
+  for (const [chave, valores] of Object.entries(e.atributos)) {
+    if (valores.size && !valores.has(String(attrs[chave] ?? ""))) return false;
+  }
+  if (e.precoMin !== null && (o.preco === null || o.preco < e.precoMin)) return false;
+  if (e.precoMax !== null && (o.preco === null || o.preco > e.precoMax)) return false;
+  if (e.descontoMin && desconto(o) < e.descontoMin) return false;
+  if (e.freteGratis && !o.freteGratis) return false;
+  if (e.soFavoritos && !favoritos().includes(o.id)) return false;
+  if (e.soPendentes && postadas().includes(o.id)) return false;
+  return true;
+}
+function ordenarLista(lista) {
+  const l = [...lista];
+  switch (estado.ordenar) {
+    case "menor-preco": return l.sort((a, b) => (a.preco ?? 1e12) - (b.preco ?? 1e12));
+    case "maior-preco": return l.sort((a, b) => (b.preco ?? -1) - (a.preco ?? -1));
+    case "maior-desconto": return l.sort((a, b) => desconto(b) - desconto(a));
+    case "recentes": return l.sort((a, b) => (b.criadoEm || "").localeCompare(a.criadoEm || ""));
+    default: return l.sort((a, b) => (b.destaque - a.destaque) || desconto(b) - desconto(a));
+  }
+}
+function filtrando() {
+  const e = estado;
+  return !!(e.busca || e.categorias.size || e.lojas.size || e.precoMin !== null || e.precoMax !== null
+    || e.descontoMin || e.freteGratis || e.soFavoritos || e.soPendentes
+    || Object.values(e.atributos).some((s) => s.size));
+}
+
+/* ---------- cards ---------- */
+function estrelas(o) {
+  if (!o.avaliacao) return "";
+  const cheias = Math.round(o.avaliacao);
+  return `<div class="avaliacao">${"★".repeat(cheias)}${"☆".repeat(5 - cheias)} <span>${String(o.avaliacao).replace(".", ",")}${o.avaliacoes ? " (" + o.avaliacoes + ")" : ""}</span></div>`;
+}
+function cardHTML(o) {
+  const d = desconto(o);
+  const fav = favoritos().includes(o.id);
+  const feito = postadas().includes(o.id);
+  const loja = lojaDe(o);
+  const attrs = Object.entries(atributosDaOferta(o)).map(([k, v]) => rotuloAtributo(k, v)).join(" · ");
+  return `<article class="card">
+    ${d ? `<span class="badge-off">-${d}%</span>` : ""}
+    <button class="fav-btn ${fav ? "ativo" : ""}" data-fav="${esc(o.id)}" type="button" aria-label="Favoritar">${fav ? "❤️" : "🤍"}</button>
+    <div class="card-img">${o.imagem ? `<img src="${esc(o.imagem)}" alt="${esc(o.titulo)}" loading="lazy">` : `<div class="sem-img">${ICONES_CAT[o.categoria] || "🛍️"}</div>`}</div>
+    <div class="card-body">
+      <span class="loja-badge ${esc(loja.classe)}">${esc(loja.nome)}</span>
+      <h3>${esc(o.titulo)}</h3>
+      ${estrelas(o)}
+      ${attrs ? `<div class="atributos">${esc(attrs)}</div>` : ""}
+      ${o.obs ? `<p class="obs">${esc(o.obs)}</p>` : ""}
+      ${o.precoAntigo ? `<div class="preco-antigo">De: <s>${moeda(o.precoAntigo)}</s></div>` : ""}
+      ${o.preco !== null ? `<div class="preco"><small>R$</small> ${moeda(o.preco).replace("R$", "").trim()}</div>` : ""}
+      ${o.parcelas ? `<div class="parcelas">${esc(o.parcelas)}</div>` : ""}
+      ${o.freteGratis ? `<div class="frete">Frete GRÁTIS</div>` : ""}
+      <div class="card-acoes">
+        <a class="btn btn-oferta" href="${esc(o.link)}" target="_blank" rel="noopener sponsored">Ver oferta na ${esc(loja.nome)}</a>
+        <button class="btn-sec" data-copiar="${esc(o.id)}" type="button">📋 Copiar post do WhatsApp</button>
+        <button class="btn-sec ${feito ? "feito" : ""}" data-postei="${esc(o.id)}" type="button">${feito ? "✅ Já postei no canal" : "Marcar como postada"}</button>
+      </div>
+    </div>
+  </article>`;
+}
+function ligarCards(raiz) {
+  raiz.querySelectorAll("[data-fav]").forEach((b) => b.addEventListener("click", () => alternarFavorito(b.dataset.fav)));
+  raiz.querySelectorAll("[data-copiar]").forEach((b) => b.addEventListener("click", () => {
+    const o = ofertas.find((x) => x.id === b.dataset.copiar);
+    if (o) copiar(textoWhats(o));
+  }));
+  raiz.querySelectorAll("[data-postei]").forEach((b) => b.addEventListener("click", () => {
+    let lista = postadas();
+    lista = lista.includes(b.dataset.postei) ? lista.filter((id) => id !== b.dataset.postei) : [...lista, b.dataset.postei];
+    localStorage.setItem("drop:postadas", JSON.stringify(lista));
+    render();
+  }));
+}
+
+/* ---------- feed ---------- */
+function renderFeed() {
+  const feed = $("#feed");
+  const lista = ordenarLista(ofertas.filter(passa));
+
+  $("#resultado-info").textContent = filtrando()
+    ? `${lista.length} ${lista.length === 1 ? "oferta encontrada" : "ofertas encontradas"}`
+    : ofertas.length ? `${ofertas.length} ofertas no drop` : "";
+
+  if (!ofertas.length) {
+    feed.innerHTML = `
+      <div class="vazio"><strong>Os primeiros drops estão chegando 🔥</strong>
+        Entra no canal do WhatsApp pra ser avisado assim que a primeira oferta cair.<br><br>
+        <a class="btn btn-whats" href="${CANAL}" target="_blank" rel="noopener">📲 Entrar no canal</a></div>
+      <section class="secao"><div class="secao-head"><h2>Comprar por categoria</h2></div>
+        <div class="cat-tiles">${CATEGORIAS_BASE.map((c) => `<button class="cat-tile" data-cat-tile="${esc(c)}" type="button"><span>${ICONES_CAT[c] || "🛍️"}</span>${esc(c)}</button>`).join("")}</div>
+      </section>`;
+    ligarTiles(feed);
+    return;
+  }
+
+  if (filtrando()) {
+    feed.innerHTML = lista.length
+      ? `<div class="grid">${lista.map(cardHTML).join("")}</div>`
+      : `<div class="vazio"><strong>Nenhuma oferta com essa combinação 😅</strong>Tenta afrouxar um filtro ou limpar tudo.<br><br><button class="btn btn-laranja" id="vazio-limpar" type="button">Limpar filtros</button></div>`;
+    const lc = $("#vazio-limpar");
+    if (lc) lc.addEventListener("click", limparFiltros);
+    ligarCards(feed);
+    return;
+  }
+
+  /* vitrine: seções por categoria */
+  let html = "";
+  const destaques = ordenarLista(ofertas.filter((o) => o.destaque || desconto(o) >= 30)).slice(0, 12);
+  if (destaques.length) {
+    html += `<section class="secao"><div class="secao-head"><h2>🔥 Ofertas em destaque</h2></div>
+      <div class="fileira">${destaques.map(cardHTML).join("")}</div></section>`;
+  }
+  const cats = [...new Set(ofertas.map((o) => o.categoria))];
+  for (const cat of cats) {
+    const daCat = ordenarLista(ofertas.filter((o) => o.categoria === cat));
+    html += `<section class="secao"><div class="secao-head"><h2>${ICONES_CAT[cat] || "🛍️"} ${esc(cat)}</h2>
+      <button class="link-btn" data-ver-cat="${esc(cat)}" type="button">Ver tudo ›</button></div>
+      <div class="fileira">${daCat.map(cardHTML).join("")}</div></section>`;
+  }
+  html += `<section class="secao"><div class="secao-head"><h2>Comprar por categoria</h2></div>
+    <div class="cat-tiles">${CATEGORIAS_BASE.map((c) => `<button class="cat-tile" data-cat-tile="${esc(c)}" type="button"><span>${ICONES_CAT[c] || "🛍️"}</span>${esc(c)}</button>`).join("")}</div></section>`;
+  feed.innerHTML = html;
+  feed.querySelectorAll("[data-ver-cat]").forEach((b) => b.addEventListener("click", () => {
+    estado.categorias = new Set([b.dataset.verCat]);
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }));
+  ligarTiles(feed);
+  ligarCards(feed);
+}
+function ligarTiles(raiz) {
+  raiz.querySelectorAll("[data-cat-tile]").forEach((b) => b.addEventListener("click", () => {
+    estado.categorias = new Set([b.dataset.catTile]);
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }));
+}
+
+/* ---------- filtros (facetas geradas dos dados) ---------- */
+function contagem(fn) { return ofertas.filter(fn).length; }
+function grupoCheck(titulo, itens, selecionados, aoMudar) {
+  if (!itens.length) return "";
+  return `<div class="filtro-grupo"><h3>${esc(titulo)}</h3>${itens.map((i) => `
+    <label><input type="checkbox" data-grupo="${esc(titulo)}" value="${esc(i.valor)}" ${selecionados.has(i.valor) ? "checked" : ""}>
+    ${esc(i.rotulo)} <span class="qtd">${i.qtd}</span></label>`).join("")}</div>`;
+}
+function renderFiltros() {
+  const cats = [...new Set([...CATEGORIAS_BASE, ...ofertas.map((o) => o.categoria)])]
+    .map((c) => ({ valor: c, rotulo: c, qtd: contagem((o) => o.categoria === c) }));
+  const lojas = [...new Set(ofertas.map((o) => o.loja))]
+    .map((l) => ({ valor: l, rotulo: (LOJAS[l] || {}).nome || l, qtd: contagem((o) => o.loja === l) }));
+
+  const chavesAttr = [...new Set(ofertas.flatMap((o) => Object.keys(atributosDaOferta(o))))];
+  const gruposAttr = chavesAttr.map((chave) => {
+    const valores = [...new Set(ofertas.map((o) => atributosDaOferta(o)[chave]).filter((v) => v !== undefined && v !== ""))]
+      .sort((a, b) => (isNaN(a) || isNaN(b)) ? String(a).localeCompare(String(b)) : a - b)
+      .map((v) => ({ valor: String(v), rotulo: rotuloAtributo(chave, v), qtd: contagem((o) => String(atributosDaOferta(o)[chave] ?? "") === String(v)) }));
+    return { chave, html: grupoCheck(nomeAtributo(chave), valores, estado.atributos[chave] || new Set()) };
+  });
+
+  $("#filtros").innerHTML = `
+    ${grupoCheck("Categoria", cats, estado.categorias)}
+    <div class="filtro-grupo"><h3>Preço</h3>
+      <div class="faixas">${FAIXAS_PRECO.map((f, i) => `<button type="button" data-faixa="${i}">${f.rotulo}</button>`).join("")}</div>
+      <div class="preco-inputs" style="margin-top:8px">
+        <input id="preco-min" type="number" min="0" placeholder="Mín." value="${estado.precoMin ?? ""}">
+        <span>até</span>
+        <input id="preco-max" type="number" min="0" placeholder="Máx." value="${estado.precoMax ?? ""}">
+      </div>
+    </div>
+    ${grupoCheck("Loja", lojas, estado.lojas)}
+    ${gruposAttr.map((g) => g.html).join("")}
+    <div class="filtro-grupo"><h3>Desconto mínimo</h3>
+      ${[0, 10, 30, 50].map((d) => `<label><input type="radio" name="desconto" value="${d}" ${estado.descontoMin === d ? "checked" : ""}> ${d === 0 ? "Qualquer desconto" : d + "% OFF ou mais"}</label>`).join("")}
+    </div>
+    <div class="filtro-grupo"><h3>Extras</h3>
+      <label><input type="checkbox" id="f-frete" ${estado.freteGratis ? "checked" : ""}> Frete grátis</label>
+      <label><input type="checkbox" id="f-favoritos" ${estado.soFavoritos ? "checked" : ""}> Só favoritos 🤍</label>
+      <label><input type="checkbox" id="f-pendentes" ${estado.soPendentes ? "checked" : ""}> Só não postadas no canal</label>
+    </div>`;
+
+  const mapaGrupos = { "Categoria": estado.categorias, "Loja": estado.lojas };
+  gruposAttr.forEach((g) => { mapaGrupos[nomeAtributo(g.chave)] = estado.atributos[g.chave] = estado.atributos[g.chave] || new Set(); });
+  $("#filtros").querySelectorAll("input[type=checkbox][data-grupo]").forEach((cb) =>
+    cb.addEventListener("change", () => {
+      const set = mapaGrupos[cb.dataset.grupo];
+      cb.checked ? set.add(cb.value) : set.delete(cb.value);
+      render();
+    }));
+  $("#filtros").querySelectorAll("[data-faixa]").forEach((b) => b.addEventListener("click", () => {
+    const f = FAIXAS_PRECO[Number(b.dataset.faixa)];
+    estado.precoMin = f.min; estado.precoMax = f.max;
+    render();
+  }));
+  const pm = $("#preco-min"), pM = $("#preco-max");
+  const aplicarPreco = () => {
+    estado.precoMin = pm.value === "" ? null : Number(pm.value);
+    estado.precoMax = pM.value === "" ? null : Number(pM.value);
+    render(false);
+  };
+  pm.addEventListener("change", aplicarPreco);
+  pM.addEventListener("change", aplicarPreco);
+  $("#filtros").querySelectorAll("input[name=desconto]").forEach((r) =>
+    r.addEventListener("change", () => { estado.descontoMin = Number(r.value); render(); }));
+  $("#f-frete").addEventListener("change", (e) => { estado.freteGratis = e.target.checked; render(); });
+  $("#f-favoritos").addEventListener("change", (e) => { estado.soFavoritos = e.target.checked; render(); });
+  $("#f-pendentes").addEventListener("change", (e) => { estado.soPendentes = e.target.checked; render(); });
+}
+
+/* ---------- chips de filtros ativos + URL ---------- */
+function renderChips() {
+  const chips = [];
+  if (estado.busca) chips.push({ rotulo: `“${estado.busca}”`, limpar: () => { estado.busca = ""; $("#busca").value = ""; } });
+  estado.categorias.forEach((c) => chips.push({ rotulo: c, limpar: () => estado.categorias.delete(c) }));
+  estado.lojas.forEach((l) => chips.push({ rotulo: (LOJAS[l] || {}).nome || l, limpar: () => estado.lojas.delete(l) }));
+  Object.entries(estado.atributos).forEach(([chave, valores]) =>
+    valores.forEach((v) => chips.push({ rotulo: `${nomeAtributo(chave)}: ${rotuloAtributo(chave, v)}`, limpar: () => valores.delete(v) })));
+  if (estado.precoMin !== null || estado.precoMax !== null)
+    chips.push({ rotulo: `Preço: ${estado.precoMin !== null ? moeda(estado.precoMin) : "…"} – ${estado.precoMax !== null ? moeda(estado.precoMax) : "…"}`, limpar: () => { estado.precoMin = estado.precoMax = null; } });
+  if (estado.descontoMin) chips.push({ rotulo: `${estado.descontoMin}% OFF+`, limpar: () => { estado.descontoMin = 0; } });
+  if (estado.freteGratis) chips.push({ rotulo: "Frete grátis", limpar: () => { estado.freteGratis = false; } });
+  if (estado.soFavoritos) chips.push({ rotulo: "Favoritos", limpar: () => { estado.soFavoritos = false; } });
+  if (estado.soPendentes) chips.push({ rotulo: "Não postadas", limpar: () => { estado.soPendentes = false; } });
+
+  $("#chips-ativos").innerHTML = chips.map((c, i) =>
+    `<span class="chip-ativo">${esc(c.rotulo)}<button type="button" data-chip="${i}" aria-label="Remover filtro">✕</button></span>`).join("");
+  $("#chips-ativos").querySelectorAll("[data-chip]").forEach((b) =>
+    b.addEventListener("click", () => { chips[Number(b.dataset.chip)].limpar(); render(); }));
+
+  const params = new URLSearchParams();
+  if (estado.busca) params.set("q", estado.busca);
+  if (estado.categorias.size) params.set("cat", [...estado.categorias].join(","));
+  if (estado.lojas.size) params.set("loja", [...estado.lojas].join(","));
+  Object.entries(estado.atributos).forEach(([k, v]) => { if (v.size) params.set("attr_" + k, [...v].join(",")); });
+  if (estado.precoMin !== null) params.set("min", estado.precoMin);
+  if (estado.precoMax !== null) params.set("max", estado.precoMax);
+  if (estado.descontoMin) params.set("off", estado.descontoMin);
+  if (estado.ordenar !== "relevancia") params.set("ordem", estado.ordenar);
+  history.replaceState(null, "", params.toString() ? "?" + params : location.pathname);
+}
+function lerURL() {
+  const p = new URLSearchParams(location.search);
+  estado.busca = p.get("q") || "";
+  $("#busca").value = estado.busca;
+  if (p.get("cat")) estado.categorias = new Set(p.get("cat").split(","));
+  if (p.get("loja")) estado.lojas = new Set(p.get("loja").split(","));
+  p.forEach((v, k) => { if (k.startsWith("attr_")) estado.atributos[k.slice(5)] = new Set(v.split(",")); });
+  if (p.get("min")) estado.precoMin = Number(p.get("min"));
+  if (p.get("max")) estado.precoMax = Number(p.get("max"));
+  if (p.get("off")) estado.descontoMin = Number(p.get("off"));
+  if (p.get("ordem")) { estado.ordenar = p.get("ordem"); $("#ordenar").value = estado.ordenar; }
+}
+function limparFiltros() {
+  estado.busca = ""; $("#busca").value = "";
+  estado.categorias.clear(); estado.lojas.clear();
+  Object.values(estado.atributos).forEach((s) => s.clear());
+  estado.precoMin = estado.precoMax = null;
+  estado.descontoMin = 0;
+  estado.freteGratis = estado.soFavoritos = estado.soPendentes = false;
+  render();
+}
+
+/* ---------- favoritos ---------- */
+function alternarFavorito(id) {
+  let lista = favoritos();
+  const tinha = lista.includes(id);
+  lista = tinha ? lista.filter((x) => x !== id) : [...lista, id];
+  localStorage.setItem("drop:favoritos", JSON.stringify(lista));
+  toast(tinha ? "Removido dos favoritos" : "❤️ Salvo nos favoritos!");
+  render();
+  renderFavoritos();
+}
+function renderFavoritos() {
+  const lista = favoritos().map((id) => ofertas.find((o) => o.id === id)).filter(Boolean);
+  $("#fav-count").textContent = lista.length;
+  $("#lista-favoritos").innerHTML = lista.length ? lista.map((o) => `
+    <div class="fav-item">
+      ${o.imagem ? `<img src="${esc(o.imagem)}" alt="">` : `<div class="fav-sem">${ICONES_CAT[o.categoria] || "🛍️"}</div>`}
+      <div>
+        <h3>${esc(o.titulo)}</h3>
+        <span class="loja-badge ${esc(lojaDe(o).classe)}">${esc(lojaDe(o).nome)}</span>
+        ${o.preco !== null ? `<div class="preco">${moeda(o.preco)}</div>` : ""}
+        <div class="fav-acoes">
+          <a class="btn btn-oferta" href="${esc(o.link)}" target="_blank" rel="noopener sponsored">Ir pra loja ›</a>
+          <button class="btn-sec" data-desfav="${esc(o.id)}" type="button">Remover</button>
+        </div>
+      </div>
+    </div>`).join("")
+    : `<div class="vazio" style="box-shadow:none"><strong>Nenhum favorito ainda 🤍</strong>Toca no coração de uma oferta pra salvar ela aqui.</div>`;
+  $("#lista-favoritos").querySelectorAll("[data-desfav]").forEach((b) =>
+    b.addEventListener("click", () => alternarFavorito(b.dataset.desfav)));
+}
+function abrirFavoritos(abrir) {
+  $("#drawer-favoritos").hidden = !abrir;
+  $("#drawer-bg").hidden = !abrir;
+  if (abrir) renderFavoritos();
+}
+
+/* ---------- WhatsApp / utilidades ---------- */
 function textoWhats(o) {
   const d = desconto(o);
   const linhas = ["#publi 🔥 " + o.titulo, ""];
   if (o.precoAntigo) linhas.push("De: " + moeda(o.precoAntigo));
-  if (o.preco) linhas.push("Por: *" + moeda(o.preco) + "*" + (d ? " (" + d + "% OFF)" : ""));
+  if (o.preco !== null) linhas.push("Por: *" + moeda(o.preco) + "*" + (d ? " (" + d + "% OFF)" : ""));
+  if (o.freteGratis) linhas.push("🚚 Frete grátis");
   if (o.obs) linhas.push("", o.obs);
-  linhas.push("", "🛒 " + o.link, "", "📲 Mais promoções no canal: " + CANAL);
+  linhas.push("", "🛒 " + o.link, "", "📲 Mais drops no canal: " + CANAL);
   return linhas.join("\n");
 }
+async function copiar(texto) {
+  try { await navigator.clipboard.writeText(texto); }
+  catch {
+    const ta = document.createElement("textarea");
+    ta.value = texto; document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); ta.remove();
+  }
+  toast("✅ Post copiado! Cola lá no canal.");
+}
+let toastTimer;
 function toast(msg) {
   const t = $("#toast");
   t.textContent = msg;
   t.classList.add("mostra");
-  setTimeout(() => t.classList.remove("mostra"), 2600);
-}
-async function copiar(texto) {
-  try {
-    await navigator.clipboard.writeText(texto);
-  } catch (e) {
-    const ta = document.createElement("textarea");
-    ta.value = texto;
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand("copy");
-    ta.remove();
-  }
-  toast("✅ Post copiado! Cola lá no canal.");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("mostra"), 2600);
 }
 
-function renderCategorias() {
-  const cats = ["Todas", ...new Set(ofertas.map((o) => o.categoria).filter(Boolean))];
-  $("#categorias").innerHTML = cats
-    .map((c) => `<button class="chip ${c === categoriaAtiva ? "ativa" : ""}" data-cat="${c}">${c}</button>`)
-    .join("");
-  document.querySelectorAll(".chip").forEach((b) =>
-    b.addEventListener("click", () => { categoriaAtiva = b.dataset.cat; renderCategorias(); render(); })
-  );
+/* ---------- carrossel ---------- */
+function ligarCarrossel() {
+  const slides = $("#slides");
+  const total = slides.children.length;
+  $("#car-dots").innerHTML = Array.from({ length: total }, (_, i) =>
+    `<button type="button" data-dot="${i}" class="${i === 0 ? "ativo" : ""}" aria-label="Slide ${i + 1}"></button>`).join("");
+  const ir = (i) => slides.scrollTo({ left: i * slides.clientWidth, behavior: "smooth" });
+  const atual = () => Math.round(slides.scrollLeft / slides.clientWidth);
+  $("#car-prev").addEventListener("click", () => ir((atual() - 1 + total) % total));
+  $("#car-next").addEventListener("click", () => ir((atual() + 1) % total));
+  $("#car-dots").querySelectorAll("[data-dot]").forEach((d) =>
+    d.addEventListener("click", () => ir(Number(d.dataset.dot))));
+  slides.addEventListener("scroll", () => {
+    const i = atual();
+    $("#car-dots").querySelectorAll("[data-dot]").forEach((d, j) => d.classList.toggle("ativo", i === j));
+  }, { passive: true });
+  setInterval(() => { if (!document.hidden) ir((atual() + 1) % total); }, 6000);
 }
 
-function render() {
-  const busca = $("#busca").value.trim().toLowerCase();
-  const soPendentes = $("#so-pendentes").checked;
-  const feitas = postadas();
-  const lista = ofertas.filter((o) => {
-    if (categoriaAtiva !== "Todas" && o.categoria !== categoriaAtiva) return false;
-    if (soPendentes && feitas.includes(o.id)) return false;
-    if (busca && !(o.titulo + " " + (o.categoria || "")).toLowerCase().includes(busca)) return false;
-    return true;
-  });
-
-  $("#status").textContent = lista.length
-    ? lista.length + (lista.length === 1 ? " oferta encontrada" : " ofertas encontradas")
-    : "";
-
-  if (!lista.length) {
-    $("#ofertas").innerHTML = `<div class="vazio"><strong>${ofertas.length ? "Nada por aqui com esse filtro 😅" : "As primeiras ofertas estão chegando 🔥"}</strong>
-      ${ofertas.length ? "Tenta outra busca ou categoria." : "Entra no canal do WhatsApp pra ser avisado assim que a primeira promoção cair."}
-      <br><br><a class="btn btn-whats" href="${CANAL}" target="_blank" rel="noopener">📲 Entrar no canal</a></div>`;
-    return;
-  }
-
-  $("#ofertas").innerHTML = lista.map((o) => {
-    const d = desconto(o);
-    const feito = feitas.includes(o.id);
-    return `<article class="card">
-      ${o.imagem ? `<img src="${o.imagem}" alt="${o.titulo}" loading="lazy">` : `<div class="sem-img">🛍️</div>`}
-      <div class="body">
-        ${d ? `<span class="badge">${d}% OFF</span>` : ""}
-        ${o.categoria ? `<span class="cat">${o.categoria}</span>` : ""}
-        <h3>${o.titulo}</h3>
-        ${o.obs ? `<p class="obs">${o.obs}</p>` : ""}
-        ${o.precoAntigo ? `<span class="preco-antigo">${moeda(o.precoAntigo)}</span>` : ""}
-        ${o.preco ? `<span class="preco">${moeda(o.preco)}</span>` : ""}
-        ${o.data ? `<span class="data">Garimpado em ${o.data}</span>` : ""}
-        <div class="acoes">
-          <a class="btn btn-loja" href="${o.link}" target="_blank" rel="noopener sponsored">Ver no Mercado Livre</a>
-          <button class="btn btn-copiar" data-copiar="${o.id}">📋 Copiar post do WhatsApp</button>
-          <button class="btn btn-postei ${feito ? "feito" : ""}" data-postei="${o.id}">${feito ? "✅ Já postei no canal" : "Marcar como postada"}</button>
-        </div>
-      </div>
-    </article>`;
-  }).join("");
-
-  document.querySelectorAll("[data-copiar]").forEach((b) =>
-    b.addEventListener("click", () => copiar(textoWhats(ofertas.find((o) => o.id === b.dataset.copiar))))
-  );
-  document.querySelectorAll("[data-postei]").forEach((b) =>
-    b.addEventListener("click", () => {
-      let feitas2 = postadas();
-      feitas2 = feitas2.includes(b.dataset.postei)
-        ? feitas2.filter((id) => id !== b.dataset.postei)
-        : [...feitas2, b.dataset.postei];
-      salvarPostadas(feitas2);
-      render();
-    })
-  );
+/* ---------- render geral ---------- */
+function render(reconstruirFiltros = true) {
+  if (reconstruirFiltros) renderFiltros();
+  renderCatnav();
+  renderChips();
+  renderFeed();
+  $("#fav-count").textContent = favoritos().length;
+}
+function renderCatnav() {
+  const cats = ["Todas", ...new Set([...CATEGORIAS_BASE, ...ofertas.map((o) => o.categoria)])];
+  $("#catnav").innerHTML = cats.map((c) =>
+    `<button type="button" data-navcat="${esc(c)}" class="${(c === "Todas" && !estado.categorias.size) || estado.categorias.has(c) ? "ativa" : ""}">${c === "Todas" ? "☰ Todas" : esc(c)}</button>`).join("");
+  $("#catnav").querySelectorAll("[data-navcat]").forEach((b) => b.addEventListener("click", () => {
+    estado.categorias = b.dataset.navcat === "Todas" ? new Set() : new Set([b.dataset.navcat]);
+    render();
+  }));
 }
 
 async function init() {
+  lerURL();
   try {
     const r = await fetch("ofertas.json?v=" + Date.now());
-    ofertas = await r.json();
-  } catch (e) {
-    ofertas = [];
-  }
-  ofertas.sort((a, b) => (b.criadoEm || "").localeCompare(a.criadoEm || ""));
-  renderCategorias();
+    const dados = await r.json();
+    if (Array.isArray(dados)) {
+      ofertas = dados.map(normalizar);
+    } else {
+      LOJAS = { ...LOJAS_PADRAO, ...(dados.lojas || {}) };
+      ofertas = (dados.ofertas || []).map(normalizar);
+    }
+  } catch { ofertas = []; }
+
+  $("#search-form").addEventListener("submit", (e) => { e.preventDefault(); render(); });
+  $("#busca").addEventListener("input", (e) => { estado.busca = e.target.value.trim(); render(false); renderChips(); renderFeed(); });
+  $("#ordenar").addEventListener("change", (e) => { estado.ordenar = e.target.value; render(false); renderChips(); renderFeed(); });
+  $("#limpar-filtros").addEventListener("click", limparFiltros);
+  $("#brand").addEventListener("click", (e) => { e.preventDefault(); limparFiltros(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+  $("#btn-favoritos").addEventListener("click", () => abrirFavoritos(true));
+  $("#slide-fav-btn").addEventListener("click", () => abrirFavoritos(true));
+  $("#fechar-favoritos").addEventListener("click", () => abrirFavoritos(false));
+  $("#drawer-bg").addEventListener("click", () => abrirFavoritos(false));
+  $("#abrir-filtros").addEventListener("click", () => $("#sidebar").classList.add("aberta"));
+  $("#fechar-filtros").addEventListener("click", () => $("#sidebar").classList.remove("aberta"));
+  document.querySelectorAll("[data-goto-cat]").forEach((b) => b.addEventListener("click", () => {
+    estado.categorias = new Set([b.dataset.gotoCat]);
+    render();
+    document.querySelector(".layout").scrollIntoView({ behavior: "smooth" });
+  }));
+
+  ligarCarrossel();
   render();
+  renderFavoritos();
 }
-$("#busca").addEventListener("input", render);
-$("#so-pendentes").addEventListener("change", render);
 init();
