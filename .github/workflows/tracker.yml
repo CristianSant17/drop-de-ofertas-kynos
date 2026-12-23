@@ -1,0 +1,33 @@
+name: Tracker de ofertas
+
+on:
+  push:
+    paths:
+      - "inbox/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tracker
+  cancel-in-progress: false
+
+jobs:
+  tracker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Ler inbox e cadastrar ofertas
+        run: node scripts/tracker.mjs
+      - name: Commitar resultado
+        run: |
+          git config user.name "Drop Tracker"
+          git config user.email "actions@github.com"
+          git add ofertas.json tracker-log.json inbox/links.txt
+          git diff --cached --quiet && echo "Nada novo pra cadastrar." && exit 0
+          git commit -m "Tracker: novas ofertas cadastradas"
+          git push
