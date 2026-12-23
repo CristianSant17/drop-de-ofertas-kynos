@@ -248,3 +248,12 @@ footer{background:var(--ink);color:#fff}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+
+/* anúncios patrocinados */
+.anuncio{max-width:1240px;margin:14px auto 0;padding:0 14px}
+.anuncio-card{display:flex;gap:16px;align-items:center;background:linear-gradient(120deg,#1f2937,#111827);color:#fff;border:1px solid #374151;border-radius:var(--radius);padding:16px 20px;text-decoration:none;box-shadow:var(--shadow);animation:fadeUp .55s ease both;transition:transform .25s}
+.anuncio-card:hover{transform:translateY(-3px)}
+.anuncio-card img{width:72px;height:72px;object-fit:cover;border-radius:12px}
+.anuncio-card h3{margin:2px 0 4px;font-size:1.05rem}
+.anuncio-card p{margin:0;color:#d1d5db;font-size:.9rem}
+.anuncio-tag{font-size:.68rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#fdba74}

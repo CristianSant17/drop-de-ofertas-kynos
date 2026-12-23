@@ -503,6 +503,33 @@ function renderCatnav() {
   }));
 }
 
+async function carregarAnuncios() {
+  const cfg = window.DROP_SUPABASE;
+  if (!cfg?.url || !cfg?.publishableKey) return;
+  try {
+    const r = await fetch(cfg.url + "/rest/v1/anuncios?select=*&order=prioridade.desc,criado_em.desc&limit=4", {
+      headers: { apikey: cfg.publishableKey, Authorization: "Bearer " + cfg.publishableKey },
+    });
+    if (!r.ok) return;
+    const anuncios = await r.json();
+    const topo = anuncios.find((a) => a.posicao === "topo") || anuncios[0];
+    if (!topo) return;
+    const el = $("#anuncio-topo");
+    el.innerHTML = `<a class="anuncio-card" href="${esc(topo.link)}" target="_blank" rel="noopener sponsored" data-anuncio="${topo.id}">
+      ${topo.imagem_url ? `<img src="${esc(topo.imagem_url)}" alt="">` : icon("tag")}
+      <span><span class="anuncio-tag">Publicidade</span><h3>${esc(topo.titulo)}</h3><p>${esc(topo.descricao || "")}</p></span>
+    </a>`;
+    el.hidden = false;
+    el.querySelector("[data-anuncio]").addEventListener("click", () => {
+      fetch(cfg.url + "/rest/v1/anuncio_cliques", {
+        method: "POST", keepalive: true,
+        headers: { apikey: cfg.publishableKey, Authorization: "Bearer " + cfg.publishableKey, "Content-Type": "application/json" },
+        body: JSON.stringify({ anuncio_id: topo.id }),
+      }).catch(() => {});
+    });
+  } catch { /* sem anúncio, sem problema */ }
+}
+
 async function init() {
   lerURL();
   try {
@@ -535,6 +562,7 @@ async function init() {
   }));
 
   ligarCarrossel();
+  carregarAnuncios();
   render();
   renderFavoritos();
 }
