@@ -161,6 +161,8 @@ async function processarBloco(bloco, existentes) {
   const loja = lojaDaUrl(urlLoja);
   const tituloTexto = parseTitulo(bloco, urlLoja);
   const precoTexto = parsePreco(bloco);
+  const antigoM = bloco.match(/\bDe:?\s*R\$\s*([\d.]+,\d{2}|[\d.]+)/i);
+  const precoAntigoTexto = antigoM ? Number(antigoM[1].replace(/\./g, "").replace(",", ".")) : null;
   const meta = await buscarMeta(urlLoja);
   const titulo = (meta?.titulo || tituloTexto || "").replace(/\s*\|\s*Mercado Livre.*$/i, "").trim();
   const itemId = idDoProduto(meta?.finalUrl || urlLoja);
@@ -179,6 +181,7 @@ async function processarBloco(bloco, existentes) {
     loja,
     atributos: adivinharAtributos(titulo),
     preco: precoTexto ?? meta?.preco ?? null,
+    precoAntigo: precoAntigoTexto && precoAntigoTexto > (precoTexto ?? 0) ? precoAntigoTexto : undefined,
     imagem: meta?.imagem || "",
     link: urlLoja,
     cupom: cupom || undefined,
