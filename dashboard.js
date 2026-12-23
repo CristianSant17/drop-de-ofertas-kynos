@@ -14,7 +14,18 @@ async function auth(path, body) {
     body: JSON.stringify(body),
   });
   const dados = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(dados.msg || dados.message || dados.error_description || "Não foi possível entrar.");
+  if (!r.ok) {
+    const bruto = dados.msg || dados.message || dados.error_description || "";
+    const mapa = [
+      [/invalid login credentials/i, "E-mail ou senha incorretos. Se tu acabou de criar a conta, confirma o e-mail primeiro."],
+      [/email not confirmed/i, "E-mail ainda não confirmado. Abre o link que chegou no teu e-mail e tenta de novo."],
+      [/already registered|already been registered/i, "Esse e-mail já tem conta. Volta pra tela de entrar (ou confirma o e-mail)."],
+      [/password should be/i, "Senha muito curta: usa pelo menos 6 caracteres."],
+      [/rate limit/i, "Muitas tentativas seguidas. Espera um minutinho e tenta de novo."],
+    ];
+    const achou = mapa.find(([re]) => re.test(bruto));
+    throw new Error(achou ? achou[1] : (bruto || "Não foi possível entrar."));
+  }
   return dados;
 }
 
@@ -45,8 +56,16 @@ function telaLogin(erro = "") {
     <p class="erro">${esc(erro)}</p>
     <button class="btn-main" id="entrar" type="button">${modoCadastro ? "Cadastrar" : "Entrar"}</button>
     <br><button class="link-btn" id="alternar" type="button">${modoCadastro ? "Já tenho conta" : "Primeiro acesso? Criar conta"}</button>
+    ${modoCadastro ? "" : '<br><button class="link-btn" id="reenviar" type="button">Reenviar e-mail de confirmação</button>'}
     <br><a class="link-btn" href="tracker.html" style="display:inline-block;text-decoration:none">Ir pro tracker público</a>
   </div></div>`;
+  const btnReenviar = document.querySelector("#reenviar");
+  if (btnReenviar) btnReenviar.onclick = async () => {
+    const email = document.querySelector("#email").value.trim();
+    if (!email) return telaLogin("Coloca teu e-mail aí em cima e clica em reenviar.");
+    try { await auth("resend", { type: "signup", email }); telaLogin("E-mail de confirmação reenviado. Confere a caixa de entrada e o spam."); }
+    catch (e) { telaLogin(e.message); }
+  };
   document.querySelector("#alternar").onclick = () => { modoCadastro = !modoCadastro; telaLogin(); };
   document.querySelector("#entrar").onclick = async () => {
     const email = document.querySelector("#email").value.trim();
@@ -56,7 +75,7 @@ function telaLogin(erro = "") {
         const nome = document.querySelector("#nome").value.trim();
         if (!nome) throw new Error("Coloca teu nome da equipe.");
         const d = await auth("signup", { email, password: senha, data: { nome } });
-        if (!d.access_token) { telaLogin("Conta criada! Confirma o e-mail e depois entra."); modoCadastro = false; return; }
+        if (!d.access_token) { modoCadastro = false; telaLogin("Conta criada! Confirma o e-mail pelo link que chegou e depois entra aqui."); return; }
         sessao = d;
       } else {
         sessao = await auth("token?grant_type=password", { email, password: senha });
