@@ -359,3 +359,24 @@ body{animation:fadeUp .45s ease both}
 .home-ml .filtro-grupo label{border-radius:8px;padding:5px 8px}
 .home-ml .filtro-grupo label:has(input:checked){background:#fff3b0;font-weight:800;color:#333}
 .home-ml .filtro-grupo input{accent-color:#f97316;width:17px;height:17px}
+
+/* comparação, histórico e queda de favorito */
+.historico-preco{font-size:.8rem;color:#6b7280;margin-top:2px}
+.queda-fav{font-size:.82rem;font-weight:800;color:#15803d;background:#dcfce7;border-radius:8px;padding:4px 8px;margin-top:6px;display:inline-block}
+.btn-comparar{margin-top:8px;width:100%}
+#modal-comparar{position:fixed;inset:0;z-index:80}
+#modal-comparar[hidden]{display:none}
+.comparar-bg{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+.comparar-card{position:relative;max-width:560px;margin:8vh auto;background:#fff;color:#111;border-radius:18px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.35);animation:fadeUp .35s ease both;width:calc(100% - 32px)}
+.comparar-card h2{margin:0 0 4px}
+.comparar-titulo{color:#4b5563;margin:0 0 14px}
+.comparar-fechar{float:right}
+.comparar-linha{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px;border:1px solid #e5e7eb;border-radius:12px;margin-bottom:10px}
+.comparar-linha.menor{border-color:#22c55e;background:#f0fdf4}
+.comparar-preco{font-size:1.15rem;font-weight:900}
+.selo-menor{background:#16a34a;color:#fff;font-size:.72rem;padding:2px 8px;border-radius:99px;vertical-align:middle}
+.comparar-extra{color:#15803d;font-size:.85rem;flex:1}
+.loja-badge.kabum{background:#003399;color:#fff}
+.loja-badge.shopee{background:#ee4d2d;color:#fff}
+.loja-badge.magalu{background:#0086ff;color:#fff}
+.loja-badge.amazon{background:#232f3e;color:#ff9900}

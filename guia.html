@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guia de compra — Drop de Ofertas</title>
+  <meta name="description" content="Como escolher monitor até R$ 1.000: polegadas, resolução, Hz e painel, com as ofertas reais do Drop de Ofertas.">
+  <link rel="icon" href="logo.jpg">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body{background:#f5f5f5}
+    .pagina{max-width:900px;margin:0 auto;padding:28px 16px 60px;line-height:1.65}
+    .pagina h1{margin:8px 0 6px;line-height:1.2}
+    .pagina h2{margin:28px 0 8px}
+    .guia-card{background:#fff;border-radius:16px;padding:18px;margin:12px 0;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+    .guia-card img{width:90px;height:90px;object-fit:contain;border-radius:10px}
+    .guia-card .preco{font-size:1.25rem;font-weight:900}
+    .vazio{background:#fff;border-radius:16px;padding:26px;text-align:center;color:#4b5563}
+  </style>
+</head>
+<body>
+  <header class="topbar"><div class="wrap topbar-in">
+    <a class="brand" href="index.html"><img src="logo.jpg" alt="Drop de Ofertas" width="52" height="52">
+      <span class="brand-txt"><strong>Drop de Ofertas</strong><small>TECH, CASA &amp; MUITO MAIS</small></span></a>
+  </div></header>
+  <main class="pagina">
+    <h1>Como escolher um monitor até R$ 1.000</h1>
+    <p>Guia direto ao ponto, sem enrolação: o que olhar antes de gastar, e as ofertas reais que estão no Drop agora dentro dessa faixa. #publi</p>
+    <section class="anuncio" id="anuncio-topo" hidden></section>
+
+    <h2>1. Polegadas: 24" ou 27"?</h2>
+    <p>Pra mesa comum, <strong>24 polegadas</strong> é o tamanho seguro: cabe em qualquer setup e o Full HD fica nítido. <strong>27 polegadas</strong> vale quando tu joga mais afastado ou trabalha com duas janelas lado a lado — mas em 27", Full HD começa a mostrar pixel de perto; se der, mira em QHD (2560×1440).</p>
+
+    <h2>2. Resolução: Full HD, QHD ou 4K?</h2>
+    <p>Até R$ 1.000, o jogo é entre <strong>Full HD (1920×1080)</strong> rápido pra games e <strong>QHD (2560×1440)</strong> pra nitidez e trabalho. 4K nessa faixa costuma sacrificar taxa de atualização e painel — só vale se teu uso é vídeo e texto, sem game competitivo. Lembra: resolução maior pede placa de vídeo mais forte pra rodar jogo no talo.</p>
+
+    <h2>3. Hz: quantos quadros tu realmente usa?</h2>
+    <p><strong>60–75Hz</strong> atende trabalho e jogo casual. <strong>144–165Hz</strong> é o salto que tu sente no mouse e em FPS — e é onde as promoções boas aparecem. Acima disso, só faz sentido com PC forte e jogo competitivo. Confere se a conexão (DisplayPort ou HDMI 2.0+) entrega os Hz anunciados na resolução cheia.</p>
+
+    <h2>4. Painel: IPS, VA ou TN?</h2>
+    <p><strong>IPS</strong>: cor e ângulo de visão melhores, ideal pra uso misto. <strong>VA</strong>: preto mais profundo, bom pra filme e jogo escuro. <strong>TN</strong>: rápido e barato, mas cor lavada — só pra competitivo puro. Pra maioria, IPS de 144Hz+ é o acerto.</p>
+
+    <h2>5. Extras que importam</h2>
+    <p>Altura ajustável salva o pescoço; VESA permite braço articulado depois; FreeSync/G-Sync compatível evita tela rasgando. Alto-falante embutido e hub USB são bônus, não critério.</p>
+
+    <h2>Monitores até R$ 1.000 no Drop agora</h2>
+    <div id="guia-ofertas"><p>Carregando ofertas reais…</p></div>
+    <p>Preço e estoque mudam na loja — confere o valor final antes de fechar. Alguns links são de afiliado, sem custo extra pra ti.</p>
+    <p><a href="index.html">← Voltar pras ofertas</a> · <a href="cupons.html">Cupons</a> · <a href="sobre.html">Sobre</a> · <a href="privacidade.html">Privacidade</a></p>
+  </main>
+  <script src="icons.js"></script>
+  <script src="supabase-config.js"></script>
+  <script>
+    const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const moeda = (v) => Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    async function carregar() {
+      let ofertas = [];
+      try {
+        const dados = await (await fetch("ofertas.json?t=" + Date.now())).json();
+        ofertas = dados.ofertas || [];
+        const cfg = window.DROP_SUPABASE;
+        if (cfg?.url) {
+          const r = await fetch(cfg.url + "/rest/v1/ofertas_site?select=*&limit=500", {
+            headers: { apikey: cfg.publishableKey, Authorization: "Bearer " + cfg.publishableKey },
+          });
+          if (r.ok) {
+            const links = new Set(ofertas.map((o) => o.link));
+            ofertas = [...(await r.json()).filter((o) => !links.has(o.link)), ...ofertas];
+          }
+        }
+      } catch {}
+      const monitores = ofertas
+        .filter((o) => o.categoria === "Monitores" && o.preco != null && o.preco <= 1000 && o.status !== "invalida" && o.status !== "expirada")
+        .sort((a, b) => a.preco - b.preco);
+      document.querySelector("#guia-ofertas").innerHTML = monitores.length ? monitores.map((o) => `
+        <div class="guia-card">
+          ${o.imagem ? `<img src="${esc(o.imagem)}" alt="">` : ""}
+          <div style="flex:1;min-width:220px"><strong>${esc(o.titulo)}</strong>
+            <div class="preco">${moeda(o.preco)}</div>
+            ${o.frete_gratis || o.freteGratis ? `<span style="color:#15803d;font-weight:700">Frete grátis</span>` : ""}</div>
+          <a class="btn btn-oferta" href="${esc(o.link)}" target="_blank" rel="noopener sponsored">Ver oferta</a>
+        </div>`).join("")
+        : `<div class="vazio"><strong>Nenhum monitor até R$ 1.000 cadastrado agora.</strong><br>O garimpo diário pode trazer um a qualquer momento — fica de olho na vitrine e no canal.</div>`;
+    }
+    carregar();
+  </script>
+</body>
+</html>

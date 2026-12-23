@@ -10,6 +10,7 @@ const LOJAS_PADRAO = {
   amazon: { nome: "Amazon", classe: "amazon" },
   shopee: { nome: "Shopee", classe: "shopee" },
   magalu: { nome: "Magalu", classe: "magalu" },
+  kabum: { nome: "KaBuM", classe: "kabum" },
 };
 
 const CATEGORIAS_BASE = ["Monitores", "Periféricos", "Áudio", "PC Gamer", "Celulares", "Games", "Casa Tech"];
@@ -84,6 +85,9 @@ function normalizar(o) {
     responsavel: o.responsavel || "",
     data: o.data || "",
     criadoEm: o.criadoEm || o.criado_em || "",
+    grupo: o.grupo || o.modelo || "",
+    cupom: o.cupom || null,
+    historicoPreco: o.historicoPreco || o.historico_preco || [],
   };
 }
 function atributosDaOferta(o) {
@@ -139,6 +143,60 @@ function filtrando() {
     || Object.values(e.atributos).some((s) => s.size));
 }
 
+/* ---------- comparação entre lojas / histórico / queda ---------- */
+function chaveModelo(o) {
+  if (o.grupo) return "g:" + String(o.grupo).toLowerCase().trim();
+  const t = o.titulo.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const modelo = t.match(/\b[a-z]{1,4}\d{2,}[a-z0-9-]*\b/);
+  const marca = (o.marca || "").toLowerCase();
+  if (!modelo) return "";
+  return "m:" + (marca || t.split(/\s+/)[0]) + ":" + modelo[0];
+}
+function mesmoProduto(o) {
+  const chave = chaveModelo(o);
+  if (!chave) return [o];
+  const grupo = ofertas.filter((x) => chaveModelo(x) === chave && x.status !== "invalida" && x.status !== "expirada");
+  return grupo.length ? grupo : [o];
+}
+function menorPreco30d(o) {
+  const hist = (o.historicoPreco || []).filter((h) => h && (h.preco ?? h.valor) != null);
+  const limite = Date.now() - 30 * 86400e3;
+  const recentes = hist.filter((h) => !h.data && !h.quando || new Date(h.data || h.quando).getTime() >= limite);
+  if (!recentes.length) return null;
+  return Math.min(...recentes.map((h) => Number(h.preco ?? h.valor)));
+}
+const precosFavoritos = () => { try { return JSON.parse(localStorage.getItem("drop:fav-precos") || "{}"); } catch { return {}; } };
+function quedaFavorito(o) {
+  const salvo = precosFavoritos()[o.id];
+  if (salvo == null || o.preco == null || o.preco >= salvo) return 0;
+  return salvo - o.preco;
+}
+function abrirComparacao(id) {
+  const o = ofertas.find((x) => x.id === id);
+  if (!o) return;
+  const lista = [...mesmoProduto(o)].sort((a, b) => (a.preco ?? 1e12) - (b.preco ?? 1e12));
+  let modal = document.querySelector("#modal-comparar");
+  if (!modal) {
+    modal = document.createElement("div");
+    modal.id = "modal-comparar";
+    document.body.appendChild(modal);
+  }
+  modal.innerHTML = `<div class="comparar-bg" data-fechar-comparar></div>
+    <div class="comparar-card" role="dialog" aria-label="Comparar preços">
+      <button class="link-btn comparar-fechar" data-fechar-comparar type="button">Fechar ✕</button>
+      <h2>Comparar preços</h2><p class="comparar-titulo">${esc(o.titulo)}</p>
+      ${lista.map((x, i) => `<div class="comparar-linha ${i === 0 ? "menor" : ""}">
+        <span class="loja-badge ${esc(lojaDe(x).classe)}">${esc(lojaDe(x).nome)}</span>
+        <span class="comparar-preco">${x.preco !== null ? moeda(x.preco) : "ver na loja"}${i === 0 && lista.length > 1 ? ' <b class="selo-menor">menor preço</b>' : ""}</span>
+        <span class="comparar-extra">${x.freteGratis ? "Frete grátis" : ""}${x.parcelas ? " · " + esc(x.parcelas) : ""}</span>
+        <a class="btn btn-oferta" href="${esc(x.link)}" target="_blank" rel="noopener sponsored">Ir pra loja</a>
+      </div>`).join("")}
+      <p class="mini">Preços conferidos no cadastro e podem mudar na loja. #publi</p>
+    </div>`;
+  modal.hidden = false;
+  modal.querySelectorAll("[data-fechar-comparar]").forEach((b) => b.onclick = () => { modal.hidden = true; });
+}
+
 /* ---------- cards ---------- */
 function estrelas(o) {
   if (!o.avaliacao) return "";
@@ -167,6 +225,8 @@ function cardHTML(o) {
       ${o.preco !== null ? `<div class="preco-linha">${precoHTML(o.preco)}${d ? `<span class="off-ml">${d}% OFF</span>` : ""}</div>` : ""}
       ${o.parcelas ? `<div class="parcelas">${esc(o.parcelas)}</div>` : ""}
       ${o.freteGratis ? `<div class="frete">Frete grátis</div>` : ""}
+      ${menorPreco30d(o) !== null ? `<div class="historico-preco">Menor preço em 30 dias: ${moeda(menorPreco30d(o))}</div>` : ""}
+      ${fav && quedaFavorito(o) > 0 ? `<div class="queda-fav">Baixou ${moeda(quedaFavorito(o))} desde que tu salvou</div>` : ""}
       ${o.cupom ? `<div class="cupom-card">${icon("ticket")} ${esc(o.cupom.descricao || ("Cupom " + o.cupom.codigo))}${o.cupom.codigo ? ` <button type="button" class="cupom-codigo" data-cupom="${esc(o.cupom.codigo)}">${esc(o.cupom.codigo)} ⧉</button>` : ""}</div>` : ""}
       <div class="card-rodape">
         <span class="loja-badge ${esc(loja.classe)}">${esc(loja.nome)}</span>
@@ -174,12 +234,14 @@ function cardHTML(o) {
       </div>
       <div class="card-acoes">
         <a class="btn btn-oferta" href="${esc(o.link)}" target="_blank" rel="noopener sponsored">Ver oferta</a>
+        ${new Set(mesmoProduto(o).map((x) => x.loja)).size > 1 ? `<button class="btn-sec btn-comparar" data-comparar="${esc(o.id)}" type="button">Comparar preços</button>` : ""}
       </div>
     </div>
   </article>`;
 }
 function ligarCards(raiz) {
   raiz.querySelectorAll("[data-fav]").forEach((b) => b.addEventListener("click", () => alternarFavorito(b.dataset.fav)));
+  raiz.querySelectorAll("[data-comparar]").forEach((b) => b.addEventListener("click", () => abrirComparacao(b.dataset.comparar)));
   raiz.querySelectorAll("[data-cupom]").forEach((b) => b.addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(b.dataset.cupom); } catch {}
     toast("Cupom " + b.dataset.cupom + " copiado!");
@@ -411,6 +473,11 @@ function alternarFavorito(id) {
   const tinha = lista.includes(id);
   lista = tinha ? lista.filter((x) => x !== id) : [...lista, id];
   localStorage.setItem("drop:favoritos", JSON.stringify(lista));
+  const precos = precosFavoritos();
+  const oferta = ofertas.find((o) => o.id === id);
+  if (tinha) delete precos[id];
+  else if (oferta && oferta.preco !== null) precos[id] = oferta.preco;
+  localStorage.setItem("drop:fav-precos", JSON.stringify(precos));
   toast(tinha ? "Removido dos favoritos" : "Salvo nos favoritos!");
   render();
   renderFavoritos();
@@ -425,6 +492,7 @@ function renderFavoritos() {
         <h3>${esc(o.titulo)}</h3>
         <span class="loja-badge ${esc(lojaDe(o).classe)}">${esc(lojaDe(o).nome)}</span>
         ${o.preco !== null ? `<div class="preco">${moeda(o.preco)}</div>` : ""}
+        ${quedaFavorito(o) > 0 ? `<div class="queda-fav">Baixou ${moeda(quedaFavorito(o))} desde que tu salvou</div>` : ""}
         <div class="fav-acoes">
           <a class="btn btn-oferta" href="${esc(o.link)}" target="_blank" rel="noopener sponsored">Ir pra loja ›</a>
           <button class="btn-sec" data-desfav="${esc(o.id)}" type="button">Remover</button>

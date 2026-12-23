@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cupons — Drop de Ofertas</title>
+  <meta name="description" content="Cupons ativos do Drop de Ofertas: copia o código, ativa na loja e aproveita o desconto.">
+  <link rel="icon" href="logo.jpg">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body{background:#f5f5f5}
+    .pagina{max-width:900px;margin:0 auto;padding:28px 16px 60px}
+    .pagina h1{margin:8px 0 6px}
+    .cupom-linha{background:#fff;border:1px dashed #f97316;border-radius:16px;padding:18px;margin:14px 0;display:flex;gap:14px;align-items:center;flex-wrap:wrap;animation:fadeUp .45s ease both}
+    .cupom-linha .codigo{font-size:1.3rem;font-weight:900;letter-spacing:.04em}
+    .cupom-linha p{margin:4px 0;color:#4b5563}
+    .validade{color:#15803d;font-weight:700;font-size:.88rem}
+    .vazio{background:#fff;border-radius:16px;padding:26px;text-align:center;color:#4b5563}
+  </style>
+</head>
+<body>
+  <header class="topbar"><div class="wrap topbar-in">
+    <a class="brand" href="index.html"><img src="logo.jpg" alt="Drop de Ofertas" width="52" height="52">
+      <span class="brand-txt"><strong>Drop de Ofertas</strong><small>TECH, CASA &amp; MUITO MAIS</small></span></a>
+  </div></header>
+  <main class="pagina">
+    <h1>Cupons ativos</h1>
+    <p>Copia o código e usa na loja antes de fechar a compra. Cupom vencido sai daqui sozinho. #publi</p>
+    <section class="anuncio" id="anuncio-topo" hidden></section>
+    <div id="lista-cupons"><p>Carregando cupons…</p></div>
+    <p><a href="index.html">← Voltar pras ofertas</a> · <a href="guia.html">Guia de compra</a> · <a href="sobre.html">Sobre</a> · <a href="privacidade.html">Privacidade</a></p>
+  </main>
+  <script src="icons.js"></script>
+  <script src="supabase-config.js"></script>
+  <script>
+    const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const LOJAS = { mercadolivre: "Mercado Livre", amazon: "Amazon", kabum: "KaBuM", shopee: "Shopee", magalu: "Magalu" };
+    async function carregar() {
+      let cupons = [];
+      try {
+        const dados = await (await fetch("ofertas.json?t=" + Date.now())).json();
+        cupons = dados.cupons || [];
+        // cupons colados em ofertas do banco também entram
+        const cfg = window.DROP_SUPABASE;
+        if (cfg?.url) {
+          const r = await fetch(cfg.url + "/rest/v1/ofertas_site?select=titulo,loja,cupom&limit=500", {
+            headers: { apikey: cfg.publishableKey, Authorization: "Bearer " + cfg.publishableKey },
+          });
+          if (r.ok) for (const o of await r.json()) if (o.cupom?.codigo) cupons.push({ ...o.cupom, loja: o.loja, descricao: o.cupom.descricao || o.titulo });
+        }
+      } catch {}
+      const ativos = cupons.filter((c) => c.codigo && c.status !== "expirado" && (!c.validade || new Date(c.validade) >= new Date()));
+      document.querySelector("#lista-cupons").innerHTML = ativos.length ? ativos.map((c) => `
+        <div class="cupom-linha">
+          <div style="flex:1;min-width:220px">
+            <span class="codigo">${esc(c.codigo)}</span>
+            <span class="loja-badge">${esc(LOJAS[c.loja] || c.loja || "Loja")}</span>
+            <p>${esc(c.descricao || "")}</p>
+            ${c.validade ? `<span class="validade">Válido até ${new Date(c.validade).toLocaleDateString("pt-BR")}</span>` : ""}
+          </div>
+          <button class="btn btn-oferta" data-copiar="${esc(c.codigo)}" type="button">Copiar código</button>
+          ${c.linkAtivar ? `<a class="btn-sec" href="${esc(c.linkAtivar)}" target="_blank" rel="noopener sponsored">Ativar na loja</a>` : ""}
+        </div>`).join("")
+        : `<div class="vazio"><strong>Nenhum cupom ativo agora.</strong><br>Quando sair lote novo, ele aparece aqui e no canal do WhatsApp.</div>`;
+      document.querySelectorAll("[data-copiar]").forEach((b) => b.onclick = async () => {
+        try { await navigator.clipboard.writeText(b.dataset.copiar); b.textContent = "Copiado!"; } catch {}
+      });
+    }
+    carregar();
+  </script>
+</body>
+</html>
