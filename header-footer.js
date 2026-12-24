@@ -3,7 +3,7 @@
 (function () {
   /* Versão do site: bump aqui E nos ?v= dos HTML a cada publicação.
      Links internos levam ?v= pra navegação nunca pegar HTML velho do cache do Pages. */
-  const VERSAO = "20261224-polimento17";
+  const VERSAO = "20261224-polimento18";
   const urlV = (href) => {
     const [base, hash] = href.split("#");
     const sep = base.includes("?") ? "&" : "?";
@@ -173,9 +173,9 @@
     function renderPainel() {
       painel.querySelector("#lista-novidades").innerHTML = novas.length ? novas.map((n) => `
         <a class="novidade-item" href="${escN(n.link)}" ${n.tipo === "oferta" ? 'target="_blank" rel="noopener sponsored"' : ""}>
-          ${n.imagem ? `<img src="${escN(n.imagem)}" alt="" loading="lazy">` : `<span class="novidade-sem">${n.tipo === "cupom" ? "Cupom" : "Novo"}</span>`}
+          ${n.imagem ? `<img src="${escN(n.imagem)}" alt="" loading="lazy">` : `<span class="novidade-sem">${n.tipo === "cupom" ? "Cupom" : n.tipo === "personalizada" ? "Aviso" : "Novo"}</span>`}
           <span class="novidade-txt"><strong>${escN(n.titulo)}</strong>
-          <small>${n.tipo === "cupom" ? "Cupom novo" : "Oferta nova"}${n.preco != null ? " · " + moedaN(n.preco) : ""}</small></span>
+          <small>${n.tipo === "cupom" ? "Cupom novo" : n.tipo === "personalizada" ? escN(n.texto || "Aviso do Drop") : "Oferta nova"}${n.preco != null ? " · " + moedaN(n.preco) : ""}</small></span>
           <span class="novidade-seta">›</span></a>`).join("")
         : `<div class="vazio" style="box-shadow:none"><strong>Nada novo desde tua última visita</strong>Quando cair oferta ou cupom novo, aparece aqui e no sino.</div>`;
       statusNotificacao();
@@ -205,7 +205,7 @@
     }
 
     (async () => {
-      let ofertas = [], cupons = [];
+      let ofertas = [], cupons = [], config = { produtoNovo: true, cupomNovo: true, personalizadas: [] };
       try {
         const dados = await (await fetch("ofertas.json?t=" + Date.now())).json();
         ofertas = (Array.isArray(dados) ? dados : dados.ofertas || []).filter((o) => o.status !== "invalida" && o.status !== "expirada");
@@ -219,21 +219,34 @@
             { headers: { apikey: cfg.publishableKey, Authorization: "Bearer " + cfg.publishableKey } });
           if (r.ok) {
             const links = new Set(ofertas.map((o) => o.link));
-            ofertas = [...(await r.json()).filter((o) => !links.has(o.link)), ...ofertas];
+            /* NUNCA notificar fila do servidor nem linha de config: só oferta pronta */
+            ofertas = [...(await r.json()).filter((o) => !links.has(o.link) && !String(o.id || "").startsWith("__")
+              && o.status !== "pendente" && o.status !== "erro" && o.status !== "oculta"
+              && o.status !== "invalida" && o.status !== "expirada"), ...ofertas];
           }
         }
       } catch (e) {}
+      try {
+        if (window.dropCarregarConfig) {
+          const salva = await window.dropCarregarConfig("__notificacoes__");
+          if (salva && typeof salva === "object") config = { ...config, ...salva };
+        }
+      } catch (e) {}
+      const personalizadas = (Array.isArray(config.personalizadas) ? config.personalizadas : [])
+        .filter((p) => p && p.id && p.titulo && p.ativa !== false);
       atuais = {
         ofertas: ofertas.map((o) => o.link || o.id),
         cupons: cupons.map((c) => (c.codigo || "") + "|" + (c.link || "")),
+        personalizadas: personalizadas.map((p) => p.id),
       };
       let vistas = null;
       try { vistas = JSON.parse(localStorage.getItem(CHAVE) || "null"); } catch (e) {}
       if (!vistas) { marcarVistas(); return; } // primeira visita: base, sem alarde
-      const vO = new Set(vistas.ofertas || []), vC = new Set(vistas.cupons || []);
+      const vO = new Set(vistas.ofertas || []), vC = new Set(vistas.cupons || []), vP = new Set(vistas.personalizadas || []);
       novas = [
-        ...ofertas.filter((o) => !vO.has(o.link || o.id)).map((o) => ({ tipo: "oferta", titulo: String(o.titulo || "Oferta nova").replace(/\s*[-–—|·:]\s*R\$\s*[\d.]+(?:,\d{1,2})?\b/gi, "").trim(), preco: o.preco ?? null, imagem: o.imagem || "", link: o.link || "#" })),
-        ...cupons.filter((c) => !vC.has((c.codigo || "") + "|" + (c.link || ""))).map((c) => ({ tipo: "cupom", titulo: (c.codigo ? c.codigo + " — " : "") + (c.descricao || "Cupom novo"), preco: null, imagem: "", link: urlV("cupons.html") })),
+        ...(config.produtoNovo === false ? [] : ofertas).filter((o) => !vO.has(o.link || o.id)).map((o) => ({ tipo: "oferta", titulo: String(o.titulo || "Oferta nova").replace(/\s*[-–—|·:]\s*R\$\s*[\d.]+(?:,\d{1,2})?\b/gi, "").trim(), preco: o.preco ?? null, imagem: o.imagem || "", link: o.link || "#" })),
+        ...(config.cupomNovo === false ? [] : cupons).filter((c) => !vC.has((c.codigo || "") + "|" + (c.link || ""))).map((c) => ({ tipo: "cupom", titulo: (c.codigo ? c.codigo + " — " : "") + (c.descricao || "Cupom novo"), preco: null, imagem: "", link: urlV("cupons.html") })),,
+        ...personalizadas.filter((p) => !vP.has(p.id)).map((p) => ({ tipo: "personalizada", titulo: p.titulo, texto: p.texto || "", preco: null, imagem: "", link: p.link || urlV("index.html") })),
       ];
       atualizarBadge();
       if (novas.length) {

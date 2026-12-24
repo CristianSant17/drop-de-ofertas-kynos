@@ -126,6 +126,7 @@ const corrigirCategoria = (o) => (o.categoria && o.categoria !== "Outros") ? o.c
 let TODAS_CATEGORIAS = [];
 async function carregar() {
   TODAS_CATEGORIAS = window.dropCarregarCategorias ? await window.dropCarregarCategorias() : [];
+  await carregarMensagensProntas();
   const [dados, posts] = await Promise.all([
     fetch("ofertas.json?t=" + Date.now()).then((r) => r.json()),
     api("postagens?select=*&order=quando.desc&limit=1000").catch(() => []),
@@ -135,7 +136,7 @@ async function carregar() {
   try {
     const doBanco = await api("ofertas_site?select=*&order=criado_em.desc&limit=500");
     const links = new Set(ofertas.map((o) => o.link));
-    ofertas = [...doBanco.filter((o) => o.id !== "__categorias__" && o.status !== "pendente" && o.status !== "erro" && !links.has(o.link)).map((o) => ({
+    ofertas = [...doBanco.filter((o) => !String(o.id || "").startsWith("__") && o.status !== "pendente" && o.status !== "erro" && !links.has(o.link)).map((o) => ({
       ...o, precoAntigo: o.preco_antigo, freteGratis: o.frete_gratis, criadoEm: o.criado_em,
     })), ...ofertas];
   } catch { /* sem banco, segue só com o ofertas.json */ }
@@ -279,17 +280,18 @@ async function copiarFoto(o) {
 
 
 /* Mensagens prontas de divulgação pro canal (copiar legenda / imagem) */
-const SITE_DROP = "https://cristiansant17.github.io/drop-de-ofertas-kynos/";
-const MENSAGENS_PRONTAS = [
-  { id: "site", titulo: "Divulgar o site", imagem: ["DROP DE OFERTAS", "Tech, casa & muito mais", "Ofertas conferidas todo dia"],
-    texto: `🔥 *Tu já conhece o site do Drop de Ofertas?*\n\nTodas as ofertas do canal num lugar só: busca, filtro por categoria e por loja, favoritos e cupons ativos.\n\n✨ Entra aí: ${SITE_DROP}\n\n#publi` },
-  { id: "comparar", titulo: "Ferramenta comparar preços", imagem: ["COMPARAR PREÇOS", "Qual loja tá mais barata?", "Drop de Ofertas"],
-    texto: `⚖️ *Antes de comprar, compara!*\n\nNo site do Drop tu busca o produto e vê o preço conferido e onde mais vale a pena comprar — Mercado Livre, Amazon, KaBuM, Shopee e mais.\n\n✨ Comparar agora: ${SITE_DROP}comparar.html\n\n#publi` },
-  { id: "orcamento", titulo: "Por orçamento", imagem: ["POR ORÇAMENTO", "Tem até quanto pra gastar?", "Drop de Ofertas"],
-    texto: `💰 *Tem um valor em mente?*\n\nNo Drop tu escolhe a faixa — até R$ 100, R$ 300, R$ 700... — e vê só o que cabe no teu bolso, com desconto de verdade.\n\n✨ Ver por orçamento: ${SITE_DROP}guia.html\n\n#publi` },
-  { id: "insta", titulo: "Instagram @promoskynos (sem foto)", imagem: null,
-    texto: `📸 *O Drop também tá no Instagram!*\n\nSegue lá pra não perder nenhuma oferta: @promoskynos\nhttps://www.instagram.com/promoskynos/\n\n#publi` },
-];
+let MENSAGENS_PRONTAS = (window.DROP_MENSAGENS_PADRAO || []).map((m) => ({ ...m }));
+async function carregarMensagensProntas() {
+  try {
+    const salvas = window.dropCarregarConfig ? await window.dropCarregarConfig("__mensagens__") : null;
+    if (Array.isArray(salvas)) {
+      MENSAGENS_PRONTAS = MENSAGENS_PRONTAS.map((padrao) => {
+        const editada = salvas.find((x) => x && x.id === padrao.id);
+        return editada ? { ...padrao, titulo: editada.titulo || padrao.titulo, texto: editada.texto || padrao.texto } : padrao;
+      });
+    }
+  } catch { /* fica o padrão */ }
+}
 async function copiarMensagem(m) {
   try { await navigator.clipboard.writeText(m.texto); toast("Legenda copiada! Cola no canal."); }
   catch { toast("Não consegui copiar. Tenta de novo."); }
@@ -372,7 +374,7 @@ function render() {
 
   app.innerHTML = `
     <header class="topbar"><div class="wrap topbar-in">
-      <a class="brand" href="index.html?v=20261224-polimento17"><img src="logo.jpg?v=20261224-polimento17" alt="" width="52" height="52">
+      <a class="brand" href="index.html?v=20261224-polimento18"><img src="logo.jpg?v=20261224-polimento18" alt="" width="52" height="52">
         <span class="brand-txt"><strong>Drop de Ofertas</strong><small>TRACKER DA EQUIPE</small></span></a>
       <div style="flex:1"></div>
       <span style="font-weight:800">${esc(perfil.nome)}</span>

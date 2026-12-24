@@ -24,3 +24,34 @@ window.dropCarregarCategorias = async function () {
   } catch { /* sem banco: só as base */ }
   return [...window.DROP_CATEGORIAS_BASE];
 };
+
+/* Configurações editáveis pelo admin no dashboard, guardadas em linhas
+   próprias da ofertas_site (leitura pública, escrita só admin pelo RLS):
+   __notificacoes__ e __mensagens__. Sem tabela nova. */
+window.DROP_CONFIG_IDS = { notificacoes: "__notificacoes__", mensagens: "__mensagens__" };
+window.dropCarregarConfig = async function (id) {
+  try {
+    const cfg = window.DROP_SUPABASE;
+    const r = await fetch(cfg.url + "/rest/v1/ofertas_site?id=eq." + encodeURIComponent(id) + "&select=titulo", {
+      headers: { apikey: cfg.publishableKey, Authorization: "Bearer " + cfg.publishableKey } });
+    if (r.ok) {
+      const linhas = await r.json();
+      if (linhas?.[0]?.titulo) return JSON.parse(linhas[0].titulo);
+    }
+  } catch { /* sem config salva: quem chama usa o padrão */ }
+  return null;
+};
+window.DROP_NOTIFICACOES_PADRAO = { produtoNovo: true, cupomNovo: true, personalizadas: [] };
+
+/* Mensagens prontas do tracker: padrão do site; o admin edita título/texto
+   no dashboard (__mensagens__) e o tracker usa a versão do banco. */
+window.DROP_MENSAGENS_PADRAO = [
+  { id: "site", titulo: "Divulgar o site", imagem: ["DROP DE OFERTAS", "Tech, casa & muito mais", "Ofertas conferidas todo dia"],
+    texto: "🔥 *Tu já conhece o site do Drop de Ofertas?*\n\nTodas as ofertas do canal num lugar só: busca, filtro por categoria e por loja, favoritos e cupons ativos.\n\n✨ Entra aí: https://cristiansant17.github.io/drop-de-ofertas-kynos/\n\n#publi" },
+  { id: "comparar", titulo: "Ferramenta comparar preços", imagem: ["COMPARAR PREÇOS", "Qual loja tá mais barata?", "Drop de Ofertas"],
+    texto: "⚖️ *Antes de comprar, compara!*\n\nNo site do Drop tu busca o produto e vê o preço conferido e onde mais vale a pena comprar — Mercado Livre, Amazon, KaBuM, Shopee e mais.\n\n✨ Comparar agora: https://cristiansant17.github.io/drop-de-ofertas-kynos/comparar.html\n\n#publi" },
+  { id: "orcamento", titulo: "Por orçamento", imagem: ["POR ORÇAMENTO", "Tem até quanto pra gastar?", "Drop de Ofertas"],
+    texto: "💰 *Tem um valor em mente?*\n\nNo Drop tu escolhe a faixa — até R$ 100, R$ 300, R$ 700... — e vê só o que cabe no teu bolso, com desconto de verdade.\n\n✨ Ver por orçamento: https://cristiansant17.github.io/drop-de-ofertas-kynos/guia.html\n\n#publi" },
+  { id: "insta", titulo: "Instagram @promoskynos (sem foto)", imagem: null,
+    texto: "📸 *O Drop também tá no Instagram!*\n\nSegue lá pra não perder nenhuma oferta: @promoskynos\nhttps://www.instagram.com/promoskynos/\n\n#publi" },
+];

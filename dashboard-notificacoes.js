@@ -1,0 +1,168 @@
+/* Drop de Ofertas — controle de notificações + mensagens do tracker.
+   O admin liga/desliga tipos de novidade, manda notificação personalizada
+   pro sino do site e edita as mensagens prontas do tracker.
+   Persistência: linhas __notificacoes__ / __mensagens__ na ofertas_site
+   (leitura pública, escrita só admin pelo RLS). */
+(function () {
+  const CFG = window.DROP_SUPABASE || {};
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const sessao = () => { try { return JSON.parse(localStorage.getItem("drop:sessao") || "null"); } catch { return null; } };
+  async function api(path, opcoes = {}) {
+    const s = sessao();
+    const r = await fetch(CFG.url + "/rest/v1/" + path, {
+      ...opcoes,
+      headers: {
+        apikey: CFG.publishableKey,
+        Authorization: "Bearer " + (s?.access_token || CFG.publishableKey),
+        "Content-Type": "application/json",
+        Prefer: "return=representation",
+        ...(opcoes.headers || {}),
+      },
+    });
+    const dados = await r.json().catch(() => null);
+    if (!r.ok) throw new Error(dados?.message || "Erro (" + r.status + ")");
+    return dados;
+  }
+  async function salvarConfig(id, valor, link) {
+    await api("ofertas_site", {
+      method: "POST",
+      headers: { Prefer: "resolution=merge-duplicates,return=representation" },
+      body: JSON.stringify({
+        id, titulo: JSON.stringify(valor), preco: null, link,
+        categoria: "Outros", loja: "mercadolivre", status: "oculta", responsavel: "",
+      }),
+    });
+  }
+
+  let montado = false;
+  let config = { produtoNovo: true, cupomNovo: true, personalizadas: [] };
+
+  async function desenharNotificacoes() {
+    const corpo = document.querySelector("#notificacoes-corpo");
+    if (!corpo) return;
+    const salva = window.dropCarregarConfig ? await window.dropCarregarConfig("__notificacoes__") : null;
+    if (salva && typeof salva === "object") config = { ...config, ...salva };
+    if (!Array.isArray(config.personalizadas)) config.personalizadas = [];
+    const lista = [...config.personalizadas].reverse();
+    corpo.innerHTML = `
+      <p class="muted" style="margin-top:0">Controla o que aparece no sino de novidades do site. Produto ainda na fila do servidor <strong>nunca</strong> gera notificação — só oferta pronta.</p>
+      <label class="dash-toggle"><input type="checkbox" id="nt-produto" ${config.produtoNovo === false ? "" : "checked"}>
+        <span><strong>Produto novo</strong><small>Avisar quando entrar oferta nova no site</small></span></label>
+      <label class="dash-toggle"><input type="checkbox" id="nt-cupom" ${config.cupomNovo === false ? "" : "checked"}>
+        <span><strong>Cupom novo</strong><small>Avisar quando entrar cupom novo</small></span></label>
+      <p class="muted" id="nt-status"></p>
+      <h3 style="color:#fff;margin:22px 0 10px">Mandar notificação personalizada</h3>
+      <div class="form-grid">
+        <div class="field"><label>Título</label><input id="nt-titulo" maxlength="80" placeholder="Ex.: Chegou reposição!"></div>
+        <div class="field"><label>Texto</label><input id="nt-texto" maxlength="140" placeholder="Ex.: Os mais pedidos voltaram pro site"></div>
+        <div class="field"><label>Link ao tocar (opcional)</label><input id="nt-link" placeholder="https://... ou cupons.html"></div>
+      </div>
+      <button class="btn-main" id="nt-enviar" type="button" style="width:auto;padding:12px 26px;margin-top:10px">Enviar pro sino do site</button>
+      <h3 style="color:#fff;margin:22px 0 10px">Notificações enviadas</h3>
+      ${lista.length ? `<table><thead><tr><th>Título</th><th>Texto</th><th>Quando</th><th></th></tr></thead><tbody>
+        ${lista.map((p) => `<tr><td><strong>${esc(p.titulo)}</strong>${p.ativa === false ? ' <span class="badge">desligada</span>' : ""}</td>
+          <td class="muted">${esc(p.texto || "")}</td>
+          <td class="muted">${p.criadaEm ? new Date(p.criadaEm).toLocaleString("pt-BR") : ""}</td>
+          <td style="white-space:nowrap">
+            <button class="mini" data-nt-alternar="${esc(p.id)}" type="button">${p.ativa === false ? "Religar" : "Desligar"}</button>
+            <button class="mini" data-nt-apagar="${esc(p.id)}" type="button">Apagar</button></td></tr>`).join("")}
+        </tbody></table>`
+      : '<p class="muted">Nenhuma notificação personalizada enviada ainda.</p>'}`;
+
+    const status = corpo.querySelector("#nt-status");
+    async function salvar(msg) {
+      try {
+        await salvarConfig("__notificacoes__", config, "https://drop.local/notificacoes");
+        status.textContent = msg || "Salvo. O site já respeita essa configuração.";
+      } catch (e) { status.textContent = "Deu erro ao salvar: " + e.message; }
+    }
+    corpo.querySelector("#nt-produto").onchange = (e) => { config.produtoNovo = e.target.checked; salvar(e.target.checked ? "Produto novo: avisando." : "Produto novo: sem aviso."); };
+    corpo.querySelector("#nt-cupom").onchange = (e) => { config.cupomNovo = e.target.checked; salvar(e.target.checked ? "Cupom novo: avisando." : "Cupom novo: sem aviso."); };
+    corpo.querySelector("#nt-enviar").onclick = async () => {
+      const titulo = corpo.querySelector("#nt-titulo").value.trim();
+      const texto = corpo.querySelector("#nt-texto").value.trim();
+      let link = corpo.querySelector("#nt-link").value.trim();
+      if (!titulo) { status.textContent = "Escreve pelo menos o título."; return; }
+      if (link && !/^https:\/\//i.test(link) && !/^[a-z0-9._-]+\.html/i.test(link)) {
+        status.textContent = "Link precisa começar com https:// ou ser uma página do site (ex.: cupons.html)."; return;
+      }
+      config.personalizadas = [...config.personalizadas, {
+        id: "nt-" + Date.now().toString(36), titulo, texto, link,
+        criadaEm: new Date().toISOString(), ativa: true,
+      }];
+      await salvar("Notificação enviada! Aparece no sino de quem abrir o site.");
+      desenharNotificacoes();
+    };
+    corpo.querySelectorAll("[data-nt-alternar]").forEach((b) => b.onclick = async () => {
+      config.personalizadas = config.personalizadas.map((p) => p.id === b.dataset.ntAlternar ? { ...p, ativa: p.ativa === false } : p);
+      await salvar(); desenharNotificacoes();
+    });
+    corpo.querySelectorAll("[data-nt-apagar]").forEach((b) => b.onclick = async () => {
+      if (!confirm("Apagar essa notificação? Ela some do sino do site.")) return;
+      config.personalizadas = config.personalizadas.filter((p) => p.id !== b.dataset.ntApagar);
+      await salvar("Notificação apagada."); desenharNotificacoes();
+    });
+  }
+
+  async function desenharMensagens() {
+    const corpo = document.querySelector("#mensagens-corpo");
+    if (!corpo) return;
+    const padrao = window.DROP_MENSAGENS_PADRAO || [];
+    const salvas = window.dropCarregarConfig ? await window.dropCarregarConfig("__mensagens__") : null;
+    const atuais = padrao.map((p) => {
+      const e = Array.isArray(salvas) ? salvas.find((x) => x && x.id === p.id) : null;
+      return { ...p, titulo: e?.titulo || p.titulo, texto: e?.texto || p.texto };
+    });
+    corpo.innerHTML = `
+      <p class="muted" style="margin-top:0">Essas são as mensagens prontas que a equipe copia no tracker pra postar no canal. Edita aqui e o tracker passa a mostrar a tua versão.</p>
+      ${atuais.map((m) => `
+        <div class="dash-msg" data-msg="${esc(m.id)}">
+          <div class="field"><label>Título no tracker</label><input data-msg-titulo value="${esc(m.titulo)}" maxlength="80"></div>
+          <div class="field"><label>Texto que vai pro canal</label>
+            <textarea data-msg-texto rows="7" style="width:100%;padding:12px;border-radius:10px;border:1px solid #374151;background:#0b1220;color:#fff;font-size:1rem;font-family:inherit">${esc(m.texto)}</textarea></div>
+        </div>`).join("")}
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
+        <button class="btn-main" id="msg-salvar" type="button" style="width:auto;padding:12px 26px">Salvar mensagens</button>
+        <button class="mini" id="msg-restaurar" type="button" style="padding:12px 18px">Voltar pro texto padrão</button>
+      </div>
+      <p class="muted" id="msg-status"></p>`;
+    const status = corpo.querySelector("#msg-status");
+    corpo.querySelector("#msg-salvar").onclick = async () => {
+      const valor = [...corpo.querySelectorAll("[data-msg]")].map((bloco) => ({
+        id: bloco.dataset.msg,
+        titulo: bloco.querySelector("[data-msg-titulo]").value.trim(),
+        texto: bloco.querySelector("[data-msg-texto]").value,
+      }));
+      if (valor.some((m) => !m.titulo || !m.texto.trim())) { status.textContent = "Nenhuma mensagem pode ficar sem título ou texto."; return; }
+      try {
+        await salvarConfig("__mensagens__", valor, "https://drop.local/mensagens");
+        status.textContent = "Salvo! O tracker já mostra as mensagens novas.";
+      } catch (e) { status.textContent = "Deu erro ao salvar: " + e.message; }
+    };
+    corpo.querySelector("#msg-restaurar").onclick = async () => {
+      if (!confirm("Voltar todas as mensagens pro texto padrão?")) return;
+      try {
+        await salvarConfig("__mensagens__", [], "https://drop.local/mensagens");
+        status.textContent = "Texto padrão restaurado.";
+        desenharMensagens();
+      } catch (e) { status.textContent = "Deu erro: " + e.message; }
+    };
+  }
+
+  function montar() {
+    if (montado || !document.querySelector(".dash-top")) return;
+    montado = true;
+    const app = document.querySelector("#app");
+    const secN = document.createElement("section");
+    secN.className = "panel"; secN.id = "notificacoes-admin";
+    secN.innerHTML = `<h2>Notificações do site</h2><div id="notificacoes-corpo"><p class="muted">Carregando…</p></div>`;
+    const secM = document.createElement("section");
+    secM.className = "panel"; secM.id = "mensagens-admin";
+    secM.innerHTML = `<h2>Mensagens prontas do tracker</h2><div id="mensagens-corpo"><p class="muted">Carregando…</p></div>`;
+    app.append(secN, secM);
+    desenharNotificacoes();
+    desenharMensagens();
+  }
+  new MutationObserver(montar).observe(document.querySelector("#app"), { childList: true });
+  montar();
+})();
