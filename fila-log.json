@@ -1,1 +1,46 @@
-{"_nota":"estado da fila do servidor por link"}
+{
+  "_nota": "estado da fila do servidor por link",
+  "https://meli.la/2fq32jX": {
+    "estado": "pronto",
+    "quando": "2026-12-24T04:38:37.545Z",
+    "titulo": "Tênis Kappa Park 2.0 Original Unissex Caminhada Academia",
+    "preco": 96.9,
+    "imagem": "https://http2.mlstatic.com/D_NQ_NP_957035-MLB116464211603_082026-F.jpg"
+  },
+  "https://meli.la/2Qhme5H": {
+    "estado": "pronto",
+    "quando": "2026-12-24T04:38:38.042Z",
+    "titulo": "Perfume Club De Nuit Intense Da Armaf Edt 105ml Masculino",
+    "preco": 230.3,
+    "imagem": "https://http2.mlstatic.com/D_NQ_NP_887864-MLB108264754941_032026-F.jpg"
+  },
+  "https://meli.la/1TRuUiV": {
+    "estado": "pronto",
+    "quando": "2026-12-24T04:38:38.521Z",
+    "titulo": "Kit 10 Cueca Boxer Sem Costura Microfibra Selene Masculina",
+    "preco": 156.99,
+    "imagem": "https://http2.mlstatic.com/D_NQ_NP_650292-MLB123146680631_122026-F.jpg"
+  },
+  "https://meli.la/1kKBiYp": {
+    "estado": "pronto",
+    "quando": "2026-12-24T04:38:38.963Z",
+    "titulo": "Kit 10 Cueca Boxer Sem Costura Microfibra Selene Masculina - R$ 156,99"
+  },
+  "https://meli.la/1xr4Fjd": {
+    "estado": "pronto",
+    "quando": "2026-12-24T04:38:39.422Z",
+    "titulo": "Kit 10 Cueca Boxer Sem Costura Microfibra Selene Masculina - R$ 156,99"
+  },
+  "https://meli.la/31EN7GZ": {
+    "estado": "pronto",
+    "quando": "2026-12-24T04:38:39.879Z",
+    "titulo": "Kit 10 Cueca Boxer Sem Costura Microfibra Selene Masculina - R$ 156,99"
+  },
+  "https://link.amazon/B0d2aPrOJ": {
+    "estado": "pronto",
+    "quando": "2026-12-24T04:38:41.820Z",
+    "titulo": "Ar Condicionado Split Hi Wall Springer Midea AirVolution 22000 BTU/h Frio 42AFFCI22S5-220 Volts",
+    "preco": 3294.99,
+    "imagem": "https://m.media-amazon.com/images/I/41wYiwFhAfL._AC_SL1000_.jpg"
+  }
+}
