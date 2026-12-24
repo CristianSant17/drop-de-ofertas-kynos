@@ -6,8 +6,8 @@
   <script>try{document.documentElement.dataset.tema=localStorage.getItem("drop:tema")==="claro"?"claro":"escuro"}catch(e){document.documentElement.dataset.tema="escuro"}</script>
   <meta name="robots" content="noindex">
   <title>Tracker — Drop de Ofertas</title>
-  <link rel="icon" href="logo.jpg?v=20261224-polimento30">
-  <link rel="stylesheet" href="styles.css?v=20261224-polimento30">
+  <link rel="icon" href="logo.jpg?v=20261224-polimento31">
+  <link rel="stylesheet" href="styles.css?v=20261224-polimento31">
   <style>
     .login-wrap{min-height:82vh;display:grid;place-items:center;padding:20px}body{animation:none!important;opacity:1!important}
     .login-card{width:min(420px,94vw);background:#111827;color:#e5e7eb;border:1px solid #1f2937;border-radius:20px;padding:30px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35);opacity:1}
@@ -23,11 +23,11 @@
     .missao{background:linear-gradient(120deg,#1f2937,#111827);color:#fff;border-radius:16px;padding:18px 20px;margin-top:18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;animation:fadeUp .5s ease both}
     .missao h2{margin:0;font-size:1.15rem}
     .missao p{margin:3px 0 0;color:#d1d5db}
-    .chip-filtro{border:1px solid var(--border);background:#fff;border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer;transition:all .2s}
+    .chip-filtro{border:1px solid var(--border);background:var(--superficie,#26282f);color:var(--texto,#f5f1e8);border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer;transition:all .2s}
     .chip-filtro:hover{transform:translateY(-2px)}
-    .chip-filtro.ativo{background:var(--ink);color:#fdba74;border-color:var(--ink)}
+    .chip-filtro.ativo{background:#c2410c;color:#fff;border-color:#c2410c}
     .filtros{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-    .filtros select,.filtros input{padding:9px 12px;border:1px solid var(--border);border-radius:999px;background:#fff;font:inherit}
+    .filtros select,.filtros input{padding:9px 12px;border:1px solid var(--border);border-radius:999px;background:var(--grafite2,#1f2126);color:var(--texto,#f5f1e8);font:inherit}
     .busca-tracker{flex:1;min-width:200px}
     .card.postada{opacity:.62}
     .postada-badge{position:absolute;top:10px;left:10px;z-index:2;background:#052e16;color:#86efac;border-radius:999px;padding:3px 10px;font-size:.74rem;font-weight:900}
@@ -39,7 +39,7 @@
     .secao-count{background:var(--ink);color:#fdba74;border-radius:999px;padding:2px 12px;font-size:.85rem;font-weight:900}
     .tracker-grupo{margin-bottom:8px}
     .tracker-grupo-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:52px;padding:12px 16px;margin:14px 0 10px;border:1px solid var(--border);border-radius:14px;background:#111827;color:#fff;font:inherit;font-weight:900;font-size:1.02rem;cursor:pointer;text-align:left}
-    .toolbar{position:sticky;top:0;z-index:50;background:var(--bg,#0b1220);padding:10px 0;border-radius:0 0 14px 14px}
+    .toolbar{position:static;background:var(--superficie,#26282f);border:1px solid var(--borda,#3a3d46);padding:12px;border-radius:16px}
     .filtros select,.filtros .chip-filtro{min-height:44px}
     @media(max-width:640px){.busca-tracker{flex-basis:100%;min-height:48px;font-size:16px}.filtros select{flex:1;min-width:44%}}
   </style>
@@ -55,10 +55,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
 </head>
 <body class="tema-natal">
-  <div id="app"></div>
+  <div id="app"><div class="tracker-loading" role="status"><span class="tracker-spinner"></span>Carregando o tracker…</div></div>
   <div id="toast" class="toast" hidden></div>
-  <script src="icons.js?v=20261224-polimento30"></script>
-  <script src="supabase-config.js?v=20261224-polimento30"></script>
-  <script src="tracker.js?v=20261224-polimento30"></script>
+  <script src="icons.js?v=20261224-polimento31"></script>
+  <script src="supabase-config.js?v=20261224-polimento31"></script>
+  <script src="tracker.js?v=20261224-polimento31"></script>
 </body>
 </html>

@@ -13,6 +13,7 @@ let modoCadastro = false;
 const filtros = { busca: "", categoria: "todas", loja: "todas", responsavel: "todos", periodo: "tudo", ordem: "fila", agrupar: true };
 const LOTE = 20;
 let limiteFila = LOTE, limiteEnviadas = LOTE;
+let secaoAtual = "fila";
 const gruposFechados = new Set();
 /* secoes do tracker recolhiveis: fila abre, enviados/mensagens comecam
    fechados pra pagina nao ficar gigante; escolha salva no aparelho */
@@ -100,6 +101,7 @@ function sair() {
 
 async function iniciar() {
   if (!sessao?.access_token) return telaLogin();
+  app.innerHTML = `<div class="tracker-loading" role="status"><span class="tracker-spinner"></span>Carregando tua fila…</div>`;
   try {
     const perfis = await api("perfis?select=*&user_id=eq." + sessao.user.id);
     perfil = perfis[0];
@@ -111,12 +113,12 @@ async function iniciar() {
         <button class="btn-main" id="sair" type="button">Sair</button></div></div>`;
       document.querySelector("#sair").onclick = sair;
   document.querySelectorAll("[data-secao]").forEach((b) => b.onclick = () => {
-    secoesFechadas.has(b.dataset.secao) ? secoesFechadas.delete(b.dataset.secao) : secoesFechadas.add(b.dataset.secao);
+    secaoAtual=b.dataset.secao; secoesFechadas.has(b.dataset.secao) ? secoesFechadas.delete(b.dataset.secao) : secoesFechadas.add(b.dataset.secao);
     try { localStorage.setItem("drop:tracker-secoes", JSON.stringify([...secoesFechadas])); } catch {}
     render();
   });
   document.querySelectorAll("[data-ir]").forEach((b) => b.onclick = () => {
-    secoesFechadas.delete(b.dataset.ir);
+    secaoAtual=b.dataset.ir; secoesFechadas.delete(b.dataset.ir);
     try { localStorage.setItem("drop:tracker-secoes", JSON.stringify([...secoesFechadas])); } catch {}
     render();
     document.querySelector("#sec-" + b.dataset.ir)?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -158,7 +160,7 @@ async function carregar() {
     const doBanco = await api("ofertas_site?select=*&order=criado_em.desc&limit=500");
     const links = new Set(ofertas.map((o) => o.link));
     ofertas = [...doBanco.filter((o) => !String(o.id || "").startsWith("__") && o.status !== "pendente" && o.status !== "erro" && !links.has(o.link)).map((o) => ({
-      ...o, precoAntigo: o.preco_antigo, freteGratis: o.frete_gratis, criadoEm: o.criado_em,
+      ...o, titulo: limparTitulo(o.titulo), precoAntigo: o.preco_antigo, freteGratis: o.frete_gratis, criadoEm: o.criado_em,
     })), ...ofertas];
   } catch { /* sem banco, segue só com o ofertas.json */ }
   try {
@@ -431,11 +433,11 @@ function render() {
       <div class="card-img">${o.imagem ? `<img src="${esc(o.imagem)}" alt="" loading="lazy">` : ""}</div>
       <div class="card-body">
         <span class="loja-badge">${esc(o.categoria)}${o.loja ? " · " + esc(LOJAS_NOME[o.loja] || o.loja) : ""}${o.responsavel ? " · " + esc(o.responsavel) : ""}</span>
-        <h3>${esc(o.titulo)}</h3>
+        <h3 title="${esc(limparTitulo(o.titulo))}">${esc(limparTitulo(o.titulo))}</h3>
         ${o.precoAntigo ? `<div class="preco-antigo">De: <s>${moeda(o.precoAntigo)}</s></div>` : ""}
         ${o.preco != null ? `<div class="preco"><small>R$</small> ${moeda(o.preco).replace("R$", "").trim()}</div>` : ""}
         ${o.cupom?.codigo ? `<div class="cupom-card">${icon("ticket")} Cupom ${esc(o.cupom.codigo)}</div>` : ""}
-        <label class="gancho-campo">Gancho da mensagem<input data-gancho="${esc(o.id)}" value="${esc((() => { try { return JSON.parse(localStorage.getItem("drop:ganchos-oferta")||"{}")[o.id] || ""; } catch { return ""; } })())}" placeholder="${esc(ganchoDe(o) || "Ex.: calor de El Niño...")}"></label>
+        <label class="gancho-campo">Gancho da mensagem<input data-gancho="${esc(o.id)}" value="${esc((() => { try { return JSON.parse(localStorage.getItem("drop:ganchos-oferta")||"{}")[o.id] || ""; } catch { return ""; } })())}" placeholder="${esc(ganchoDe(o) || "Ex.: calor de El Niño...")}" title="${esc(ganchoDe(o))}"></label>
         <div class="card-acoes">
           <button class="btn btn-laranja" data-foto="${esc(o.id)}" type="button">${icon("copy")} Copiar foto</button>
           <button class="btn-sec" data-legenda="${esc(o.id)}" type="button">${icon("copy")} Copiar legenda</button>
@@ -460,14 +462,14 @@ function render() {
 
   app.innerHTML = `
     <header class="topbar"><div class="wrap topbar-in">
-      <a class="brand" href="index.html?v=20261224-polimento30"><img src="logo.jpg?v=20261224-polimento30" alt="" width="52" height="52">
+      <a class="brand" href="index.html?v=20261224-polimento31"><img src="logo.jpg?v=20261224-polimento31" alt="" width="52" height="52">
         <span class="brand-txt"><strong>Drop de Ofertas</strong><small>TRACKER DA EQUIPE</small></span></a>
       <div style="flex:1"></div>
       <span style="font-weight:800">${esc(perfil.nome)}</span>
       <button class="chip-filtro" id="sair" type="button">Sair</button>
     </div></header>
 
-    <main class="wrap" style="padding-bottom:60px">
+    <main class="wrap tracker-main">
       <section class="missao missao-compacta">
         <div style="flex:1;min-width:220px">
           <h2>Tua missão: ${cats.length ? esc(cats.join(" · ")) : "todas as categorias"}</h2>
@@ -476,9 +478,9 @@ function render() {
         </div>
       </section>
       <nav class="tracker-nav" aria-label="Seções do tracker">
-        <button type="button" data-ir="fila">Fila <b>${fila.length}</b></button>
-        <button type="button" data-ir="enviados">Enviados <b>${enviadas.length}</b></button>
-        <button type="button" data-ir="mensagens">Mensagens <b>${MENSAGENS_PRONTAS.length}</b></button>
+        <button type="button" data-ir="fila" class="${secaoAtual==="fila"?"ativa":""}" aria-current="${secaoAtual==="fila"}">Fila <b>${fila.length}</b></button>
+        <button type="button" data-ir="enviados" class="${secaoAtual==="enviados"?"ativa":""}" aria-current="${secaoAtual==="enviados"}">Enviados <b>${enviadas.length}</b></button>
+        <button type="button" data-ir="mensagens" class="${secaoAtual==="mensagens"?"ativa":""}" aria-current="${secaoAtual==="mensagens"}">Mensagens <b>${MENSAGENS_PRONTAS.length}</b></button>
       </nav>
 
       <section class="toolbar" style="margin-top:16px">
@@ -508,18 +510,18 @@ function render() {
 
       ${secaoTracker("fila", "flame", "Na fila pra enviar", fila.length,
         fila.length ? secaoCards(fila, limiteFila, false, "fila")
-          : `<div class="vazio"><strong>Fila zerada</strong><br>Nada esperando envio nessa missão. Boa!</div>`)}
+          : `<div class="vazio vazio-compacto"><strong>Fila zerada</strong><br>Nada esperando envio nessa missão. Boa!</div>`)}
 
       ${secaoTracker("enviados", "check", "Já enviados", enviadas.length,
         enviadas.length ? secaoCards(enviadas, limiteEnviadas, true, "enviadas")
-          : `<div class="vazio"><strong>Nada enviado ainda</strong><br>Quando confirmar um envio, o produto aparece aqui.</div>`)}
+          : `<div class="vazio vazio-compacto"><strong>Nada enviado ainda</strong><br>Quando confirmar um envio, o produto aparece aqui.</div>`)}
 
       ${secaoTracker("mensagens", "flame", "Mensagens prontas pro canal", MENSAGENS_PRONTAS.length, `
         <div class="grid">
-          ${MENSAGENS_PRONTAS.map((m) => `<article class="card"><div class="card-body">
+          ${MENSAGENS_PRONTAS.map((m) => `<article class="card msg-card"><div class="card-body">
             <strong>${esc(m.titulo)}</strong>
-            <pre style="white-space:pre-wrap;font:inherit;color:#d1d5db;margin:10px 0">${esc(m.texto)}</pre>
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <pre class="msg-texto">${esc(m.texto)}</pre>
+            <div class="msg-acoes">
               ${m.imagem ? `<button class="chip-filtro" data-msg-foto="${m.id}" type="button">Copiar imagem</button>` : ""}
               <button class="chip-filtro" data-msg-texto="${m.id}" type="button">Copiar legenda</button>
             </div></div></article>`).join("")}
@@ -528,12 +530,12 @@ function render() {
 
   document.querySelector("#sair").onclick = sair;
   document.querySelectorAll("[data-secao]").forEach((b) => b.onclick = () => {
-    secoesFechadas.has(b.dataset.secao) ? secoesFechadas.delete(b.dataset.secao) : secoesFechadas.add(b.dataset.secao);
+    secaoAtual=b.dataset.secao; secoesFechadas.has(b.dataset.secao) ? secoesFechadas.delete(b.dataset.secao) : secoesFechadas.add(b.dataset.secao);
     try { localStorage.setItem("drop:tracker-secoes", JSON.stringify([...secoesFechadas])); } catch {}
     render();
   });
   document.querySelectorAll("[data-ir]").forEach((b) => b.onclick = () => {
-    secoesFechadas.delete(b.dataset.ir);
+    secaoAtual=b.dataset.ir; secoesFechadas.delete(b.dataset.ir);
     try { localStorage.setItem("drop:tracker-secoes", JSON.stringify([...secoesFechadas])); } catch {}
     render();
     document.querySelector("#sec-" + b.dataset.ir)?.scrollIntoView({ behavior: "smooth", block: "start" });
