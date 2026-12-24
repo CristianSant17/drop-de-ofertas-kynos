@@ -29,6 +29,12 @@ const CATEGORIAS = [
   ["PC Gamer", /placa de vídeo|gpu|processador|ryzen|intel|ssd|nvme|memória ram|placa-mãe|fonte|gabinete|notebook|pc gamer|water cooler/i],
   ["Celulares", /smartphone|celular|iphone|galaxy|redmi|poco|carregador|smartwatch/i],
   ["Games", /playstation|xbox|nintendo|jogo|game\b/i],
+  ["Mobilidade", /triciclo|bicicleta|bike|patinete|moto elétrica|scooter|hoverboard/i],
+  ["Roupas", /cueca|meia|camiseta|camisa|calça|bermuda|tênis|sapato|chinelo|vestido|blusa|jaqueta|boné/i],
+  ["Beleza", /perfume|shampoo|condicionador|maquiagem|batom|skincare|hidratante|protetor solar|barbeador|secador de cabelo|chapinha/i],
+  ["Esporte", /bola de|halter|anilha|colchonete|garrafa térmica|mochila|barraca|pesca|camping|skate|patins/i],
+  ["Brinquedos", /brinquedo|lego|boneca|pelúcia|quebra-cabeça|jogo de tabuleiro/i],
+  ["Casa", /chaleira|panela|jogo de cama|lençol|toalha|cortina|tapete|mesa|cadeira|sofá|guarda-roupa|estante|prateleira|luminária|abajur/i],
   ["Casa Tech", /air fryer|fritadeira|robô aspirador|aspirador|echo|alexa|smart tv|tv \d|organizador|geladeira|fogão|micro-ondas|cafeteira|liquidificador|ventilador|ar-condicionado|máquina de lavar/i],
 ];
 

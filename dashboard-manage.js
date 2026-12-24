@@ -3,7 +3,7 @@
    de quem enviou/faturou e selecionar missão por categoria (sem escrever). */
 (function () {
   const CFG = window.DROP_SUPABASE || {};
-  const CATEGORIAS = ["Monitores", "Periféricos", "Áudio", "PC Gamer", "Celulares", "Games", "Casa Tech", "Outros"];
+  const CATEGORIAS = ["Monitores", "Periféricos", "Áudio", "PC Gamer", "Celulares", "Games", "Casa Tech", "Roupas", "Casa", "Beleza", "Esporte", "Mobilidade", "Brinquedos", "Outros"];
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const sessao = () => { try { return JSON.parse(localStorage.getItem("drop:sessao") || "null"); } catch { return null; } };
   async function api(path, opcoes = {}) {

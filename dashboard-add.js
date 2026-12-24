@@ -3,7 +3,7 @@
    da página pública, cadastra no Supabase e a oferta aparece no site e no tracker. */
 (function () {
   const CFG = window.DROP_SUPABASE || {};
-  const CATEGORIAS = ["Monitores", "Periféricos", "Áudio", "PC Gamer", "Celulares", "Games", "Casa Tech", "Outros"];
+  const CATEGORIAS = ["Monitores", "Periféricos", "Áudio", "PC Gamer", "Celulares", "Games", "Casa Tech", "Roupas", "Casa", "Beleza", "Esporte", "Mobilidade", "Brinquedos", "Outros"];
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   const sessao = () => { try { return JSON.parse(localStorage.getItem("drop:sessao") || "null"); } catch { return null; } };
@@ -33,12 +33,18 @@
       ["PC Gamer", /placa de v[ií]deo|processador|mem[oó]ria ram|ssd|nvme|placa-m[aã]e|gabinete|fonte|cooler|notebook|pc gamer|computador/],
       ["Celulares", /celular|smartphone|iphone|galaxy|redmi|moto g|tablet/],
       ["Games", /playstation|xbox|nintendo|console|jogo|game|ps5|ps4/],
-      ["Casa Tech", /air fryer|fritadeira|geladeira|fog[aã]o|micro-ondas|aspirador|cafeteira|liquidificador|ventilador|ar-condicionado|m[aá]quina de lavar|sof[aá]|mesa|cadeira|guarda-roupa/],
+      ["Mobilidade", /triciclo|bicicleta|bike|patinete|moto el[eé]trica|scooter/i],
+      ["Roupas", /cueca|meia|camiseta|camisa|cal[cç]a|bermuda|t[eê]nis|sapato|chinelo|vestido|blusa|jaqueta/i],
+      ["Beleza", /perfume|shampoo|maquiagem|batom|skincare|hidratante|barbeador|secador de cabelo/i],
+      ["Esporte", /bola de|halter|anilha|colchonete|mochila|barraca|camping|skate/i],
+      ["Brinquedos", /brinquedo|lego|boneca|pel[uú]cia|jogo de tabuleiro/i],
+      ["Casa", /chaleira|panela|jogo de cama|len[cç]ol|toalha|cortina|tapete|mesa|cadeira|sof[aá]|guarda-roupa|estante|lumin[aá]ria/i],
+      ["Casa Tech", /air fryer|fritadeira|geladeira|fog[aã]o|micro-ondas|aspirador|cafeteira|liquidificador|ventilador|ar-condicionado|m[aá]quina de lavar/],
     ];
     for (const [cat, re] of regras) if (re.test(t)) return cat;
     return "Outros";
   }
-  const responsavelDe = (cat) => (cat === "Casa Tech" ? "Carioca" : "Cristian");
+  const responsavelDe = (cat) => (["Casa Tech", "Casa", "Roupas", "Beleza"].includes(cat) ? "Carioca" : "Cristian");
   const slug = (t) => t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
     .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 70);
 

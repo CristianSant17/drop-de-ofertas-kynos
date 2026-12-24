@@ -13,7 +13,28 @@ const LOJAS_PADRAO = {
   kabum: { nome: "KaBuM", classe: "kabum" },
 };
 
-const CATEGORIAS_BASE = ["Monitores", "Periféricos", "Áudio", "PC Gamer", "Celulares", "Games", "Casa Tech"];
+const CATEGORIAS_BASE = ["Monitores", "Periféricos", "Áudio", "PC Gamer", "Celulares", "Games", "Casa Tech", "Roupas", "Casa", "Beleza", "Esporte", "Mobilidade", "Brinquedos"];
+/* categoria pelo título: corrige "Outros" antigo e classifica o novo */
+const REGRAS_CATEGORIA = [
+  ["Mobilidade", /triciclo|bicicleta|bike|patinete|moto el[ée]trica|scooter|hoverboard/i],
+  ["Roupas", /cueca|meia|camiseta|camisa|cal[çc]a|bermuda|t[êe]nis|sapato|chinelo|vestido|blusa|jaqueta|bon[ée]|kit \d+ pares/i],
+  ["Beleza", /perfume|shampoo|condicionador|maquiagem|batom|skincare|hidratante|protetor solar|barbeador|secador de cabelo|chapinha/i],
+  ["Esporte", /bola de|halter|anilha|colchonete|garrafa t[ée]rmica|mochila|barraca|pesca|camping|skate|patins/i],
+  ["Brinquedos", /brinquedo|lego|boneca|pel[úu]cia|quebra-cabe[çc]a|jogo de tabuleiro|heroquest/i],
+  ["Casa", /chaleira|panela|jogo de cama|len[çc]ol|toalha|cortina|tapete|mesa de|mesa gamer|cadeira|sof[áa]|guarda-roupa|estante|prateleira|lumin[áa]ria|abajur/i],
+  ["Casa Tech", /air fryer|fritadeira|rob[ôo] aspirador|aspirador|echo|alexa|smart tv|organizador|geladeira|fog[ãa]o|micro-ondas|cafeteira|liquidificador|ventilador|ar-condicionado|m[áa]quina de lavar/i],
+  ["Monitores", /monitor|ultrawide/i],
+  ["Periféricos", /teclado|mouse|mousepad|headset|webcam|controle|gamepad/i],
+  ["Áudio", /fone|caixa de som|soundbar|microfone/i],
+  ["PC Gamer", /placa de v[íi]deo|processador|ryzen|ssd|nvme|mem[óo]ria ram|placa-m[ãa]e|fonte|gabinete|notebook|pc gamer/i],
+  ["Celulares", /smartphone|celular|iphone|galaxy|redmi|smartwatch/i],
+  ["Games", /playstation|xbox|nintendo|jogo|game/i],
+];
+function inferirCategoria(titulo, atual) {
+  if (atual && atual !== "Outros") return atual;
+  return REGRAS_CATEGORIA.find(([, re]) => re.test(titulo || ""))?.[0] || atual || "Outros";
+}
+
 
 const FAIXAS_PRECO = [
   { rotulo: "Até R$ 100", min: null, max: 100 },
@@ -66,7 +87,7 @@ function normalizar(o) {
   return {
     id: o.id || Math.random().toString(36).slice(2),
     titulo: (o.titulo || "Oferta").replace(/\s*-\s*R\$[\d.,]+\s*$/i, ""),
-    categoria: o.categoria || "Outros",
+    categoria: inferirCategoria(o.titulo, o.categoria),
     loja: (o.loja || "mercadolivre").toLowerCase(),
     preco: o.preco ?? null,
     precoAntigo: o.precoAntigo ?? o.preco_antigo ?? null,
@@ -283,7 +304,9 @@ function renderFeed() {
   if (filtrando()) {
     feed.innerHTML = lista.length
       ? `<div class="grid">${lista.map(cardHTML).join("")}</div>`
-      : `<div class="vazio"><strong>Nenhuma oferta com essa combinação</strong>Tenta afrouxar um filtro ou limpar tudo.<br><br><button class="btn btn-laranja" id="vazio-limpar" type="button">Limpar filtros</button></div>`;
+      : `<div class="vazio"><strong>Não achei “${esc(estado.busca || "isso")}” no Drop ainda</strong>Procura direto nas lojas ou limpa os filtros pra ver tudo.<br><br>
+        ${estado.busca ? `<a class="btn btn-laranja" href="comparar.html?q=${encodeURIComponent(estado.busca)}">Comparar nas lojas</a> ` : ""}
+        <button class="btn btn-sec" id="vazio-limpar" type="button">Limpar filtros</button></div>`;
     const lc = $("#vazio-limpar");
     if (lc) lc.addEventListener("click", limparFiltros);
     ligarCards(feed);
@@ -544,19 +567,38 @@ function toast(msg) {
   toastTimer = setTimeout(() => t.classList.remove("mostra"), 2600);
 }
 
-/* ---------- carrossel ---------- */
+/* ---------- carrossel: transição suave, bolinhas clicáveis, arrastar ---------- */
 function ligarCarrossel() {
-  const slides = $("#slides");
-  const total = slides.children.length;
+  const trilho = $("#slides");
+  const total = trilho.children.length;
+  let atual = 0, timer = null, arrastando = false, inicioX = 0, deltaX = 0;
   $("#car-dots").innerHTML = Array.from({ length: total }, (_, i) =>
-    `<span data-dot="${i}" class="${i === 0 ? "ativo" : ""}"></span>`).join("");
-  const ir = (i) => slides.scrollTo({ left: i * slides.clientWidth, behavior: "smooth" });
-  const atual = () => Math.round(slides.scrollLeft / slides.clientWidth);
-  slides.addEventListener("scroll", () => {
-    const i = atual();
-    $("#car-dots").querySelectorAll("[data-dot]").forEach((d, j) => d.classList.toggle("ativo", i === j));
-  }, { passive: true });
-  setInterval(() => { if (!document.hidden) ir((atual() + 1) % total); }, 6000);
+    `<button type="button" data-dot="${i}" class="${i === 0 ? "ativo" : ""}" aria-label="Ir pro slide ${i + 1}"></button>`).join("");
+  const dots = [...$("#car-dots").querySelectorAll("[data-dot]")];
+  const pintar = () => {
+    trilho.style.transform = `translateX(calc(${-atual * 100}% + ${arrastando ? deltaX : 0}px))`;
+    dots.forEach((d, j) => d.classList.toggle("ativo", atual === j));
+  };
+  const ir = (i) => { atual = (i + total) % total; pintar(); reiniciar(); };
+  const reiniciar = () => { clearInterval(timer); timer = setInterval(() => { if (!document.hidden && !arrastando) ir(atual + 1); }, 6000); };
+  dots.forEach((d) => d.addEventListener("click", () => ir(Number(d.dataset.dot))));
+  trilho.addEventListener("pointerdown", (e) => {
+    arrastando = true; inicioX = e.clientX; deltaX = 0;
+    trilho.classList.add("arrastando"); trilho.setPointerCapture(e.pointerId);
+  });
+  trilho.addEventListener("pointermove", (e) => { if (arrastando) { deltaX = e.clientX - inicioX; pintar(); } });
+  const soltar = () => {
+    if (!arrastando) return;
+    arrastando = false; trilho.classList.remove("arrastando");
+    if (Math.abs(deltaX) > 60) atual = (atual + (deltaX < 0 ? 1 : -1) + total) % total;
+    deltaX = 0; pintar(); reiniciar();
+  };
+  trilho.addEventListener("pointerup", soltar);
+  trilho.addEventListener("pointercancel", soltar);
+  trilho.addEventListener("dragstart", (e) => e.preventDefault());
+  trilho.closest(".hero-carrossel")?.addEventListener("mouseenter", () => clearInterval(timer));
+  trilho.closest(".hero-carrossel")?.addEventListener("mouseleave", reiniciar);
+  pintar(); reiniciar();
 }
 
 /* ---------- render geral ---------- */

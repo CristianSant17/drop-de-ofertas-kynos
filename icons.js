@@ -25,6 +25,12 @@ const ICON_PATHS = {
   book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
   chart: '<path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/>',
   percent: '<path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>',
+  shirt: '<path d="M20.4 5.6 16 3a4 4 0 0 1-8 0L3.6 5.6a2 2 0 0 0-1.3 2.3L3.6 12l3-1v9a1 1 0 0 0 1 1h8.8a1 1 0 0 0 1-1v-9l3 1 1.3-4.1a2 2 0 0 0-1.3-2.3Z"/>',
+  sparkles: '<path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4Z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9Z"/>',
+  dumbbell: '<path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/>',
+  bike: '<circle cx="5.5" cy="17" r="3.5"/><circle cx="18.5" cy="17" r="3.5"/><path d="M5.5 17 9 9h6l3.5 8M9 9 8 5H6M15 9l-1.5-4H11"/>',
+  blocks: '<rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/><rect x="8" y="3" width="8" height="8" rx="1"/>',
+  sofa: '<path d="M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3"/><path d="M3 13a2 2 0 0 1 4 0v1h10v-1a2 2 0 0 1 4 0v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M6 20v1M18 20v1"/>',
   bag: '<path d="M6 7h15l-1.5 13.5a1 1 0 0 1-1 .5h-11a1 1 0 0 1-1-.5Z"/><path d="M6 7l3-4h6l3 4M9 11V6a3 3 0 0 1 6 0v5"/>',
 };
 function icon(nome, classe = "") {
@@ -35,6 +41,8 @@ function icon(nome, classe = "") {
 const ICONE_CATEGORIA = {
   "Monitores": "monitor", "Periféricos": "keyboard", "Áudio": "headphones",
   "PC Gamer": "gamepad", "Celulares": "phone", "Games": "gamepad", "Casa Tech": "home",
+  "Roupas": "shirt", "Casa": "sofa", "Beleza": "sparkles", "Esporte": "dumbbell",
+  "Mobilidade": "bike", "Brinquedos": "blocks", "Outros": "bag",
 };
 document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll("[data-icon]").forEach((el) => { el.innerHTML = icon(el.dataset.icon); });

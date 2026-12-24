@@ -45,14 +45,14 @@
   </header>
 
   <main class="pagina">
-    <h1><span data-icon="scale"></span> Comparar preços</h1>
-
-    <form class="busca-comp" id="form-busca" role="search">
-      <input id="busca-comp" type="search" placeholder="Buscar produto ou modelo: monitor Samsung, G203, Ryzen 5 5600..." autocomplete="off" aria-label="Buscar produto pra comparar">
-      <select id="categoria" aria-label="Categoria"><option value="">Todas as categorias</option></select>
+    <h1><span data-icon="scale"></span> Qual loja tá mais barata?</h1>
+    <form class="busca-comp busca-grande" id="form-busca" role="search">
+      <input id="busca-comp" type="search" placeholder="Digita o produto: mouse, monitor, Ryzen 5 5600..." autocomplete="off" aria-label="Buscar produto pra comparar">
+      <button class="btn btn-oferta" type="submit">Comparar</button>
+      <select id="categoria" aria-label="Categoria"><option value="">Todas</option></select>
     </form>
+    <div class="atalhos-comp" id="atalhos"></div>
     <p class="mini" id="resumo">Carregando ofertas…</p>
-
     <div id="resultado"></div>
     <div id="buscar-lojas"></div>
     <div id="melhores"></div>
@@ -88,7 +88,7 @@
       return {
         id: o.id || Math.random().toString(36).slice(2),
         titulo: (o.titulo || "Oferta").replace(/\s*-\s*R\$[\d.,]+\s*$/i, ""),
-        categoria: o.categoria || "Outros",
+        categoria: (o.categoria && o.categoria !== "Outros") ? o.categoria : (/triciclo|bicicleta|patinete/i.test(o.titulo||"") ? "Mobilidade" : /cueca|meia|camiseta|tênis/i.test(o.titulo||"") ? "Roupas" : /chaleira|panela|mesa|cadeira|sofá/i.test(o.titulo||"") ? "Casa" : /perfume|shampoo|maquiagem/i.test(o.titulo||"") ? "Beleza" : /brinquedo|lego|jogo de tabuleiro/i.test(o.titulo||"") ? "Brinquedos" : (o.categoria || "Outros")),
         loja: (o.loja || "mercadolivre").toLowerCase(),
         preco: o.preco ?? null,
         precoAntigo: o.precoAntigo ?? o.preco_antigo ?? null,
@@ -133,13 +133,20 @@
         <a class="btn btn-oferta" href="${esc(o.link)}" target="_blank" rel="noopener sponsored">Ir pra ${esc(lojaDe(o).nome)}</a>
       </div>`;
     }
+    function veredito(o) {
+      const hist = menorPreco30d(o), d = desconto(o);
+      if (hist !== null && o.preco !== null && o.preco <= hist * 1.02) return `<span class="veredito bom">Preço bom — perto do menor em 30 dias</span>`;
+      if (d >= 40) return `<span class="veredito bom">${d}% OFF de verdade</span>`;
+      if (d >= 15) return `<span class="veredito ok">Desconto ok</span>`;
+      return "";
+    }
     function grupoHTML(lista) {
       const ordenada = [...lista].sort((a, b) => (a.preco ?? 1e12) - (b.preco ?? 1e12));
       const lojas = new Set(ordenada.map((o) => o.loja)).size;
       const titulo = ordenada[0].titulo;
       return `<section class="grupo-comp">
         <h3>${esc(titulo)}</h3>
-        <p class="meta">${esc(ordenada[0].categoria)} · ${lojas} ${lojas === 1 ? "loja" : "lojas"} · a partir de <strong>${moeda(ordenada[0].preco)}</strong></p>
+        <p class="meta">${esc(ordenada[0].categoria)} · ${lojas} ${lojas === 1 ? "loja" : "lojas"} · menor preço <strong class="menor-preco-grande">${moeda(ordenada[0].preco)}</strong> ${veredito(ordenada[0])}</p>
         <div class="lojas-lado">${ordenada.map((o, i) => opcaoHTML(o, i === 0 && lojas > 1)).join("")}</div>
       </section>`;
     }
@@ -185,38 +192,32 @@
       document.querySelector("#resumo").textContent =
         `${lista.length} ${lista.length === 1 ? "oferta" : "ofertas"} em ${new Set(lista.map((o) => o.loja)).size} lojas · ${multi.length} ${multi.length === 1 ? "produto" : "produtos"} com comparação entre lojas`;
 
-      if (multi.length) {
+      if (multi.length && (busca || cat)) {
         resultado.innerHTML = `<h2>Mesmo produto, lojas diferentes</h2>` + multi.map(grupoHTML).join("");
+        melhores.innerHTML = "";
       } else if (busca || cat) {
         resultado.innerHTML = lista.length
-          ? `<h2>Resultados pra comparar</h2><p class="mini">Ainda não tem esse mesmo modelo em 2+ lojas — abaixo, as ofertas encontradas ordenadas pelo menor preço.</p>`
-            + agrupar([...lista].sort((a, b) => (a.preco ?? 1e12) - (b.preco ?? 1e12))).map(grupoHTML).join("")
-          : `<div class="vazio"><strong>Nada encontrado pra essa busca.</strong><br>Tenta o modelo do produto, tipo "G203" ou "Ryzen 5 5600".</div>`;
+          ? `<h2>Menor preço primeiro</h2>` + agrupar([...lista].sort((a, b) => (a.preco ?? 1e12) - (b.preco ?? 1e12))).map(grupoHTML).join("")
+          : `<div class="vazio vazio-comp"><strong>Não achei “${esc(busca)}” no Drop ainda.</strong><span>Vê direto nas lojas abaixo — um clique e tu compara lá.</span></div>`;
+        melhores.innerHTML = "";
       } else {
-        resultado.innerHTML = `<div class="vazio"><strong>O comparador tá aquecendo.</strong><br>Conforme o mesmo modelo entrar em mais de uma loja no garimpo diário, a comparação lado a lado aparece aqui. Enquanto isso, compara as melhores de cada loja abaixo.</div>`;
+        resultado.innerHTML = multi.length
+          ? `<h2>Comparando agora no Drop</h2>` + multi.slice(0, 4).map(grupoHTML).join("")
+          : "";
+        const destaques = [...lista].sort((a, b) => desconto(b) - desconto(a)).slice(0, 6);
+        melhores.innerHTML = destaques.length
+          ? `<h2>Toque pra comparar</h2><div class="sugestoes-comp">${destaques.map((o) => `
+              <button type="button" class="sugestao-comp" data-sugestao="${esc(o.titulo.split(/\s+/).slice(0, 4).join(" "))}">
+                ${o.imagem ? `<img src="${esc(o.imagem)}" alt="" loading="lazy">` : ""}
+                <span>${esc(o.titulo)}</span><strong>${moeda(o.preco)}</strong>
+                ${desconto(o) ? `<b class="off-ml">${desconto(o)}% OFF</b>` : ""}
+              </button>`).join("")}</div>` : "";
+        melhores.querySelectorAll("[data-sugestao]").forEach((b) => b.onclick = () => {
+          document.querySelector("#busca-comp").value = b.dataset.sugestao; render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
       }
-
-      /* melhores ofertas por loja e por categoria, pra comparar na hora */
-      const porLoja = {};
-      for (const o of lista) (porLoja[o.loja] ||= []).push(o);
-      let html = `<h2>Melhores ofertas por loja</h2>`;
-      for (const [loja, itens] of Object.entries(porLoja)) {
-        const top = [...itens].sort((a, b) => desconto(b) - desconto(a) || (a.preco ?? 1e12) - (b.preco ?? 1e12)).slice(0, 3);
-        html += `<section class="grupo-comp"><h3>${esc((LOJAS[loja] || {}).nome || loja)}</h3>
-          <p class="meta">${itens.length} ${itens.length === 1 ? "oferta" : "ofertas"} no Drop</p>
-          <div class="lojas-lado">${top.map((o) => opcaoHTML(o, false)).join("")}</div></section>`;
-      }
-      const porCat = {};
-      for (const o of lista) (porCat[o.categoria] ||= []).push(o);
-      html += `<h2>Menor preço por categoria</h2>`;
-      for (const [categoria, itens] of Object.entries(porCat)) {
-        const top = [...itens].sort((a, b) => (a.preco ?? 1e12) - (b.preco ?? 1e12)).slice(0, 3);
-        html += `<section class="grupo-comp"><h3>${esc(categoria)}</h3>
-          <p class="meta">a partir de <strong>${moeda(top[0].preco)}</strong></p>
-          <div class="lojas-lado">${top.map((o, i) => opcaoHTML(o, i === 0)).join("")}</div></section>`;
-      }
-      melhores.innerHTML = lista.length ? html : "";
-      buscarNasLojas(busca || (lista[0] ? lista[0].titulo.split(/\s+/).slice(0, 5).join(" ") : ""));
+      buscarNasLojas(busca);
     }
     async function carregar() {
       try {
@@ -243,6 +244,12 @@
       const cats = [...new Set(ofertas.map((o) => o.categoria))].sort();
       document.querySelector("#categoria").innerHTML =
         `<option value="">Todas as categorias</option>` + cats.map((c) => `<option>${esc(c)}</option>`).join("");
+      const termos = ["mouse", "monitor", "teclado", "air fryer", "ryzen", "cueca", "mesa"];
+      document.querySelector("#atalhos").innerHTML = termos.map((t) =>
+        `<button type="button" class="atalho-comp" data-atalho="${t}">${t}</button>`).join("");
+      document.querySelectorAll("[data-atalho]").forEach((b) => b.onclick = () => {
+        document.querySelector("#busca-comp").value = b.dataset.atalho; render();
+      });
       const q = new URLSearchParams(location.search).get("q");
       if (q) document.querySelector("#busca-comp").value = q;
       render();

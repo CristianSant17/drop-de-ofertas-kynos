@@ -110,6 +110,18 @@ async function iniciar() {
   }
 }
 
+
+const REGRAS_CATEGORIA = [
+  ["Mobilidade", /triciclo|bicicleta|patinete|scooter/i],
+  ["Roupas", /cueca|meia|camiseta|calça|bermuda|tênis|chinelo|vestido/i],
+  ["Beleza", /perfume|shampoo|maquiagem|skincare|barbeador/i],
+  ["Esporte", /halter|colchonete|mochila|barraca|skate/i],
+  ["Brinquedos", /brinquedo|lego|boneca|pelúcia|jogo de tabuleiro/i],
+  ["Casa", /chaleira|panela|lençol|toalha|cortina|tapete|mesa|cadeira|sofá|luminária/i],
+];
+const corrigirCategoria = (o) => (o.categoria && o.categoria !== "Outros") ? o.categoria
+  : (REGRAS_CATEGORIA.find(([, re]) => re.test(o.titulo || ""))?.[0] || o.categoria || "Outros");
+
 async function carregar() {
   const [dados, posts] = await Promise.all([
     fetch("ofertas.json?t=" + Date.now()).then((r) => r.json()),
@@ -129,6 +141,7 @@ async function carregar() {
     const ocultos = new Set(ocultas.map((o) => o.link));
     ofertas = ofertas.filter((o) => !ocultos.has(o.link));
   } catch { /* sem lista de ocultas, segue */ }
+  ofertas = ofertas.map((o) => ({ ...o, categoria: corrigirCategoria(o) }));
   ofertas = ofertas.filter((o) => o.status !== "invalida" && o.status !== "expirada");
   postagens = posts;
 }
