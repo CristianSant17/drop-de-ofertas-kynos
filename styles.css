@@ -1128,3 +1128,15 @@ body.tema-natal .mainnav::after{content:"";position:absolute;left:0;right:0;bott
 .fileira.arrastando-fileira *{pointer-events:none!important}
 .fileira .card{scroll-snap-align:start}
 .fileira img{-webkit-user-drag:none;user-select:none}
+
+/* ===== raiz badge ML comparador + outras lojas + dica fileira ===== */
+/* causa: ofertas.json traz mercadolivre classe:"" e o merge do comparar
+   sobrescrevia a classe (home filtrava vazios) -> sem classe, sem logo,
+   sigla branca sobre fundo branco. Merge corrigido no comparar.html. */
+.lojas-busca{align-items:start!important}
+.loja-busca-card{height:auto!important;min-height:0!important;padding:14px 16px!important;justify-content:center}
+.fileira .card{flex:0 0 auto}
+.fileira.tem-mais{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent)}
+.fileira-dica{font-size:.78rem;font-weight:800;color:var(--dourado,#ffb81c);white-space:nowrap;animation:dicaArrasta 1.6s ease-in-out infinite}
+@keyframes dicaArrasta{0%,100%{transform:translateX(0);opacity:.75}50%{transform:translateX(4px);opacity:1}}
+@media(prefers-reduced-motion:reduce){.fileira-dica{animation:none}}

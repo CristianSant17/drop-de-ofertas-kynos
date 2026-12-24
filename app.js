@@ -4,7 +4,7 @@
    filtros, badges e botões se adaptam sozinhos. */
 
 const CANAL = "https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26";
-const VERSAO = window.DROP_VERSAO || "20261224-polimento7";
+const VERSAO = window.DROP_VERSAO || "20261224-polimento8";
 const urlV = window.dropUrl || ((href) => href + (href.includes("?") ? "&" : "?") + "v=" + VERSAO);
 
 const LOJAS_PADRAO = {
@@ -322,6 +322,24 @@ function ativarArrastoFileiras(raiz) {
   raiz.querySelectorAll(".fileira").forEach((f) => {
     if (f.dataset.arrasto) return;
     f.dataset.arrasto = "1";
+    /* indica que da pra arrastar quando ha mais produtos fora da tela */
+    const cabeca = f.closest(".secao")?.querySelector(".secao-head");
+    let dica = null;
+    if (cabeca && !cabeca.querySelector(".fileira-dica")) {
+      dica = document.createElement("span");
+      dica.className = "fileira-dica";
+      dica.textContent = "arrasta pra ver mais \u203a";
+      cabeca.appendChild(dica);
+    } else dica = cabeca?.querySelector(".fileira-dica");
+    const atualizarDica = () => {
+      const transborda = f.scrollWidth > f.clientWidth + 4;
+      const noFim = f.scrollLeft >= f.scrollWidth - f.clientWidth - 4;
+      f.classList.toggle("tem-mais", transborda && !noFim);
+      if (dica) dica.hidden = !(transborda && !noFim);
+    };
+    f.addEventListener("scroll", atualizarDica, { passive: true });
+    window.addEventListener("resize", atualizarDica);
+    requestAnimationFrame(atualizarDica);
     let down = false, startX = 0, startScroll = 0, moveu = false;
     f.addEventListener("pointerdown", (e) => {
       if (e.pointerType !== "mouse" || e.button !== 0) return;
