@@ -164,18 +164,20 @@
     sec.innerHTML = `
       <style>
         #quick-add .qa-row{display:flex;gap:10px;flex-wrap:wrap}
-        #quick-add input[type=text]{flex:1;min-width:260px;padding:14px;border-radius:10px;border:1px solid #374151;background:#0b1220;color:#fff;font-size:1rem}
+        #quick-add textarea{flex:1;min-width:260px;padding:14px;border-radius:10px;border:1px solid #374151;background:#0b1220;color:#fff;font-size:1rem;font-family:inherit;resize:vertical}
+        #quick-add .qa-lote li{margin:4px 0;color:#d1d5db}
         #quick-add .qa-status{margin:10px 0 0;color:#d1d5db}
         #quick-add .qa-status a{color:#fdba74;font-weight:800}
         #quick-add .qa-manual{display:none;margin-top:14px}
         #quick-add .qa-manual.aberto{display:block}
       </style>
       <h2>Colar oferta nova</h2>
-      <p class="muted">Cola o link de afiliado (Mercado Livre, Amazon...) ou o texto inteiro do post e aperta Enter. Se o navegador não conseguir ler a página, o servidor lê sozinho em poucos minutos — sem preencher nada.</p>
+      <p class="muted">Cola um link, <strong>vários links de uma vez</strong> (um por linha ou separados por espaço) ou o texto inteiro do post. Cada link diferente entra na fila do servidor, que lê a página e publica sozinho em poucos minutos — sem preencher nada.</p>
       <div class="qa-row">
-        <input type="text" id="qa-link" placeholder="Cola o link aqui e aperta Enter..." autocomplete="off">
-        <button class="btn-main" id="qa-enviar" type="button" style="width:auto;padding:13px 26px">Publicar</button>
+        <textarea id="qa-link" rows="4" placeholder="Cola os links aqui, um por linha..."></textarea>
+        <button class="btn-main" id="qa-enviar" type="button" style="width:auto;padding:13px 26px;align-self:flex-start">Publicar</button>
       </div>
+      <div id="qa-lote"></div>
       <p class="qa-status" id="qa-status"></p>
       <div id="qa-fila"></div>
       <div class="qa-manual" id="qa-manual">
@@ -241,6 +243,35 @@
       atualizarFila();
     }
 
+    const lote = new Map(); // link -> {estado, titulo}
+    function desenharLote() {
+      const caixa = sec.querySelector("#qa-lote");
+      if (!caixa || !lote.size) return;
+      const rotulo = { fila: "Na fila do servidor", pronto: "Pronto, já tá no site", erro: "Erro ao ler no servidor", duplicado: "Duplicado no lote, ignorado", cadastrado: "Já tava cadastrado, ignorado" };
+      caixa.innerHTML = "<p class=\"muted\" style=\"margin-top:12px\">Lote colado:</p><ul class=\"qa-lote\">" +
+        [...lote.entries()].map(([link, i]) => "<li>" + esc(rotulo[i.estado] || i.estado) + ": <strong>" + esc(i.titulo || link) + "</strong></li>").join("") + "</ul>";
+    }
+    async function enfileirarLote(links) {
+      const registros = links.map((link) => ({
+        id: "fila-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+        titulo: "Lendo no servidor...", preco: null, preco_antigo: null, imagem: "", link,
+        categoria: "Outros",
+        loja: /amazon\.|amzn\.to|link\.amazon/.test(link) ? "amazon" : /shopee\./.test(link) ? "shopee" : /magalu|magazineluiza/.test(link) ? "magalu" : "mercadolivre",
+        cupom: null, status: "pendente", responsavel: "Cristian", obs: "",
+      }));
+      try { await api("ofertas_site", { method: "POST", body: JSON.stringify(registros) }); }
+      catch (e) {
+        if (!/duplicate|unique/i.test(e.message)) throw e;
+        for (const r of registros) { // um duplicado não pode barrar o lote: tenta um a um
+          try { await api("ofertas_site", { method: "POST", body: JSON.stringify(r) }); }
+          catch (e2) { if (/duplicate|unique/i.test(e2.message)) lote.set(r.link, { estado: "cadastrado" }); else throw e2; }
+        }
+      }
+      for (const link of links) if (!lote.has(link) || lote.get(link).estado === "fila") lote.set(link, { estado: "fila" });
+      desenharLote();
+      atualizarFila();
+    }
+
     async function atualizarFila() {
       const caixa = sec.querySelector("#qa-fila");
       if (!caixa) return;
@@ -255,6 +286,7 @@
         const linhas = [];
         for (const item of pendentes) {
           const estado = log[item.link]?.estado;
+          if (lote.has(item.link)) { lote.set(item.link, { estado: (linksProntos.has(item.link) || estado === "pronto") ? "pronto" : estado === "erro" ? "erro" : "fila", titulo: log[item.link]?.titulo || lote.get(item.link).titulo }); desenharLote(); }
           if (linksProntos.has(item.link) || estado === "pronto") {
             linhas.push("<li>Pronto: <strong>" + esc(log[item.link]?.titulo || item.titulo) + "</strong> já tá no site e no tracker.</li>");
             api("ofertas_site?id=eq." + encodeURIComponent(item.id), { method: "DELETE" }).catch(() => {});
@@ -277,19 +309,46 @@
     async function processar() {
       const texto = input.value.trim();
       if (!texto) return;
-      const links = texto.match(/https?:\/\/[^\s]+/g) || [];
-      if (!links.length) { status.textContent = "Não achei link nenhum aí. Cola o link de afiliado."; return; }
+      const brutos = (texto.match(/https?:\/\/[^\s]+/g) || []).map((l) => l.replace(/[)\].,]+$/, ""));
+      if (!brutos.length) { status.textContent = "Não achei link nenhum aí. Cola o link de afiliado."; return; }
       input.disabled = true;
       try {
-        for (const linkBruto of links) {
-          const link = linkBruto.replace(/[)\].,]+$/, "");
+        lote.clear();
+        const vistos = new Set(), unicos = [];
+        for (const link of brutos) {
+          if (vistos.has(link)) { lote.set(link, { estado: "duplicado" }); continue; }
+          vistos.add(link); unicos.push(link);
+        }
+        // já cadastrado: site (ofertas.json) + banco (ofertas_site)
+        const [ofertas, banco] = await Promise.all([
+          fetch("ofertas.json?t=" + Date.now()).then((r) => r.json()).catch(() => ({})),
+          api("ofertas_site?select=link").catch(() => []),
+        ]);
+        const existentes = new Set([
+          ...(((Array.isArray(ofertas) ? ofertas : ofertas.ofertas) || []).map((o) => o.link)),
+          ...(banco || []).map((o) => o.link),
+        ]);
+        const novos = [];
+        for (const link of unicos) {
+          if (existentes.has(link)) lote.set(link, { estado: "cadastrado" });
+          else novos.push(link);
+        }
+        desenharLote();
+        if (!novos.length) {
+          status.textContent = "Nenhum link novo: todos duplicados ou já cadastrados.";
+        } else if (novos.length === 1 && /R\$/.test(texto)) {
+          // post único com preço no texto: tenta publicar na hora, senão fila
           status.textContent = "Lendo a página do produto...";
-          const dados = await enriquecer(link, texto, (m) => { status.textContent = m; });
-          if (!dados.titulo || dados.preco === null) {
-            await enfileirar(link, dados, texto);
-            continue;
-          }
-          await publicar({ link, ...dados });
+          const dados = await enriquecer(novos[0], texto, (m) => { status.textContent = m; });
+          if (!dados.titulo || dados.preco === null) { lote.set(novos[0], { estado: "fila" }); await enfileirar(novos[0], dados, texto); }
+          else { await publicar({ link: novos[0], ...dados }); lote.set(novos[0], { estado: "pronto", titulo: dados.titulo }); }
+          desenharLote();
+        } else {
+          status.textContent = "Jogando " + novos.length + " link(s) na fila do servidor...";
+          await enfileirarLote(novos);
+          const ignorados = brutos.length - novos.length;
+          status.textContent = novos.length + " link(s) na fila do servidor — ele lê e publica sozinho em poucos minutos." +
+            (ignorados ? " " + ignorados + " ignorado(s) por duplicado/já cadastrado." : "") + " Pode colar o próximo lote!";
         }
         input.value = "";
         sec.querySelector("#qa-manual").classList.remove("aberto");
@@ -302,7 +361,7 @@
     }
 
     sec.querySelector("#qa-enviar").onclick = processar;
-    input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); processar(); } });
+    input.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); processar(); } });
     sec.querySelector("#qa-publicar-manual").onclick = async () => {
       if (!pendente) return;
       const num = (v) => { const n = Number(String(v).replace(/\./g, "").replace(",", ".")); return v && !Number.isNaN(n) ? n : null; };
