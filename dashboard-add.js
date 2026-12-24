@@ -64,8 +64,16 @@
   async function viaMicrolink(link, prerender) {
     const u = "https://api.microlink.io/?" + (prerender ? "prerender=true&" : "") + "url=" + encodeURIComponent(link);
     const r = await comTimeout(u, 15000);
-    if (!r.ok) throw new Error("microlink " + r.status);
-    const d = (await r.json())?.data || {};
+    const corpo = await r.json().catch(() => null);
+    if (!r.ok) {
+      // Amazon bloqueia a leitura, mas o erro traz a URL final com o nome do
+      // produto no slug: usa como título pré-preenchido (preço fica manual).
+      const urlFinal = String(corpo?.data?.url || "").match(/https:\/\/[^`\s]+/)?.[0] || "";
+      const slug = urlFinal.match(/amazon\.com\.br\/([^/]+)\/dp\//)?.[1];
+      if (slug) return { titulo: decodeURIComponent(slug).replace(/-/g, " "), imagem: "", preco: null };
+      throw new Error("microlink " + r.status);
+    }
+    const d = corpo?.data || {};
     if (!d.title) throw new Error("microlink vazio");
     return { titulo: limparTitulo(d.title), imagem: d.image?.url || "", preco: precoDoTexto(d.title) ?? precoDoTexto(d.description) };
   }

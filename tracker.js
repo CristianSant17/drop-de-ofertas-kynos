@@ -277,6 +277,52 @@ async function copiarFoto(o) {
   }
 }
 
+
+/* Mensagens prontas de divulgação pro canal (copiar legenda / imagem) */
+const SITE_DROP = "https://cristiansant17.github.io/drop-de-ofertas-kynos/";
+const MENSAGENS_PRONTAS = [
+  { id: "site", titulo: "Divulgar o site", imagem: ["DROP DE OFERTAS", "Tech, casa & muito mais", "Ofertas conferidas todo dia"],
+    texto: `🔥 *Tu já conhece o site do Drop de Ofertas?*\n\nTodas as ofertas do canal num lugar só: busca, filtro por categoria e por loja, favoritos e cupons ativos.\n\n✨ Entra aí: ${SITE_DROP}\n\n#publi` },
+  { id: "comparar", titulo: "Ferramenta comparar preços", imagem: ["COMPARAR PREÇOS", "Qual loja tá mais barata?", "Drop de Ofertas"],
+    texto: `⚖️ *Antes de comprar, compara!*\n\nNo site do Drop tu busca o produto e vê o preço conferido e onde mais vale a pena comprar — Mercado Livre, Amazon, KaBuM, Shopee e mais.\n\n✨ Comparar agora: ${SITE_DROP}comparar.html\n\n#publi` },
+  { id: "orcamento", titulo: "Por orçamento", imagem: ["POR ORÇAMENTO", "Tem até quanto pra gastar?", "Drop de Ofertas"],
+    texto: `💰 *Tem um valor em mente?*\n\nNo Drop tu escolhe a faixa — até R$ 100, R$ 300, R$ 700... — e vê só o que cabe no teu bolso, com desconto de verdade.\n\n✨ Ver por orçamento: ${SITE_DROP}guia.html\n\n#publi` },
+  { id: "insta", titulo: "Instagram @promoskynos (sem foto)", imagem: null,
+    texto: `📸 *O Drop também tá no Instagram!*\n\nSegue lá pra não perder nenhuma oferta: @promoskynos\nhttps://www.instagram.com/promoskynos/\n\n#publi` },
+];
+async function copiarMensagem(m) {
+  try { await navigator.clipboard.writeText(m.texto); toast("Legenda copiada! Cola no canal."); }
+  catch { toast("Não consegui copiar. Tenta de novo."); }
+}
+async function copiarImagemPromo(m) {
+  try {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1080; canvas.height = 1080;
+    const ctx = canvas.getContext("2d");
+    const grad = ctx.createLinearGradient(0, 0, 1080, 1080);
+    grad.addColorStop(0, "#1a120b"); grad.addColorStop(1, "#3a1c05");
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, 1080, 1080);
+    ctx.strokeStyle = "#f97316"; ctx.lineWidth = 10; ctx.strokeRect(36, 36, 1008, 1008);
+    try {
+      const logo = await createImageBitmap(await (await fetch("logo.jpg")).blob());
+      ctx.save(); ctx.beginPath(); ctx.arc(540, 330, 170, 0, Math.PI * 2); ctx.clip();
+      ctx.drawImage(logo, 370, 160, 340, 340); ctx.restore();
+    } catch { /* sem logo, segue só texto */ }
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#ffb020"; ctx.font = "900 84px Arial, sans-serif";
+    ctx.fillText(m.imagem[0], 540, 640, 960);
+    ctx.fillStyle = "#ffffff"; ctx.font = "700 52px Arial, sans-serif";
+    ctx.fillText(m.imagem[1], 540, 730, 960);
+    ctx.fillStyle = "#fdba74"; ctx.font = "700 44px Arial, sans-serif";
+    ctx.fillText(m.imagem[2], 540, 810, 960);
+    ctx.fillStyle = "#9ca3af"; ctx.font = "400 36px Arial, sans-serif";
+    ctx.fillText("cristiansant17.github.io/drop-de-ofertas-kynos", 540, 950, 960);
+    const png = await new Promise((res) => canvas.toBlob(res, "image/png"));
+    await navigator.clipboard.write([new ClipboardItem({ "image/png": png })]);
+    toast("Imagem copiada! Cola no canal (Ctrl+V), depois volta e copia a legenda.");
+  } catch { toast("Não consegui copiar a imagem. Tenta de novo."); }
+}
+
 async function confirmarEnviado(o) {
   try {
     await registrar(o, "postou");
@@ -326,7 +372,7 @@ function render() {
 
   app.innerHTML = `
     <header class="topbar"><div class="wrap topbar-in">
-      <a class="brand" href="index.html?v=20261224-polimento13"><img src="logo.jpg?v=20261224-polimento13" alt="" width="52" height="52">
+      <a class="brand" href="index.html?v=20261224-polimento14"><img src="logo.jpg?v=20261224-polimento14" alt="" width="52" height="52">
         <span class="brand-txt"><strong>Drop de Ofertas</strong><small>TRACKER DA EQUIPE</small></span></a>
       <div style="flex:1"></div>
       <span style="font-weight:800">${esc(perfil.nome)}</span>
@@ -371,6 +417,19 @@ function render() {
           ? `<div class="grid">${enviadas.map((o, i) => card(o, i, true)).join("")}</div>`
           : `<div class="vazio"><strong>Nada enviado ainda</strong><br>Quando confirmar um envio, o produto aparece aqui.</div>`}
       </section>
+
+      <section>
+        <h2 class="secao-titulo">${icon("flame")} Mensagens prontas pro canal</h2>
+        <div class="grid">
+          ${MENSAGENS_PRONTAS.map((m) => `<article class="card"><div class="card-body">
+            <strong>${esc(m.titulo)}</strong>
+            <pre style="white-space:pre-wrap;font:inherit;color:#d1d5db;margin:10px 0">${esc(m.texto)}</pre>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              ${m.imagem ? `<button class="chip-filtro" data-msg-foto="${m.id}" type="button">Copiar imagem</button>` : ""}
+              <button class="chip-filtro" data-msg-texto="${m.id}" type="button">Copiar legenda</button>
+            </div></div></article>`).join("")}
+        </div>
+      </section>
     </main>`;
 
   document.querySelector("#sair").onclick = sair;
@@ -378,6 +437,8 @@ function render() {
   document.querySelectorAll("[data-cat]").forEach((b) => b.onclick = () => { filtros.categoria = b.dataset.cat; render(); });
   document.querySelector("#periodo").onchange = (e) => { filtros.periodo = e.target.value; render(); };
   document.querySelector("#ordem").onchange = (e) => { filtros.ordem = e.target.value; render(); };
+  document.querySelectorAll("[data-msg-texto]").forEach((b) => b.onclick = () => copiarMensagem(MENSAGENS_PRONTAS.find((m) => m.id === b.dataset.msgTexto)));
+  document.querySelectorAll("[data-msg-foto]").forEach((b) => b.onclick = () => copiarImagemPromo(MENSAGENS_PRONTAS.find((m) => m.id === b.dataset.msgFoto)));
   document.querySelectorAll("[data-foto]").forEach((b) => b.onclick = () => copiarFoto(ofertas.find((o) => o.id === b.dataset.foto)));
   document.querySelectorAll("[data-legenda]").forEach((b) => b.onclick = () => copiarTexto(ofertas.find((o) => o.id === b.dataset.legenda)));
   document.querySelectorAll("[data-insta]").forEach((b) => b.onclick = () => copiarLegendaInsta(ofertas.find((o) => o.id === b.dataset.insta)));
