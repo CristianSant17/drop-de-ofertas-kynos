@@ -4,7 +4,7 @@
    filtros, badges e botões se adaptam sozinhos. */
 
 const CANAL = "https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26";
-const VERSAO = window.DROP_VERSAO || "20261224-polimento26";
+const VERSAO = window.DROP_VERSAO || "20261224-polimento27";
 const urlV = window.dropUrl || ((href) => href + (href.includes("?") ? "&" : "?") + "v=" + VERSAO);
 
 const LOJAS_PADRAO = {
@@ -400,33 +400,6 @@ function ativarArrastoFileiras(raiz) {
       if (moveu) { e.preventDefault(); e.stopPropagation(); moveu = false; }
     }, true);
     f.addEventListener("dragstart", (e) => e.preventDefault());
-    /* marquee: passa sozinha, pausa no toque/hover/foco, respeita reduced-motion */
-    if (f.dataset.marquee && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      const dir = Number(f.dataset.marquee) || 1;
-      let pausado = false, retomar = null, ultimo = performance.now();
-      const pausar = (ms) => { pausado = true; clearTimeout(retomar); if (ms) retomar = setTimeout(() => { pausado = false; }, ms); };
-      f.addEventListener("pointerenter", () => pausar());
-      f.addEventListener("pointerleave", () => pausar(600));
-      f.addEventListener("pointerdown", () => pausar());
-      f.addEventListener("pointerup", () => pausar(2500));
-      f.addEventListener("touchstart", () => pausar(), { passive: true });
-      f.addEventListener("touchend", () => pausar(2500), { passive: true });
-      f.addEventListener("focusin", () => pausar());
-      f.addEventListener("focusout", () => pausar(600));
-      if (dir < 0) requestAnimationFrame(() => { f.scrollLeft = f.scrollWidth / 2; });
-      const passo = (agora) => {
-        if (!f.isConnected) return;
-        const dt = Math.min(50, agora - ultimo); ultimo = agora;
-        const metade = f.scrollWidth / 2;
-        if (!pausado && metade > f.clientWidth) {
-          f.scrollLeft += dir * dt * 0.035;
-          if (f.scrollLeft >= metade) f.scrollLeft -= metade;
-          if (f.scrollLeft <= 0) f.scrollLeft += metade;
-        }
-        requestAnimationFrame(passo);
-      };
-      requestAnimationFrame(passo);
-    }
   });
 }
 
@@ -435,6 +408,7 @@ function ativarArrastoFileiras(raiz) {
    categoria vista e clique em produto -> tabela eventos_site. */
 const _eventosRecentes = new Map();
 function registrarEvento(tipo, dados = {}) {
+  registrarInteresse(tipo,dados);
   try {
     const cfg = window.DROP_SUPABASE; if (!cfg?.url) return;
     const termo = String(dados.termo || "").trim().slice(0, 120);
@@ -453,9 +427,36 @@ document.addEventListener("click", (e) => {
   registrarEvento("clique_produto", { produto: card?.querySelector(".card-titulo,h3")?.textContent?.trim(), categoria: card?.dataset?.categoria });
 }, true);
 
+/* Personalizacao local (so neste aparelho, sem dado pessoal):
+   termos/categorias pesquisados e vistos pesam na secao relacionada. */
+function interessesLocais(){ try{return JSON.parse(localStorage.getItem("drop:interesses")||'{"termos":{},"categorias":{}}')}catch{return{termos:{},categorias:{}}} }
+function registrarInteresse(tipo,dados={}){
+  try{const it=interessesLocais();it.termos=it.termos||{};it.categorias=it.categorias||{};
+    const bump=(obj,k,w=1)=>{k=String(k||"").trim().toLowerCase();if(k.length>2)obj[k]=Math.min(20,(obj[k]||0)+w)};
+    if(tipo==="busca") String(dados.termo||"").split(/\s+/).forEach(t=>bump(it.termos,semAcento(t)));
+    if(dados.categoria) bump(it.categorias,dados.categoria,tipo==="clique_produto"?2:1);
+    localStorage.setItem("drop:interesses",JSON.stringify(it));}catch{}
+}
+function secaoRelacionada(excluir){
+  const it=interessesLocais();
+  const termos=Object.entries(it.termos||{}).sort((a,b)=>b[1]-a[1]);
+  const cats=Object.entries(it.categorias||{}).sort((a,b)=>b[1]-a[1]);
+  const total=termos.reduce((n,[,v])=>n+v,0)+cats.reduce((n,[,v])=>n+v,0);
+  if(total<3) return "";
+  const pontuar=(o)=>{let n=0;const txt=semAcento(o.titulo+" "+o.categoria+" "+(o.marca||""));
+    termos.forEach(([t,v])=>{if(txt.includes(t))n+=v*2});
+    cats.forEach(([c,v])=>{if(o.categoria.toLowerCase()===c)n+=v*3});
+    return n};
+  const lista=ofertas.filter(o=>!excluir.has(o.id)&&o.status!=="invalida"&&o.status!=="expirada")
+    .map(o=>[pontuar(o),o]).filter(([n])=>n>0).sort((a,b)=>b[0]-a[0]||desconto(b[1])-desconto(a[1])).slice(0,12).map(([,o])=>o);
+  if(lista.length<2) return "";
+  const rotulo=cats[0]?.[0]||termos[0]?.[0]||"teu gosto";
+  return `<section class="secao secao-relacionada"><div class="secao-head"><h2>Relacionado ao que você pesquisou</h2><span class="secao-sub">${esc(rotulo)}</span></div><div class="fileira">${lista.map(cardHTML).join("")}</div></section>`;
+}
+
 function renderFeed() {
   document.body.classList.toggle("filtrando", filtrando());
-  const ach = $("#achadinhos-lojas"); if (ach && ach.innerHTML) ach.hidden = filtrando();
+  const ach = $("#achadinhos-lojas"); if (ach && ach.innerHTML) ach.hidden = filtrando(); const alta=$("#em-alta"); if(alta&&alta.innerHTML) alta.hidden=filtrando();
   requestAnimationFrame(() => window.__reveal?.());
   const feed = $("#feed");
   const lista = ordenarLista(ofertas.filter(passa));
@@ -503,23 +504,12 @@ function renderFeed() {
     vistosDia.add(k); vistosDia.add(o.titulo.toLowerCase()); return true;
   });
   const destaques = distintos.filter((o) => o.destaque || desconto(o) >= 30);
-  const ofertasDoDia = [...destaques, ...distintos.filter((o) => !destaques.includes(o))].slice(0, 20);
+  const ofertasDoDia = [...destaques, ...distintos.filter((o) => !destaques.includes(o))].slice(0, 10);
   if (ofertasDoDia.length) {
-    /* Duas fileiras passando sozinhas (marquee suave): uma pra cada lado,
-       pausa no toque/hover e arrastar continua funcionando. Conteudo
-       duplicado pra volta ser invisivel. */
-    const fileiraA = ofertasDoDia.filter((_, i) => i % 2 === 0);
-    const fileiraB = ofertasDoDia.filter((_, i) => i % 2 === 1);
-    /* So duplica pro loop quando a fileira e longa o bastante pra copia
-       nao aparecer do lado da original; com pouca base, fileira parada
-       e arrastavel, sem parecer produto duplicado. */
-    const marquee = (lista, dir) => !lista.length ? ""
-      : lista.length >= 7
-        ? `<div class="fileira marquee-fileira" data-marquee="${dir}" aria-label="Ofertas do dia deslizando">${[...lista, ...lista].map(cardHTML).join("")}</div>`
-        : `<div class="fileira" aria-label="Ofertas do dia">${lista.map(cardHTML).join("")}</div>`;
-    html += `<section class="secao secao-dia"><div class="secao-head"><h2>Ofertas do dia</h2>
+html += `<section class="secao secao-dia"><div class="secao-head"><h2>Ofertas do dia</h2>
       <button class="link-btn" data-ver-tudo type="button">Mostrar todas as ofertas</button></div>
-      ${marquee(fileiraA, 1)}${marquee(fileiraB, -1)}</section>`;
+      <div class="grade-dia">${ofertasDoDia.map(cardHTML).join("")}</div></section>`;
+    html += secaoRelacionada(new Set(ofertasDoDia.map((o) => o.id)));
   }
   html += `<section class="secao"><div class="secao-head"><h2>Categorias</h2></div>
     <div class="cat-tiles">${tilesCategorias()}</div></section>`;
@@ -613,10 +603,12 @@ function renderFiltros() {
       </div>
     </div>
     ${grupoCheck("Loja", lojas, estado.lojas)}
-    ${gruposAttr.map((g) => g.html).join("")}
     <div class="filtro-grupo"><h3>Desconto mínimo</h3>
       ${[0, 10, 30, 50].map((d) => `<label><input type="radio" name="desconto" value="${d}" ${estado.descontoMin === d ? "checked" : ""}> ${d === 0 ? "Qualquer desconto" : d + "% OFF ou mais"}</label>`).join("")}
     </div>
+    <div class="filtro-grupo filtro-frete"><label><input type="checkbox" id="f-frete" ${estado.freteGratis ? "checked" : ""}> Frete grátis</label></div>
+    <details class="mais-filtros"><summary>Mais filtros</summary>
+    ${gruposAttr.map((g) => g.html).join("")}
     <div class="filtro-grupo"><h3>Período</h3>
       ${[[null,"Qualquer época"],[3,"Últimas 3 horas"],[5,"Últimas 5 horas"],[24,"Último dia"],[168,"Última semana"]].map(([h,r]) => `<label><input type="radio" name="periodo" value="${h ?? ""}" ${estado.periodoHoras === h ? "checked" : ""}> ${r}</label>`).join("")}
     </div>
@@ -624,9 +616,8 @@ function renderFiltros() {
       <label><input type="checkbox" id="f-invalidas" ${estado.mostrarInvalidas ? "checked" : ""}> Mostrar expiradas/inválidas</label>
     </div>
     <div class="filtro-grupo"><h3>Extras</h3>
-      <label><input type="checkbox" id="f-frete" ${estado.freteGratis ? "checked" : ""}> Frete grátis</label>
       <label><input type="checkbox" id="f-favoritos" ${estado.soFavoritos ? "checked" : ""}> Só favoritos</label>
-    </div>`;
+    </div></details>`;
 
   const mapaGrupos = { "Categoria": estado.categorias, "Loja": estado.lojas };
   gruposAttr.forEach((g) => { mapaGrupos[nomeAtributo(g.chave)] = estado.atributos[g.chave] = estado.atributos[g.chave] || new Set(); });
@@ -671,7 +662,6 @@ function renderChips() {
   if (estado.descontoMin) chips.push({ rotulo: `${estado.descontoMin}% OFF+`, limpar: () => { estado.descontoMin = 0; } });
   if (estado.freteGratis) chips.push({ rotulo: "Frete grátis", limpar: () => { estado.freteGratis = false; } });
   if (estado.soFavoritos) chips.push({ rotulo: "Favoritos", limpar: () => { estado.soFavoritos = false; } });
-  if (estado.modoBusca) chips.push({ rotulo: "Todas as ofertas", limpar: () => { estado.modoBusca = false; } });
 
   $("#chips-ativos").innerHTML = chips.map((c, i) =>
     `<span class="chip-ativo">${esc(c.rotulo)}<button type="button" data-chip="${i}" aria-label="Remover filtro">✕</button></span>`).join("");

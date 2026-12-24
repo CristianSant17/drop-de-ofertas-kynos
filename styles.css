@@ -1645,3 +1645,19 @@ html[data-tema="claro"] .tracker-secao-topo{color:#292524}
 .card-img{flex:0 0 auto}
 .card-img img,.gal-slide img{transform-origin:center;will-change:transform}
 .card:hover .card-img img{transform:scale(1.05)}
+
+/* ===== Home estilo ML: Ofertas do dia em cards quadrados, sem marquee ===== */
+.grade-dia{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.grade-dia .card{aspect-ratio:auto}
+.grade-dia .card-img,.grade-dia .card-galeria{aspect-ratio:1/1}
+.secao-sub{color:var(--muted,#9aa);font-size:.85rem;text-transform:capitalize}
+.mais-filtros{border-top:1px solid rgba(255,255,255,.08);margin-top:10px;padding-top:10px}
+.mais-filtros>summary{cursor:pointer;font-weight:700;padding:8px 0;list-style:none}
+.mais-filtros>summary::-webkit-details-marker{display:none}
+.mais-filtros>summary::after{content:" ›";color:#ff7a1a}
+.mais-filtros[open]>summary::after{content:" ⌄"}
+.sidebar .filtro-grupo{margin-bottom:14px}
+@media(min-width:861px){.toolbar .btn-filtros{display:none!important}}
+@media(max-width:1100px){.grade-dia{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:860px){.grade-dia{grid-template-columns:repeat(3,1fr);gap:8px}}
+@media(max-width:480px){.grade-dia{grid-template-columns:repeat(2,1fr)}}
