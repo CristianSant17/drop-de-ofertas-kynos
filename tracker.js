@@ -147,6 +147,7 @@ let TODAS_CATEGORIAS = [];
 async function carregar() {
   TODAS_CATEGORIAS = window.dropCarregarCategorias ? await window.dropCarregarCategorias() : [];
   await carregarMensagensProntas();
+  await carregarGanchos();
   const [dados, posts] = await Promise.all([
     fetch("ofertas.json?t=" + Date.now()).then((r) => r.json()),
     api("postagens?select=*&order=quando.desc&limit=1000").catch(() => []),
@@ -459,7 +460,7 @@ function render() {
 
   app.innerHTML = `
     <header class="topbar"><div class="wrap topbar-in">
-      <a class="brand" href="index.html?v=20261224-polimento29"><img src="logo.jpg?v=20261224-polimento29" alt="" width="52" height="52">
+      <a class="brand" href="index.html?v=20261224-polimento30"><img src="logo.jpg?v=20261224-polimento30" alt="" width="52" height="52">
         <span class="brand-txt"><strong>Drop de Ofertas</strong><small>TRACKER DA EQUIPE</small></span></a>
       <div style="flex:1"></div>
       <span style="font-weight:800">${esc(perfil.nome)}</span>
@@ -526,6 +527,17 @@ function render() {
     </main>`;
 
   document.querySelector("#sair").onclick = sair;
+  document.querySelectorAll("[data-secao]").forEach((b) => b.onclick = () => {
+    secoesFechadas.has(b.dataset.secao) ? secoesFechadas.delete(b.dataset.secao) : secoesFechadas.add(b.dataset.secao);
+    try { localStorage.setItem("drop:tracker-secoes", JSON.stringify([...secoesFechadas])); } catch {}
+    render();
+  });
+  document.querySelectorAll("[data-ir]").forEach((b) => b.onclick = () => {
+    secoesFechadas.delete(b.dataset.ir);
+    try { localStorage.setItem("drop:tracker-secoes", JSON.stringify([...secoesFechadas])); } catch {}
+    render();
+    document.querySelector("#sec-" + b.dataset.ir)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
   const resetarLotes = () => { limiteFila = LOTE; limiteEnviadas = LOTE; };
   document.querySelector("#busca").oninput = (e) => {
     filtros.busca = e.target.value; resetarLotes(); render();
