@@ -21,6 +21,10 @@ const ICON_PATHS = {
   star: '<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2 2 9.3l6.9-1Z"/>',
   truck: '<path d="M1 8h13v9H1zM14 11h4l3 3v3h-7"/><circle cx="6" cy="19" r="2"/><circle cx="17" cy="19" r="2"/>',
   menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+  scale: '<path d="M12 3v18M5 21h14M12 6l-5 0M12 6l5 0"/><path d="m7 6-2.5 6a3.5 3.5 0 0 0 5 0L7 6ZM17 6l-2.5 6a3.5 3.5 0 0 0 5 0L17 6Z"/>',
+  book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
+  chart: '<path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/>',
+  percent: '<path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>',
   bag: '<path d="M6 7h15l-1.5 13.5a1 1 0 0 1-1 .5h-11a1 1 0 0 1-1-.5Z"/><path d="M6 7l3-4h6l3 4M9 11V6a3 3 0 0 1 6 0v5"/>',
 };
 function icon(nome, classe = "") {

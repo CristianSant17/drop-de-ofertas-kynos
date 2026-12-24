@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Comparar preços — Drop de Ofertas</title>
+  <meta name="description" content="Compare o mesmo produto no Mercado Livre, Amazon, KaBuM e outras lojas: menor preço em destaque, histórico de 30 dias e link direto pra loja.">
+  <link rel="icon" href="logo.jpg">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body{background:#f5f5f5}
+    .pagina{max-width:1100px;margin:0 auto;padding:26px 16px 60px}
+    .pagina h1{margin:6px 0 6px;display:flex;align-items:center;gap:10px}
+    .pagina h1 .icon{width:32px;height:32px;color:#ea580c}
+    .pagina h2{margin:30px 0 12px}
+    .busca-comp{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 6px}
+    .busca-comp input{flex:1;min-width:240px;padding:14px 16px;border:2px solid #e5e7eb;border-radius:12px;font-size:1rem;background:#fff}
+    .busca-comp input:focus{outline:none;border-color:#f97316}
+    .busca-comp select{padding:14px;border:2px solid #e5e7eb;border-radius:12px;background:#fff;font-size:1rem}
+    .grupo-comp{background:#fff;border-radius:18px;padding:18px;margin:16px 0;box-shadow:0 4px 16px rgba(0,0,0,.06);animation:fadeUp .45s ease both}
+    .grupo-comp h3{margin:0 0 4px;font-size:1.05rem;line-height:1.35}
+    .grupo-comp .meta{color:#6b7280;font-size:.86rem;margin-bottom:14px}
+    .lojas-lado{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+    .loja-opcao{border:2px solid #e5e7eb;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+    .loja-opcao.menor{border-color:#22c55e;background:#f0fdf4}
+    .loja-opcao img{width:100%;height:130px;object-fit:contain;background:#fff;border-radius:10px}
+    .loja-opcao .preco{font-size:1.45rem;font-weight:900}
+    .loja-opcao .antigo{color:#9ca3af;text-decoration:line-through;font-size:.9rem}
+    .loja-opcao .extra{color:#15803d;font-size:.86rem;font-weight:700}
+    .loja-opcao .btn{margin-top:auto}
+    .vazio{background:#fff;border-radius:16px;padding:26px;text-align:center;color:#4b5563}
+    .mini{color:#6b7280;font-size:.86rem}
+  </style>
+</head>
+<body class="home-ml">
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <a class="brand" href="index.html"><img src="logo.jpg" alt="Drop de Ofertas" width="52" height="52">
+        <span class="brand-txt"><strong>Drop de Ofertas</strong><small>TECH, CASA &amp; MUITO MAIS</small></span></a>
+      <nav class="top-actions">
+        <a class="top-btn whats" href="https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26" target="_blank" rel="noopener"><span data-icon="chat"></span> <span>Canal</span></a>
+      </nav>
+    </div>
+    <nav class="mainnav" aria-label="Diferenciais do Drop"><div class="wrap mainnav-in"><a class="mainnav-link ativa" href="comparar.html"><span data-icon="scale"></span>Comparar preços</a><a class="mainnav-link" href="cupons.html"><span data-icon="ticket"></span>Cupons</a><a class="mainnav-link" href="guia.html"><span data-icon="book"></span>Guia de compra</a><a class="mainnav-link" href="index.html#favoritos"><span data-icon="heart"></span>Favoritos</a><a class="mainnav-link" href="https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26" target="_blank" rel="noopener"><span data-icon="chat"></span>Canal</a></div></nav>
+  </header>
+
+  <main class="pagina">
+    <h1><span data-icon="scale"></span> Comparar preços entre lojas</h1>
+    <p>Busca o produto ou modelo e vê o mesmo item no <strong>Mercado Livre, Amazon, KaBuM</strong> e outras lojas, lado a lado, com o <strong>menor preço em destaque</strong> e o histórico de 30 dias. #publi</p>
+
+    <form class="busca-comp" id="form-busca" role="search">
+      <input id="busca" type="search" placeholder="Buscar produto ou modelo: monitor Samsung, G203, Ryzen 5 5600..." autocomplete="off" aria-label="Buscar produto pra comparar">
+      <select id="categoria" aria-label="Categoria"><option value="">Todas as categorias</option></select>
+    </form>
+    <p class="mini" id="resumo">Carregando ofertas…</p>
+
+    <div id="resultado"></div>
+    <div id="melhores"></div>
+
+    <p class="mini" style="margin-top:34px">Preços conferidos no cadastro e podem mudar na loja — confere o valor final, o frete e o prazo antes de fechar. Links de afiliado identificados com #publi, sem custo extra pra você.</p>
+    <p><a href="index.html">← Voltar pras ofertas</a> · <a href="cupons.html">Cupons</a> · <a href="guia.html">Guia de compra</a> · <a href="sobre.html">Sobre</a> · <a href="privacidade.html">Privacidade</a></p>
+  </main>
+
+  <footer>
+    <div class="wrap foot">
+      <div class="brand"><img src="logo.jpg" alt="" width="44" height="44"><span class="brand-txt"><strong>Drop de Ofertas</strong><small>TECH, CASA &amp; MUITO MAIS</small></span></div>
+      <span><a href="comparar.html">Comparar preços</a> · <a href="cupons.html">Cupons</a> · <a href="guia.html">Guia de compra</a> · <a href="sobre.html">Sobre</a> · <a href="privacidade.html">Privacidade</a></span>
+    </div>
+  </footer>
+
+  <script src="icons.js"></script>
+  <script src="supabase-config.js"></script>
+  <script>
+    const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const moeda = (v) => v == null ? "ver na loja" : Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    const LOJAS = {
+      mercadolivre: { nome: "Mercado Livre", classe: "" },
+      amazon: { nome: "Amazon", classe: "amazon" },
+      kabum: { nome: "KaBuM", classe: "kabum" },
+      shopee: { nome: "Shopee", classe: "shopee" },
+      magalu: { nome: "Magalu", classe: "magalu" },
+    };
+    const lojaDe = (o) => LOJAS[o.loja] || { nome: o.loja || "Loja", classe: "" };
+    const desconto = (o) => (!o.precoAntigo || !o.preco || o.precoAntigo <= o.preco) ? 0 : Math.round((1 - o.preco / o.precoAntigo) * 100);
+    let ofertas = [];
+
+    function normalizar(o) {
+      return {
+        id: o.id || Math.random().toString(36).slice(2),
+        titulo: (o.titulo || "Oferta").replace(/\s*-\s*R\$[\d.,]+\s*$/i, ""),
+        categoria: o.categoria || "Outros",
+        loja: (o.loja || "mercadolivre").toLowerCase(),
+        preco: o.preco ?? null,
+        precoAntigo: o.precoAntigo ?? o.preco_antigo ?? null,
+        imagem: o.imagem || "",
+        link: o.link || "#",
+        marca: o.marca || (o.atributos && o.atributos.marca) || "",
+        freteGratis: !!(o.freteGratis ?? o.frete_gratis),
+        parcelas: o.parcelas || "",
+        status: o.status || "valida",
+        grupo: o.grupo || o.modelo || "",
+        historicoPreco: o.historicoPreco || o.historico_preco || [],
+      };
+    }
+    function chaveModelo(o) {
+      if (o.grupo) return "g:" + String(o.grupo).toLowerCase().trim();
+      const t = o.titulo.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      const modelo = t.match(/\b[a-z]{1,4}\d{2,}[a-z0-9-]*\b/);
+      if (!modelo) return "";
+      return "m:" + ((o.marca || "").toLowerCase() || t.split(/\s+/)[0]) + ":" + modelo[0];
+    }
+    function menorPreco30d(o) {
+      const hist = (o.historicoPreco || []).filter((h) => h && (h.preco ?? h.valor) != null);
+      const limite = Date.now() - 30 * 86400e3;
+      const recentes = hist.filter((h) => {
+        const quando = h.data || h.quando || h.em;
+        return !quando || new Date(quando).getTime() >= limite;
+      });
+      return recentes.length ? Math.min(...recentes.map((h) => Number(h.preco ?? h.valor))) : null;
+    }
+    function opcaoHTML(o, menor) {
+      const d = desconto(o);
+      const hist = menorPreco30d(o);
+      return `<div class="loja-opcao ${menor ? "menor" : ""}">
+        <span class="loja-badge ${esc(lojaDe(o).classe)}">${esc(lojaDe(o).nome)}</span>
+        ${o.imagem ? `<img src="${esc(o.imagem)}" alt="${esc(o.titulo)}" loading="lazy">` : ""}
+        ${o.precoAntigo ? `<span class="antigo">${moeda(o.precoAntigo)}</span>` : ""}
+        <span class="preco">${moeda(o.preco)}${d ? ` <span class="off-ml">${d}% OFF</span>` : ""}</span>
+        ${menor ? `<span class="selo-menor">menor preço</span>` : ""}
+        ${o.freteGratis ? `<span class="extra">Frete grátis</span>` : ""}
+        ${o.parcelas ? `<span class="extra">${esc(o.parcelas)}</span>` : ""}
+        ${hist !== null ? `<span class="historico-preco">${icon("chart")} Menor em 30 dias: <strong>${moeda(hist)}</strong></span>` : ""}
+        <a class="btn btn-oferta" href="${esc(o.link)}" target="_blank" rel="noopener sponsored">Ir pra ${esc(lojaDe(o).nome)}</a>
+      </div>`;
+    }
+    function grupoHTML(lista) {
+      const ordenada = [...lista].sort((a, b) => (a.preco ?? 1e12) - (b.preco ?? 1e12));
+      const lojas = new Set(ordenada.map((o) => o.loja)).size;
+      const titulo = ordenada[0].titulo;
+      return `<section class="grupo-comp">
+        <h3>${esc(titulo)}</h3>
+        <p class="meta">${esc(ordenada[0].categoria)} · ${lojas} ${lojas === 1 ? "loja" : "lojas"} · a partir de <strong>${moeda(ordenada[0].preco)}</strong></p>
+        <div class="lojas-lado">${ordenada.map((o, i) => opcaoHTML(o, i === 0 && lojas > 1)).join("")}</div>
+      </section>`;
+    }
+    function agrupar(lista) {
+      const grupos = new Map();
+      for (const o of lista) {
+        const chave = chaveModelo(o) || ("id:" + o.id);
+        if (!grupos.has(chave)) grupos.set(chave, []);
+        grupos.get(chave).push(o);
+      }
+      return [...grupos.values()];
+    }
+    function render() {
+      const busca = document.querySelector("#busca").value.trim().toLowerCase();
+      const cat = document.querySelector("#categoria").value;
+      let lista = ofertas.filter((o) => o.status !== "invalida" && o.status !== "expirada");
+      if (cat) lista = lista.filter((o) => o.categoria === cat);
+      if (busca) lista = lista.filter((o) =>
+        busca.split(/\s+/).every((p) => (o.titulo + " " + o.categoria + " " + o.marca + " " + lojaDe(o).nome).toLowerCase().includes(p)));
+
+      const grupos = agrupar(lista);
+      const multi = grupos.filter((g) => new Set(g.map((o) => o.loja)).size > 1)
+        .sort((a, b) => Math.min(...a.map((o) => o.preco ?? 1e12)) - Math.min(...b.map((o) => o.preco ?? 1e12)));
+      const resultado = document.querySelector("#resultado");
+      const melhores = document.querySelector("#melhores");
+
+      document.querySelector("#resumo").textContent =
+        `${lista.length} ${lista.length === 1 ? "oferta" : "ofertas"} em ${new Set(lista.map((o) => o.loja)).size} lojas · ${multi.length} ${multi.length === 1 ? "produto" : "produtos"} com comparação entre lojas`;
+
+      if (multi.length) {
+        resultado.innerHTML = `<h2>Mesmo produto, lojas diferentes</h2>` + multi.map(grupoHTML).join("");
+      } else if (busca || cat) {
+        resultado.innerHTML = lista.length
+          ? `<h2>Resultados pra comparar</h2><p class="mini">Ainda não tem esse mesmo modelo em 2+ lojas — abaixo, as ofertas encontradas ordenadas pelo menor preço.</p>`
+            + agrupar([...lista].sort((a, b) => (a.preco ?? 1e12) - (b.preco ?? 1e12))).map(grupoHTML).join("")
+          : `<div class="vazio"><strong>Nada encontrado pra essa busca.</strong><br>Tenta o modelo do produto, tipo "G203" ou "Ryzen 5 5600".</div>`;
+      } else {
+        resultado.innerHTML = `<div class="vazio"><strong>O comparador tá aquecendo.</strong><br>Conforme o mesmo modelo entrar em mais de uma loja no garimpo diário, a comparação lado a lado aparece aqui. Enquanto isso, compara as melhores de cada loja abaixo.</div>`;
+      }
+
+      /* melhores ofertas por loja e por categoria, pra comparar na hora */
+      const porLoja = {};
+      for (const o of lista) (porLoja[o.loja] ||= []).push(o);
+      let html = `<h2>Melhores ofertas por loja</h2>`;
+      for (const [loja, itens] of Object.entries(porLoja)) {
+        const top = [...itens].sort((a, b) => desconto(b) - desconto(a) || (a.preco ?? 1e12) - (b.preco ?? 1e12)).slice(0, 3);
+        html += `<section class="grupo-comp"><h3>${esc((LOJAS[loja] || {}).nome || loja)}</h3>
+          <p class="meta">${itens.length} ${itens.length === 1 ? "oferta" : "ofertas"} no Drop</p>
+          <div class="lojas-lado">${top.map((o) => opcaoHTML(o, false)).join("")}</div></section>`;
+      }
+      const porCat = {};
+      for (const o of lista) (porCat[o.categoria] ||= []).push(o);
+      html += `<h2>Menor preço por categoria</h2>`;
+      for (const [categoria, itens] of Object.entries(porCat)) {
+        const top = [...itens].sort((a, b) => (a.preco ?? 1e12) - (b.preco ?? 1e12)).slice(0, 3);
+        html += `<section class="grupo-comp"><h3>${esc(categoria)}</h3>
+          <p class="meta">a partir de <strong>${moeda(top[0].preco)}</strong></p>
+          <div class="lojas-lado">${top.map((o, i) => opcaoHTML(o, i === 0)).join("")}</div></section>`;
+      }
+      melhores.innerHTML = lista.length ? html : "";
+    }
+    async function carregar() {
+      try {
+        const dados = await (await fetch("ofertas.json?t=" + Date.now())).json();
+        ofertas = (Array.isArray(dados) ? dados : dados.ofertas || []).map(normalizar);
+        if (dados.lojas) for (const [k, v] of Object.entries(dados.lojas)) LOJAS[k] = { ...(LOJAS[k] || {}), ...v };
+      } catch { ofertas = []; }
+      try {
+        const cfg = window.DROP_SUPABASE;
+        if (cfg?.url && cfg?.publishableKey) {
+          const headers = { apikey: cfg.publishableKey, Authorization: "Bearer " + cfg.publishableKey };
+          const r = await fetch(cfg.url + "/rest/v1/ofertas_site?select=*&order=criado_em.desc&limit=500", { headers });
+          if (r.ok) {
+            const links = new Set(ofertas.map((o) => o.link));
+            ofertas = [...(await r.json()).map(normalizar).filter((o) => !links.has(o.link)), ...ofertas];
+          }
+          const ro = await fetch(cfg.url + "/rest/v1/ofertas_ocultas?select=link", { headers });
+          if (ro.ok) {
+            const ocultos = new Set((await ro.json()).map((o) => o.link));
+            ofertas = ofertas.filter((o) => !ocultos.has(o.link));
+          }
+        }
+      } catch { /* banco fora: segue com o ofertas.json */ }
+      const cats = [...new Set(ofertas.map((o) => o.categoria))].sort();
+      document.querySelector("#categoria").innerHTML =
+        `<option value="">Todas as categorias</option>` + cats.map((c) => `<option>${esc(c)}</option>`).join("");
+      const q = new URLSearchParams(location.search).get("q");
+      if (q) document.querySelector("#busca").value = q;
+      render();
+    }
+    document.querySelector("#form-busca").addEventListener("submit", (e) => e.preventDefault());
+    document.querySelector("#busca").addEventListener("input", render);
+    document.querySelector("#categoria").addEventListener("change", render);
+    carregar();
+  </script>
+</body>
+</html>

@@ -161,7 +161,10 @@ function mesmoProduto(o) {
 function menorPreco30d(o) {
   const hist = (o.historicoPreco || []).filter((h) => h && (h.preco ?? h.valor) != null);
   const limite = Date.now() - 30 * 86400e3;
-  const recentes = hist.filter((h) => !h.data && !h.quando || new Date(h.data || h.quando).getTime() >= limite);
+  const recentes = hist.filter((h) => {
+    const quando = h.data || h.quando || h.em;
+    return !quando || new Date(quando).getTime() >= limite;
+  });
   if (!recentes.length) return null;
   return Math.min(...recentes.map((h) => Number(h.preco ?? h.valor)));
 }
@@ -225,7 +228,7 @@ function cardHTML(o) {
       ${o.preco !== null ? `<div class="preco-linha">${precoHTML(o.preco)}${d ? `<span class="off-ml">${d}% OFF</span>` : ""}</div>` : ""}
       ${o.parcelas ? `<div class="parcelas">${esc(o.parcelas)}</div>` : ""}
       ${o.freteGratis ? `<div class="frete">Frete grátis</div>` : ""}
-      ${menorPreco30d(o) !== null ? `<div class="historico-preco">Menor preço em 30 dias: ${moeda(menorPreco30d(o))}</div>` : ""}
+      ${menorPreco30d(o) !== null ? `<div class="historico-preco">${icon("chart")} Menor preço em 30 dias: <strong>${moeda(menorPreco30d(o))}</strong></div>` : ""}
       ${fav && quedaFavorito(o) > 0 ? `<div class="queda-fav">Baixou ${moeda(quedaFavorito(o))} desde que tu salvou</div>` : ""}
       ${o.cupom ? `<div class="cupom-card">${icon("ticket")} ${esc(o.cupom.descricao || ("Cupom " + o.cupom.codigo))}${o.cupom.codigo ? ` <button type="button" class="cupom-codigo" data-cupom="${esc(o.cupom.codigo)}">${esc(o.cupom.codigo)} ⧉</button>` : ""}</div>` : ""}
       <div class="card-rodape">
@@ -234,7 +237,9 @@ function cardHTML(o) {
       </div>
       <div class="card-acoes">
         <a class="btn btn-oferta" href="${esc(o.link)}" target="_blank" rel="noopener sponsored">Ver oferta</a>
-        ${new Set(mesmoProduto(o).map((x) => x.loja)).size > 1 ? `<button class="btn-sec btn-comparar" data-comparar="${esc(o.id)}" type="button">Comparar preços</button>` : ""}
+        ${new Set(mesmoProduto(o).map((x) => x.loja)).size > 1
+          ? `<button class="btn-sec btn-comparar" data-comparar="${esc(o.id)}" type="button">${icon("scale")} Comparar preços</button>`
+          : `<a class="btn-sec btn-comparar" href="comparar.html?q=${encodeURIComponent(o.titulo.split(/\s+/).slice(0, 4).join(" "))}">${icon("scale")} Comparar preços</a>`}
       </div>
     </div>
   </article>`;
@@ -614,6 +619,69 @@ function ligarRevealInterno() {
   });
 }
 
+/* ---------- faixa de diferencial, cupom no topo e datas fortes ---------- */
+function cuponsAtivosTodos() {
+  const mapa = new Map();
+  const valido = (c) => c && c.codigo && c.status !== "expirado" && (!c.validade || new Date(c.validade) >= new Date());
+  for (const c of cupons) if (valido(c)) mapa.set(c.codigo, c);
+  for (const o of ofertas) if (valido(o.cupom)) mapa.set(o.cupom.codigo, { ...o.cupom, loja: o.loja });
+  return [...mapa.values()];
+}
+function proximaDataForte(hoje = new Date()) {
+  const domingo = (ano, mes, n) => { const d = new Date(ano, mes, 1); d.setDate(1 + ((7 - d.getDay()) % 7) + (n - 1) * 7); return d; };
+  const blackFriday = (ano) => { const d = new Date(ano, 10, 30); d.setDate(30 - ((d.getDay() + 2) % 7)); return d; };
+  const eventos = (ano) => [
+    ["Volta às aulas", new Date(ano, 0, 10)],
+    ["Dia do Consumidor", new Date(ano, 2, 15)],
+    ["Dia das Mães", domingo(ano, 4, 2)],
+    ["Dia dos Namorados", new Date(ano, 5, 12)],
+    ["Volta às aulas", new Date(ano, 6, 10)],
+    ["Dia dos Pais", domingo(ano, 7, 2)],
+    ["Dia das Crianças", new Date(ano, 9, 12)],
+    ["Black Friday", blackFriday(ano)],
+    ["Natal", new Date(ano, 11, 25)],
+  ];
+  const inicio = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
+  const todos = [...eventos(hoje.getFullYear()), ...eventos(hoje.getFullYear() + 1)]
+    .filter(([, d]) => d >= inicio).sort((a, b) => a[1] - b[1]);
+  const [nome, data] = todos[0];
+  return { nome, data, dias: Math.round((data - inicio) / 86400e3) };
+}
+function renderDiferencial() {
+  const el = $("#diferencial");
+  if (!el) return;
+  const ativos = cuponsAtivosTodos();
+  const lojas = new Set(ofertas.map((o) => o.loja)).size;
+  const forte = proximaDataForte();
+  const badge = $("#nav-cupons-count");
+  if (badge) { badge.textContent = ativos.length; badge.hidden = !ativos.length; }
+  el.innerHTML = `
+    <a class="dif-card destaque" href="comparar.html"><span class="dif-icone">${icon("scale")}</span>
+      <span><strong>Comparador entre lojas</strong><small>Mesmo produto em ${lojas} ${lojas === 1 ? "loja" : "lojas"}: Mercado Livre, Amazon, KaBuM e mais</small></span></a>
+    <a class="dif-card" href="comparar.html"><span class="dif-icone">${icon("chart")}</span>
+      <span><strong>Histórico de preço</strong><small>Menor preço em 30 dias direto no card, pra tu não cair em desconto falso</small></span></a>
+    <a class="dif-card" href="cupons.html"><span class="dif-icone">${icon("ticket")}</span>
+      <span><strong>Cupons ativos${ativos.length ? `: ${ativos.length}` : ""}</strong><small>${ativos.length ? "Copia o código e usa na loja" : "Quando sair lote novo, cai aqui e no canal"}</small></span></a>
+    <a class="dif-card" href="guia.html"><span class="dif-icone">${icon("calendar")}</span>
+      <span><strong>${esc(forte.nome)} em ${forte.dias} ${forte.dias === 1 ? "dia" : "dias"}</strong><small>Garimpo reforçado nas datas fortes — ${forte.data.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}</small></span></a>`;
+}
+function renderCupomBanner() {
+  const el = $("#cupom-banner");
+  if (!el) return;
+  const ativos = cuponsAtivosTodos();
+  if (!ativos.length) { el.hidden = true; return; }
+  const c = ativos[0];
+  el.innerHTML = `<div class="cupom-banner-in">${icon("ticket")}
+    <span><strong>Cupom ativo:</strong> ${esc(c.descricao || "desconto na loja")}</span>
+    <button type="button" class="cupom-codigo grande" data-cupom-banner="${esc(c.codigo)}">${esc(c.codigo)} ⧉</button>
+    <a href="cupons.html">Ver todos os cupons ›</a></div>`;
+  el.hidden = false;
+  el.querySelector("[data-cupom-banner]").addEventListener("click", async (e) => {
+    try { await navigator.clipboard.writeText(e.currentTarget.dataset.cupomBanner); } catch {}
+    toast("Cupom " + e.currentTarget.dataset.cupomBanner + " copiado!");
+  });
+}
+
 async function init() {
   lerURL();
   try {
@@ -667,10 +735,15 @@ async function init() {
     document.querySelector(".layout").scrollIntoView({ behavior: "smooth" });
   }));
 
+  document.querySelectorAll('.mainnav-link[href="index.html#favoritos"]').forEach((a) =>
+    a.addEventListener("click", (e) => { e.preventDefault(); abrirFavoritos(true); }));
   ligarCarrossel();
   carregarAnuncios();
   ligarReveal();
   render();
   renderFavoritos();
+  renderDiferencial();
+  renderCupomBanner();
+  if (location.hash === "#favoritos") abrirFavoritos(true);
 }
 init();

@@ -380,3 +380,41 @@ body{animation:fadeUp .45s ease both}
 .loja-badge.shopee{background:#ee4d2d;color:#fff}
 .loja-badge.magalu{background:#0086ff;color:#fff}
 .loja-badge.amazon{background:#232f3e;color:#ff9900}
+
+/* menu de diferenciais no header (comparar, cupons, guia, favoritos, canal) */
+.mainnav{background:#111827}
+.mainnav-in{display:flex;gap:6px;overflow-x:auto;padding-top:7px;padding-bottom:7px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.mainnav-in::-webkit-scrollbar{display:none}
+.mainnav-link{display:inline-flex;align-items:center;gap:7px;color:#fff;text-decoration:none;font-weight:800;font-size:.92rem;padding:8px 14px;border-radius:999px;white-space:nowrap;transition:background .2s,transform .15s}
+.mainnav-link:hover{background:rgba(255,255,255,.14);transform:translateY(-1px)}
+.mainnav-link.ativa{background:#f97316;color:#fff}
+.mainnav-link .icon{width:18px;height:18px;color:#fdba74}
+.mainnav-link.ativa .icon{color:#fff}
+.nav-badge{background:#f97316;color:#fff;border-radius:999px;padding:0 7px;font-size:.75rem;font-weight:900}
+.mainnav-link.ativa .nav-badge{background:#fff;color:#ea580c}
+
+/* faixa de diferencial abaixo do header */
+.diferencial{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+.dif-card{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:14px 16px;text-decoration:none;color:#111;box-shadow:0 4px 14px rgba(0,0,0,.05);transition:transform .18s,box-shadow .18s;animation:fadeUp .5s ease both}
+.dif-card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.1)}
+.dif-card.destaque{background:#111827;color:#fff;border-color:#111827}
+.dif-card strong{display:block;font-size:.98rem;line-height:1.25}
+.dif-card small{display:block;color:#6b7280;font-size:.8rem;line-height:1.35;margin-top:2px}
+.dif-card.destaque small{color:#d1d5db}
+.dif-icone{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#fff7ed;color:#ea580c;flex-shrink:0}
+.dif-card.destaque .dif-icone{background:#f97316;color:#fff}
+.dif-icone .icon{width:24px;height:24px}
+@media (max-width:960px){.diferencial{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.diferencial{grid-template-columns:1fr}.dif-card{padding:12px 14px}}
+
+/* banner de cupom ativo no topo da home */
+.cupom-banner{margin-top:12px}
+.cupom-banner-in{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:linear-gradient(90deg,#f97316,#ea580c);color:#fff;border-radius:16px;padding:14px 18px;font-weight:700;box-shadow:0 8px 22px rgba(234,88,12,.35);animation:fadeUp .5s ease both}
+.cupom-banner-in .icon{width:24px;height:24px}
+.cupom-banner-in a{color:#fff;font-weight:900;margin-left:auto}
+.cupom-banner-in .cupom-codigo{background:#111827;color:#fdba74}
+
+/* historico de preco bem visivel no card */
+.historico-preco{display:flex;align-items:center;gap:6px;background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;border-radius:8px;padding:5px 9px;font-size:.8rem;margin-top:6px}
+.historico-preco .icon{width:15px;height:15px}
+.card-acoes .btn-comparar{display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none}

@@ -32,7 +32,14 @@
       "status": "valida",
       "ultimaVerificacao": "2026-12-23T22:03:52.542383Z",
       "data": "23/12/2026",
-      "criadoEm": "2026-12-23T22:03:52.542383Z"
+      "criadoEm": "2026-12-23T22:03:52.542383Z",
+      "historicoPreco": [
+        {
+          "preco": 218.49,
+          "em": "2026-12-23T12:00:00-03:00",
+          "data": "2026-12-23T12:00:00-03:00"
+        }
+      ]
     },
     {
       "id": "notebook-asus-vivobook-15-intel-core-i5-16-gb-512-gb-ssd-w11-2026-12-23",
@@ -49,7 +56,14 @@
       "ultimaVerificacao": "2026-12-23T22:03:52.542383Z",
       "data": "23/12/2026",
       "criadoEm": "2026-12-23T22:03:52.542383Z",
-      "precoAntigo": 5499.0
+      "precoAntigo": 5499.0,
+      "historicoPreco": [
+        {
+          "preco": 4780.0,
+          "em": "2026-12-23T12:00:00-03:00",
+          "data": "2026-12-23T12:00:00-03:00"
+        }
+      ]
     },
     {
       "id": "placa-mae-amd-msi-pro-b840m-b-ddr5-am5-2026-12-23",
@@ -65,7 +79,14 @@
       "status": "valida",
       "ultimaVerificacao": "2026-12-23T22:03:52.542383Z",
       "data": "23/12/2026",
-      "criadoEm": "2026-12-23T22:03:52.542383Z"
+      "criadoEm": "2026-12-23T22:03:52.542383Z",
+      "historicoPreco": [
+        {
+          "preco": 503.41,
+          "em": "2026-12-23T12:00:00-03:00",
+          "data": "2026-12-23T12:00:00-03:00"
+        }
+      ]
     },
     {
       "id": "processador-amd-ryzen-5-5600-3-5ghz-turbo-4-4ghz-32mb-cache--2026-12-23",
@@ -82,7 +103,14 @@
       "ultimaVerificacao": "2026-12-23T22:03:52.542383Z",
       "data": "23/12/2026",
       "criadoEm": "2026-12-23T22:03:52.542383Z",
-      "precoAntigo": 1451.86
+      "precoAntigo": 1451.86,
+      "historicoPreco": [
+        {
+          "preco": 947.14,
+          "em": "2026-12-23T12:00:00-03:00",
+          "data": "2026-12-23T12:00:00-03:00"
+        }
+      ]
     },
     {
       "id": "expansao-de-jogo-de-tabuleiro-avalon-hill-heroquest-2026-12-23",
@@ -98,7 +126,14 @@
       "status": "valida",
       "ultimaVerificacao": "2026-12-23T22:03:52.542383Z",
       "data": "23/12/2026",
-      "criadoEm": "2026-12-23T22:03:52.542383Z"
+      "criadoEm": "2026-12-23T22:03:52.542383Z",
+      "historicoPreco": [
+        {
+          "preco": 347.85,
+          "em": "2026-12-23T12:00:00-03:00",
+          "data": "2026-12-23T12:00:00-03:00"
+        }
+      ]
     },
     {
       "id": "ar-condicionado-split-inverter-ii-24000-btus-elgin-eco-com-w-2026-12-23",
@@ -115,7 +150,14 @@
       "ultimaVerificacao": "2026-12-23T22:03:52.542383Z",
       "data": "23/12/2026",
       "criadoEm": "2026-12-23T22:03:52.542383Z",
-      "precoAntigo": 4277.25
+      "precoAntigo": 4277.25,
+      "historicoPreco": [
+        {
+          "preco": 3441.97,
+          "em": "2026-12-23T12:00:00-03:00",
+          "data": "2026-12-23T12:00:00-03:00"
+        }
+      ]
     },
     {
       "id": "fonte-de-alimentacao-msi-mag-a850gls-pcie5-80-plus-gold-850w-2026-12-23",
@@ -132,7 +174,14 @@
       "ultimaVerificacao": "2026-12-23T22:03:52.542383Z",
       "data": "23/12/2026",
       "criadoEm": "2026-12-23T22:03:52.542383Z",
-      "precoAntigo": 764.24
+      "precoAntigo": 764.24,
+      "historicoPreco": [
+        {
+          "preco": 642.1,
+          "em": "2026-12-23T12:00:00-03:00",
+          "data": "2026-12-23T12:00:00-03:00"
+        }
+      ]
     },
     {
       "id": "fritadeira-sem-oleo-air-fryer-4l-mondial-1500w-afn-40-bft-r--2026-12-23",
@@ -149,7 +198,14 @@
       "status": "valida",
       "ultimaVerificacao": "2026-12-23T20:12:41.959Z",
       "data": "23/12/2026",
-      "criadoEm": "2026-12-23T20:12:41.959Z"
+      "criadoEm": "2026-12-23T20:12:41.959Z",
+      "historicoPreco": [
+        {
+          "preco": 247.2,
+          "em": "2026-12-23T12:00:00-03:00",
+          "data": "2026-12-23T12:00:00-03:00"
+        }
+      ]
     },
     {
       "id": "teclado-mecanico-gamer-redragon-k617-compacto-fizz-rgb-cinza-2026-12-23",
@@ -166,7 +222,14 @@
       "status": "valida",
       "ultimaVerificacao": "2026-12-23T20:12:41.541Z",
       "data": "23/12/2026",
-      "criadoEm": "2026-12-23T20:12:41.541Z"
+      "criadoEm": "2026-12-23T20:12:41.541Z",
+      "historicoPreco": [
+        {
+          "preco": 141.49,
+          "em": "2026-12-23T12:00:00-03:00",
+          "data": "2026-12-23T12:00:00-03:00"
+        }
+      ]
     },
     {
       "id": "mouse-otico-para-jogos-logitech-g203-lightsync-preto-r-106-6-2026-12-23",
@@ -183,7 +246,14 @@
       "status": "valida",
       "ultimaVerificacao": "2026-12-23T20:12:41.100Z",
       "data": "23/12/2026",
-      "criadoEm": "2026-12-23T20:12:41.100Z"
+      "criadoEm": "2026-12-23T20:12:41.100Z",
+      "historicoPreco": [
+        {
+          "preco": 106.66,
+          "em": "2026-12-23T12:00:00-03:00",
+          "data": "2026-12-23T12:00:00-03:00"
+        }
+      ]
     },
     {
       "id": "monitor-gamer-samsung-com-tela-de-27-165hz-e-resolucao-qhd-p-2026-12-23",
@@ -203,7 +273,14 @@
       "status": "valida",
       "ultimaVerificacao": "2026-12-23T20:12:40.649Z",
       "data": "23/12/2026",
-      "criadoEm": "2026-12-23T20:12:40.649Z"
+      "criadoEm": "2026-12-23T20:12:40.649Z",
+      "historicoPreco": [
+        {
+          "preco": 934,
+          "em": "2026-12-23T12:00:00-03:00",
+          "data": "2026-12-23T12:00:00-03:00"
+        }
+      ]
     }
   ],
   "cupons": [],
