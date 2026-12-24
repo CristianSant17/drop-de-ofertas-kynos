@@ -796,3 +796,25 @@ body.filtrando .hero-carrossel,body.filtrando .cupom-banner{display:none}
 .rodape-canal{display:inline-flex;align-items:center;justify-content:center;margin-bottom:6px}
 .rodape-in{padding-bottom:34px}
 footer{padding-bottom:env(safe-area-inset-bottom,0)}
+
+/* ===== correções definitivas pós-reteste (especificidade alta) ===== */
+.busca-enfeite{display:none!important}
+body .tema-natal::before,body.tema-natal::before,body.tema-natal::after{content:none!important;display:none!important}
+body[data-pagina]:not([data-pagina="index.html"]):not([data-pagina=""]) .guirlanda-real{display:none!important}
+.guirlanda-real{width:min(215px,24vw)!important;z-index:31!important;opacity:.96!important;
+  -webkit-mask-image:radial-gradient(120% 120% at 0 0,#000 58%,transparent 82%)!important;
+  mask-image:radial-gradient(120% 120% at 0 0,#000 58%,transparent 82%)!important}
+.guirlanda-real.dir{-webkit-mask-image:radial-gradient(120% 120% at 100% 0,#000 58%,transparent 82%)!important;
+  mask-image:radial-gradient(120% 120% at 100% 0,#000 58%,transparent 82%)!important}
+@media(max-width:760px){.guirlanda-real{width:110px!important}}
+.brand .papai-noel{width:30px!important;height:30px!important;top:-9px!important;left:-11px!important}
+.rodape .papai-noel{display:none!important}
+.home-ml .dots.hero-dots button,.dots.hero-dots button{width:44px!important;height:44px!important;background:transparent!important;border:0!important;position:relative!important}
+.home-ml .dots.hero-dots button::after,.dots.hero-dots button::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:12px;border-radius:50%;background:#6b6c73;transform:translate(-50%,-50%);transition:all .3s}
+.home-ml .dots.hero-dots button.ativo,.dots.hero-dots button.ativo{background:transparent!important;width:44px!important}
+.home-ml .dots.hero-dots button.ativo::after,.dots.hero-dots button.ativo::after{width:32px;border-radius:999px;background:var(--laranja)}
+.loja-opcao .selo-conferido,.loja-opcao .loja-badge{align-self:flex-start!important;width:max-content!important;max-width:100%!important}
+.loja-opcao img{width:auto!important;max-width:190px!important;height:110px!important;object-fit:contain!important;background:transparent!important;margin:0 auto!important}
+.rodape .rodape-canal{background:linear-gradient(180deg,var(--dourado),var(--laranja))!important;color:#241300!important}
+.toast{visibility:hidden;opacity:0;transform:translate(-50%,160%)!important;transition:transform .25s,opacity .25s,visibility .25s}
+.toast.mostra{visibility:visible;opacity:1;transform:translate(-50%,0)!important}

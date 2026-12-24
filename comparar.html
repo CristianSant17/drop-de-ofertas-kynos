@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Comparar preços — Drop de Ofertas</title>
   <meta name="description" content="Compare o mesmo produto no Mercado Livre, Amazon, KaBuM e outras lojas: menor preço em destaque, histórico de 30 dias e link direto pra loja.">
-  <link rel="icon" href="logo.jpg?v=20261223-7e9154ab">
-  <link rel="stylesheet" href="styles.css?v=20261223-7e9154ab">
+  <link rel="icon" href="logo.jpg?v=20261223-final3">
+  <link rel="stylesheet" href="styles.css?v=20261223-final3">
   <style>
     body{background:#f5f5f5}
     .pagina{max-width:1100px;margin:0 auto;padding:26px 16px 60px}
@@ -23,7 +23,8 @@
     .lojas-lado{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
     .loja-opcao{border:2px solid #e5e7eb;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
     .loja-opcao.menor{border-color:#22c55e;background:#f0fdf4}
-    .loja-opcao img{width:100%;height:130px;object-fit:contain;background:#fff;border-radius:10px}
+    .loja-opcao img{width:auto;max-width:190px;height:110px;object-fit:contain;background:transparent;border-radius:10px;margin:0 auto}
+    .loja-opcao .selo-conferido,.loja-opcao .loja-badge{align-self:flex-start;width:max-content;max-width:100%}
     .loja-opcao .preco{font-size:1.45rem;font-weight:900}
     .loja-opcao .antigo{color:#9ca3af;text-decoration:line-through;font-size:.9rem}
     .loja-opcao .extra{color:#15803d;font-size:.86rem;font-weight:700}
@@ -35,7 +36,7 @@
 <body class="tema-natal home-ml">
   <header class="topbar">
     <div class="wrap topbar-in">
-      <a class="brand" href="index.html"><img src="logo.jpg?v=20261223-7e9154ab" alt="Drop de Ofertas" width="52" height="52">
+      <a class="brand" href="index.html"><img src="logo.jpg?v=20261223-final3" alt="Drop de Ofertas" width="52" height="52">
         <span class="brand-txt"><strong>Drop de Ofertas</strong><small>TECH, CASA &amp; MUITO MAIS</small></span></a>
       <nav class="top-actions">
         <a class="top-btn whats" href="https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26" target="_blank" rel="noopener"><span data-icon="chat"></span> <span>Canal</span></a>
@@ -62,14 +63,14 @@
 
   <footer>
     <div class="wrap foot">
-      <div class="brand"><img src="logo.jpg?v=20261223-7e9154ab" alt="" width="44" height="44"><span class="brand-txt"><strong>Drop de Ofertas</strong><small>TECH, CASA &amp; MUITO MAIS</small></span></div>
+      <div class="brand"><img src="logo.jpg?v=20261223-final3" alt="" width="44" height="44"><span class="brand-txt"><strong>Drop de Ofertas</strong><small>TECH, CASA &amp; MUITO MAIS</small></span></div>
       <span><a href="comparar.html">Comparar preços</a> · <a href="cupons.html">Cupons</a> · <a href="guia.html">Guia de compra</a> · <a href="sobre.html">Sobre</a> · <a href="privacidade.html">Privacidade</a></span>
     </div>
   </footer>
 
-  <script src="header-footer.js?v=20261223-7e9154ab"></script>
-  <script src="icons.js?v=20261223-7e9154ab"></script>
-  <script src="supabase-config.js?v=20261223-7e9154ab"></script>
+  <script src="header-footer.js?v=20261223-final3"></script>
+  <script src="icons.js?v=20261223-final3"></script>
+  <script src="supabase-config.js?v=20261223-final3"></script>
   <script>
     const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const moeda = (v) => v == null ? "ver na loja" : Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -171,7 +172,7 @@
     ];
     function buscarNasLojas(termo, conferidas = new Set()) {
       const el = document.querySelector("#buscar-lojas");
-      const outras = BUSCA_LOJAS.filter(([nome]) => !conferidas.has(nome));
+      const outras = BUSCA_LOJAS.filter(([nome]) => !conferidas.has(nome) && nome !== "Mercado Livre" && nome !== "Amazon");
       if (!termo || !outras.length) { el.innerHTML = ""; return; }
       el.innerHTML = `<h2>Comparar “${esc(termo)}” nas outras lojas</h2>
         <p class="mini">Aqui a gente não conferiu o preço — abre a busca direto na loja e compara.</p>
