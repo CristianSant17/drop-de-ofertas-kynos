@@ -325,7 +325,7 @@ function render() {
 
   app.innerHTML = `
     <header class="topbar"><div class="wrap topbar-in">
-      <a class="brand" href="index.html?v=20261223-final6"><img src="logo.jpg?v=20261223-final6" alt="" width="52" height="52">
+      <a class="brand" href="index.html?v=20261224-refs5"><img src="logo.jpg?v=20261224-refs5" alt="" width="52" height="52">
         <span class="brand-txt"><strong>Drop de Ofertas</strong><small>TRACKER DA EQUIPE</small></span></a>
       <div style="flex:1"></div>
       <span style="font-weight:800">${esc(perfil.nome)}</span>

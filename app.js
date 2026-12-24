@@ -4,7 +4,7 @@
    filtros, badges e botões se adaptam sozinhos. */
 
 const CANAL = "https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26";
-const VERSAO = window.DROP_VERSAO || "20261224-refs4";
+const VERSAO = window.DROP_VERSAO || "20261224-refs5";
 const urlV = window.dropUrl || ((href) => href + (href.includes("?") ? "&" : "?") + "v=" + VERSAO);
 
 const LOJAS_PADRAO = {
@@ -819,7 +819,7 @@ function renderAchadinhos() {
   if (!porLoja.length) { el.hidden = true; return; }
   el.innerHTML = `<div class="secao-head"><h2>Achadinhos por loja</h2></div>
     <div class="circulos-lojas">${porLoja.map((x) => `<button type="button" class="circulo-loja" data-loja-circ="${esc(x.loja)}">
-      <span class="circulo"><span class="circulo-badge ${esc((LOJAS[x.loja]||{}).classe || x.loja)}">${esc(x.nome.split(/\s+/).map((p)=>p[0]).join("").slice(0,2).toUpperCase())}</span>${x.maior ? `até<br><strong>${x.maior}% OFF</strong>` : `<strong>${x.n}</strong><br>ofertas`}</span>
+      <span class="circulo loja-${esc(x.loja)}"><span class="circulo-badge ${esc((LOJAS[x.loja]||{}).classe || x.loja)}">${esc(x.nome.split(/\s+/).map((p)=>p[0]).join("").slice(0,2).toUpperCase())}</span>${x.maior ? `até<br><strong>${x.maior}% OFF</strong>` : `<strong>${x.n}</strong><br>ofertas`}</span>
       <span>${esc(x.nome)}</span></button>`).join("")}</div>`;
   el.hidden = filtrando();
   el.querySelectorAll("[data-loja-circ]").forEach((b) => b.addEventListener("click", () => {

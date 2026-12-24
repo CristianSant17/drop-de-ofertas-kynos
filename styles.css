@@ -916,3 +916,15 @@ body[data-pagina]:not([data-pagina="index.html"]):not([data-pagina=""]) .guirlan
 .circulo-badge.kabum{background:#003399;color:#fff}
 .a-partir-card{margin-top:2px;font-size:.86rem;color:var(--texto2,#b8bcc7)}
 .a-partir-card strong{color:#3ddc84}
+
+/* círculos Achadinhos: fundo e borda na cor real da loja */
+.circulo.loja-mercadolivre{background:radial-gradient(circle at 35% 30%,#fff59d,#ffe600 65%);border-color:#ffe600;color:#2d3277;box-shadow:0 6px 18px rgba(255,230,0,.28)}
+.circulo.loja-mercadolivre strong{color:#2d3277}
+.circulo.loja-mercadolivre .circulo-badge{background:#2d3277;color:#ffe600;border-color:rgba(45,50,119,.35)}
+.circulo.loja-amazon{background:radial-gradient(circle at 35% 30%,#ffb84d,#ff9900 65%);border-color:#ff9900;color:#131921;box-shadow:0 6px 18px rgba(255,153,0,.30)}
+.circulo.loja-amazon strong{color:#131921}
+.circulo.loja-amazon .circulo-badge{background:#131921!important;color:#ff9900!important;border-color:rgba(19,25,33,.35)}
+.circulo.loja-kabum{background:radial-gradient(circle at 35% 30%,#2f6fe4,#003399 65%);border-color:#2f6fe4;color:#fff}
+.circulo.loja-shopee{background:radial-gradient(circle at 35% 30%,#ff7a59,#ee4d2d 65%);border-color:#ee4d2d;color:#fff}
+.circulo.loja-magalu{background:radial-gradient(circle at 35% 30%,#38a5ff,#0086ff 65%);border-color:#0086ff;color:#fff}
+.circulo.loja-kabum strong,.circulo.loja-shopee strong,.circulo.loja-magalu strong{color:#fff}

@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Comparar preços — Drop de Ofertas</title>
   <meta name="description" content="Compare o mesmo produto no Mercado Livre, Amazon, KaBuM e outras lojas: menor preço em destaque, histórico de 30 dias e link direto pra loja.">
-  <link rel="icon" href="logo.jpg?v=20261224-refs4">
-  <link rel="stylesheet" href="styles.css?v=20261224-refs4">
+  <link rel="icon" href="logo.jpg?v=20261224-refs5">
+  <link rel="stylesheet" href="styles.css?v=20261224-refs5">
   <style>
     body{background:#f5f5f5}
     .pagina{max-width:1100px;margin:0 auto;padding:26px 16px 60px}
@@ -36,17 +36,17 @@
 <body class="tema-natal home-ml">
   <header class="topbar">
     <div class="wrap topbar-in">
-      <a class="brand" href="index.html?v=20261224-refs4"><img src="logo.jpg?v=20261224-refs4" alt="Drop de Ofertas" width="52" height="52">
+      <a class="brand" href="index.html?v=20261224-refs5"><img src="logo.jpg?v=20261224-refs5" alt="Drop de Ofertas" width="52" height="52">
         <span class="brand-txt"><strong>Drop de Ofertas</strong><small>TECH, CASA &amp; MUITO MAIS</small></span></a>
       <nav class="top-actions">
         <a class="top-btn whats" href="https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26" target="_blank" rel="noopener"><span data-icon="chat"></span> <span>Canal</span></a>
       </nav>
     </div>
-    <nav class="mainnav" aria-label="Diferenciais do Drop"><div class="wrap mainnav-in"><a class="mainnav-link ativa" href="comparar.html?v=20261224-refs4"><span data-icon="scale"></span>Comparar preços</a><a class="mainnav-link" href="cupons.html?v=20261224-refs4"><span data-icon="ticket"></span>Cupons</a><a class="mainnav-link" href="guia.html?v=20261224-refs4"><span data-icon="book"></span>Guia de compra</a><a class="mainnav-link" href="index.html?v=20261224-refs4#favoritos"><span data-icon="heart"></span>Favoritos</a><a class="mainnav-link" href="https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26" target="_blank" rel="noopener"><span data-icon="chat"></span>Canal</a></div></nav>
+    <nav class="mainnav" aria-label="Diferenciais do Drop"><div class="wrap mainnav-in"><a class="mainnav-link ativa" href="comparar.html?v=20261224-refs5"><span data-icon="scale"></span>Comparar preços</a><a class="mainnav-link" href="cupons.html?v=20261224-refs5"><span data-icon="ticket"></span>Cupons</a><a class="mainnav-link" href="guia.html?v=20261224-refs5"><span data-icon="book"></span>Guia de compra</a><a class="mainnav-link" href="index.html?v=20261224-refs5#favoritos"><span data-icon="heart"></span>Favoritos</a><a class="mainnav-link" href="https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26" target="_blank" rel="noopener"><span data-icon="chat"></span>Canal</a></div></nav>
   </header>
 
   <main class="pagina">
-    <h1><span data-icon="scale"></span> Qual loja tá mais barata?</h1>
+    <h1><span data-icon="scale"></span> <span id="titulo-comp">Qual loja tá mais barata?</span></h1>
     <form class="busca-comp busca-grande" id="form-busca" role="search">
       <input id="busca-comp" type="search" placeholder="Buscar produto pra comparar..." autocomplete="off" aria-label="Buscar produto pra comparar">
       <button class="btn btn-oferta" type="submit">Comparar</button>
@@ -63,14 +63,14 @@
 
   <footer>
     <div class="wrap foot">
-      <div class="brand"><img src="logo.jpg?v=20261224-refs4" alt="" width="44" height="44"><span class="brand-txt"><strong>Drop de Ofertas</strong><small>TECH, CASA &amp; MUITO MAIS</small></span></div>
-      <span><a href="comparar.html?v=20261224-refs4">Comparar preços</a> · <a href="cupons.html?v=20261224-refs4">Cupons</a> · <a href="guia.html?v=20261224-refs4">Guia de compra</a> · <a href="sobre.html?v=20261224-refs4">Sobre</a> · <a href="privacidade.html?v=20261224-refs4">Privacidade</a></span>
+      <div class="brand"><img src="logo.jpg?v=20261224-refs5" alt="" width="44" height="44"><span class="brand-txt"><strong>Drop de Ofertas</strong><small>TECH, CASA &amp; MUITO MAIS</small></span></div>
+      <span><a href="comparar.html?v=20261224-refs5">Comparar preços</a> · <a href="cupons.html?v=20261224-refs5">Cupons</a> · <a href="guia.html?v=20261224-refs5">Guia de compra</a> · <a href="sobre.html?v=20261224-refs5">Sobre</a> · <a href="privacidade.html?v=20261224-refs5">Privacidade</a></span>
     </div>
   </footer>
 
-  <script src="header-footer.js?v=20261224-refs4"></script>
-  <script src="icons.js?v=20261224-refs4"></script>
-  <script src="supabase-config.js?v=20261224-refs4"></script>
+  <script src="header-footer.js?v=20261224-refs5"></script>
+  <script src="icons.js?v=20261224-refs5"></script>
+  <script src="supabase-config.js?v=20261224-refs5"></script>
   <script>
     const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const moeda = (v) => v == null ? "ver na loja" : Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -165,6 +165,34 @@
       return [...grupos.values()];
     }
 
+    /* Termo de busca nas outras lojas: marca + modelo completo do título
+       (ex.: "Logitech G203 LIGHTSYNC"), nunca o termo genérico digitado. */
+    function modeloCompleto(o) {
+      if (!o) return "";
+      if (o.grupo && /\d/.test(o.grupo)) return String(o.grupo).trim();
+      const t = limparTitulo(o.titulo).replace(/\b(preto|branco|cinza|azul|vermelho|verde|rosa|prata|dourado)\b/gi, " ").replace(/\s{2,}/g, " ").trim();
+      const MARCAS = ["Logitech", "Samsung", "Redragon", "Mondial", "ASUS", "MSI", "AMD", "Intel", "Elgin", "Avalon Hill", "HeroQuest", "LG", "Philips", "Sony", "JBL", "Razer", "HyperX", "Corsair", "Acer", "Dell", "HP", "Lenovo", "Apple", "Xiaomi", "Motorola", "Britânia", "Philco", "Electrolux", "Brastemp", "Consul"];
+      const marca = o.marca || MARCAS.find((m) => new RegExp("\\b" + m.replace(/\s+/g, "\\s+") + "\\b", "i").test(t)) || "";
+      const ryzen = t.match(/\bRyzen\s+\d\s+\d{4}[A-Za-z]*\b/i);
+      const tokens = (t.match(/\b[A-Za-z]{1,6}-?\d{2,}[A-Za-z0-9]*(?:-[A-Za-z0-9]+)*\b/g) || [])
+        .filter((x) => !/^W\d+$/i.test(x) && !/^(gb|tb|mb|hz|w|v|btus?)$/i.test(x.replace(/^[A-Za-z]+/, "")));
+      const modelo = ryzen ? ryzen[0] : (tokens.sort((a, b) => (b.includes("-") - a.includes("-")) || (b.length - a.length))[0] || "");
+      const palavras = t.split(/\s+/);
+      const idxModelo = modelo ? palavras.findIndex((p) => p.toLowerCase().includes(modelo.split(/\s+/)[0].toLowerCase())) : -1;
+      const linha = ["Vivobook", "HeroQuest", "LIGHTSYNC", "Fizz", "Eco", "PRO", "MAG"].find((l) => palavras.some((p) => p.toLowerCase() === l.toLowerCase())) || "";
+      const sufixo = idxModelo >= 0 && palavras[idxModelo + 1] && /^[A-ZÁÉÍÓÚ]{3,}$/.test(palavras[idxModelo + 1]) ? palavras[idxModelo + 1] : "";
+      const linhaAntes = /^(vivobook|heroquest|eco|pro|mag)$/i.test(linha);
+      const partes = [];
+      for (const p of [marca, linhaAntes ? linha : "", modelo, linhaAntes ? "" : linha, sufixo]) {
+        if (p && !partes.some((x) => x.toLowerCase() === p.toLowerCase())) partes.push(p);
+      }
+      if (marca && modelo) return partes.join(" ");
+      if (modelo) return partes.join(" ");
+      /* sem código de modelo: título limpo sem palavras genéricas, até 6 palavras */
+      const marcaPalavras = String(marca).toLowerCase().split(/\s+/);
+      const uteis = [...new Set(palavras.filter((p) => !/^(com|de|da|do|para|e|sem|tela|resolução|optico|ótico|jogos|jogo|expansão|split|inverter|ii|high|wall|quente|frio)$/i.test(p) && !marcaPalavras.includes(p.toLowerCase().replace(/,$/, ""))))];
+      return (marca ? [marca, ...uteis] : uteis).slice(0, 6).join(" ").replace(/,$/, "");
+    }
     const BUSCA_LOJAS = [
       ["Mercado Livre", (q) => "https://lista.mercadolivre.com.br/" + encodeURIComponent(q).replace(/%20/g, "-")],
       ["Amazon", (q) => "https://www.amazon.com.br/s?k=" + encodeURIComponent(q)],
@@ -196,6 +224,8 @@
       const melhores = document.querySelector("#melhores");
 
       const nLojas = new Set(lista.map((o) => o.loja)).size;
+      document.querySelector("#titulo-comp").textContent =
+        (busca || cat) && nLojas <= 1 ? "Preço conferido no Drop" : "Qual loja tá mais barata?";
       document.querySelector("#resumo").textContent = busca || cat
         ? `${lista.length} ${lista.length === 1 ? "oferta conferida" : "ofertas conferidas"} no Drop · ${nLojas} ${nLojas === 1 ? "loja" : "lojas"}${multi.length ? ` · ${multi.length} ${multi.length === 1 ? "produto" : "produtos"} em mais de uma loja` : ""}`
         : "Preço conferido no Drop primeiro. Não achou? Vê nas outras lojas em um clique.";
@@ -215,7 +245,7 @@
         const destaques = [...lista].sort((a, b) => desconto(b) - desconto(a)).slice(0, 6);
         melhores.innerHTML = destaques.length
           ? `<h2>Toque pra comparar</h2><div class="sugestoes-comp">${destaques.map((o) => `
-              <button type="button" class="sugestao-comp" data-sugestao="${esc(o.titulo.split(/\s+/).slice(0, 4).join(" "))}">
+              <button type="button" class="sugestao-comp" data-sugestao="${esc(modeloCompleto(o))}">
                 ${o.imagem ? `<img src="${esc(o.imagem)}" alt="" loading="lazy">` : ""}
                 <span>${esc(o.titulo)}</span><strong>${moeda(o.preco)}</strong>
                 ${desconto(o) ? `<b class="off-ml">${desconto(o)}% OFF</b>` : ""}
@@ -225,8 +255,10 @@
           document.querySelector("#resultado").scrollIntoView({ behavior: "smooth", block: "start" });
         });
       }
-      const grupoUmaLoja = grupos.find((g) => new Set(g.map((o) => o.loja)).size === 1);
-      buscarNasLojas(busca || (grupoUmaLoja && (busca || cat) ? grupoUmaLoja[0].titulo.split(/\s+/).slice(0, 4).join(" ") : ""), new Set(lista.map((o) => lojaDe(o).nome)));
+      /* Outras lojas: sempre o modelo completo do produto conferido;
+         termo digitado só quando não há produto no Drop pra ancorar. */
+      const ancora = lista.length ? [...lista].sort((a, b) => (a.preco ?? 1e12) - (b.preco ?? 1e12))[0] : null;
+      buscarNasLojas((busca || cat) ? (ancora ? modeloCompleto(ancora) : busca) : "", new Set(lista.map((o) => lojaDe(o).nome)));
     }
     async function carregar() {
       try {
