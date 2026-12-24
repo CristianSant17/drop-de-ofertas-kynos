@@ -1020,3 +1020,31 @@ body{animation:paginaEntra .45s ease both}
   -webkit-mask-image:radial-gradient(120% 120% at 0 0,#000 58%,transparent 82%)!important;
   mask-image:radial-gradient(120% 120% at 0 0,#000 58%,transparent 82%)!important}
 @media(max-width:760px){.guirlanda-real{width:118px!important;top:-20px!important;left:-48px!important}.guirlanda-real.dir{right:-48px!important}}
+
+/* ===== logos oficiais das lojas + hero calmo ===== */
+.loja-logo{background:#fff!important;overflow:hidden}
+.loja-logo img{width:18px;height:18px;object-fit:contain;display:block}
+.circulo-badge{overflow:hidden}
+.circulo-badge img{width:26px;height:26px;object-fit:contain;display:block;background:#fff;border-radius:50%;padding:2px;box-sizing:border-box}
+/* hero elegante: menos saturacao/brilho/tamanho, sem competir com as ofertas */
+.hero-natal{background:radial-gradient(760px 360px at 85% 15%,rgba(255,184,28,.16),transparent 60%),radial-gradient(600px 320px at 8% 90%,rgba(46,139,79,.18),transparent 60%),linear-gradient(115deg,#1c1a17,#33200f 52%,#5c2d10)!important;border-bottom:2px solid rgba(255,184,28,.55)!important}
+.hero-canal{background:radial-gradient(760px 360px at 85% 15%,rgba(255,184,28,.13),transparent 60%),radial-gradient(600px 320px at 8% 90%,rgba(46,139,79,.2),transparent 60%),linear-gradient(115deg,#141a16,#1d2b20 52%,#33200f)!important;border-bottom:2px solid rgba(255,184,28,.45)!important}
+.hero-comparador{background:radial-gradient(760px 360px at 85% 15%,rgba(255,122,26,.15),transparent 60%),radial-gradient(600px 320px at 8% 90%,rgba(255,184,28,.1),transparent 60%),linear-gradient(115deg,#17181c,#26201a 55%,#4a2a12)!important;border-bottom:2px solid rgba(255,184,28,.45)!important}
+.hero-in{min-height:248px!important;padding-top:28px!important;padding-bottom:28px!important}
+.hero-txt h1{font-size:clamp(1.65rem,3.6vw,2.55rem)!important;line-height:1.12!important}
+.hero-sub{font-size:.98rem!important;margin:12px 0 18px!important;color:#e8ddcb!important}
+.hero-tag{font-size:.76rem!important;color:rgba(255,184,28,.85)!important}
+.hero-logo{width:min(168px,24vw)!important;border-width:3px!important;box-shadow:0 14px 34px rgba(0,0,0,.4)!important;animation:none!important;opacity:.94}
+.btn-hero{font-size:.98rem!important;padding:11px 24px!important;box-shadow:0 6px 16px rgba(0,0,0,.28)!important}
+.btn-hero-sec{font-size:.98rem!important;padding:10px 22px!important;border-width:1px!important}
+.hero-slide .arvore-natal{opacity:.55!important;width:64px!important;filter:none!important}
+/* entrada suave e sutil dos elementos do slide ativo */
+.hero-slide .hero-tag,.hero-slide .hero-txt h1,.hero-slide .hero-sub,.hero-slide .hero-acoes,.hero-slide .hero-sistemas li{transition:opacity .65s ease,transform .65s cubic-bezier(.25,.8,.25,1)}
+.hero-slide:not(.slide-ativo) .hero-tag,.hero-slide:not(.slide-ativo) .hero-txt h1,.hero-slide:not(.slide-ativo) .hero-sub,.hero-slide:not(.slide-ativo) .hero-acoes{opacity:0;transform:translateY(14px)}
+.hero-slide.slide-ativo .hero-tag{transition-delay:.05s}
+.hero-slide.slide-ativo .hero-txt h1{transition-delay:.13s}
+.hero-slide.slide-ativo .hero-sub{transition-delay:.21s}
+.hero-slide.slide-ativo .hero-acoes{transition-delay:.29s}
+.hero-slide .hero-logo{transition:opacity .8s ease .15s,transform .8s cubic-bezier(.25,.8,.25,1) .15s}
+.hero-slide:not(.slide-ativo) .hero-logo{opacity:0;transform:translateY(10px) scale(.97)}
+@media(prefers-reduced-motion:reduce){.hero-slide .hero-tag,.hero-slide .hero-txt h1,.hero-slide .hero-sub,.hero-slide .hero-acoes,.hero-slide .hero-logo{transition:none!important;opacity:1!important;transform:none!important}}

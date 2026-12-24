@@ -4,7 +4,7 @@
    filtros, badges e botões se adaptam sozinhos. */
 
 const CANAL = "https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26";
-const VERSAO = window.DROP_VERSAO || "20261224-polimento2";
+const VERSAO = window.DROP_VERSAO || "20261224-polimento3";
 const urlV = window.dropUrl || ((href) => href + (href.includes("?") ? "&" : "?") + "v=" + VERSAO);
 
 const LOJAS_PADRAO = {
@@ -93,7 +93,10 @@ function lojaDe(o) {
 /* Tag da loja com logozinha desenhada (sigla + cor da marca, sem hotlink) */
 function badgeLoja(o) {
   const l = lojaDe(o);
-  return `<span class="loja-badge loja-${esc(l.classe)}"><i class="loja-logo" aria-hidden="true">${esc(l.sigla || l.nome.slice(0, 2).toUpperCase())}</i>${esc(l.nome)}</span>`;
+  const logo = (window.DROP_LOGOS_LOJAS || {})[l.classe];
+  const sigla = esc(l.sigla || l.nome.slice(0, 2).toUpperCase());
+  const icone = logo ? `<img src="${logo}" alt="" loading="lazy" onerror="this.parentNode.textContent='${sigla}'">` : sigla;
+  return `<span class="loja-badge loja-${esc(l.classe)}"><i class="loja-logo" aria-hidden="true">${icone}</i>${esc(l.nome)}</span>`;
 }
 function limparTitulo(t){return String(t||"Oferta").replace(/AjustáVel/g,"Ajustável").replace(/\bE\b(?=\s[A-ZÁÉÍÓÚ])/g,"e").replace(/\s*[-–—|·:]\s*R\$\s*[\d.]+(?:,\d{1,2})?\b/gi,"").replace(/\bR\$\s*[\d.]+(?:,\d{1,2})?\b/gi,"").replace(/\s{2,}/g," ").replace(/[\s\-–—|·:]+$/,"").trim()||"Oferta";}
 function normalizar(o) {
@@ -835,7 +838,7 @@ function renderAchadinhos() {
   if (!porLoja.length) { el.hidden = true; return; }
   el.innerHTML = `<div class="secao-head"><h2>Achadinhos por loja</h2></div>
     <div class="circulos-lojas">${porLoja.map((x) => `<button type="button" class="circulo-loja" data-loja-circ="${esc(x.loja)}">
-      <span class="circulo loja-${esc(x.loja)}"><span class="circulo-badge ${esc((LOJAS[x.loja]||{}).classe || x.loja)}">${esc((LOJAS[x.loja]||{}).sigla || x.nome.slice(0,2).toUpperCase())}</span>${x.maior ? `até<br><strong>${x.maior}% OFF</strong>` : `<strong>${x.n}</strong><br>ofertas`}</span>
+      <span class="circulo loja-${esc(x.loja)}"><span class="circulo-badge ${esc((LOJAS[x.loja]||{}).classe || x.loja)}">${(window.DROP_LOGOS_LOJAS||{})[x.loja] ? `<img src="${(window.DROP_LOGOS_LOJAS||{})[x.loja]}" alt="" loading="lazy" onerror="this.parentNode.textContent='${esc((LOJAS[x.loja]||{}).sigla || "")}'">` : esc((LOJAS[x.loja]||{}).sigla || x.nome.slice(0,2).toUpperCase())}</span>${x.maior ? `até<br><strong>${x.maior}% OFF</strong>` : `<strong>${x.n}</strong><br>ofertas`}</span>
       <span>${esc(x.nome)}</span></button>`).join("")}</div>`;
   el.hidden = filtrando();
   el.querySelectorAll("[data-loja-circ]").forEach((b) => b.addEventListener("click", () => {

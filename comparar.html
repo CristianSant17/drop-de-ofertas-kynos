@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Comparar preços — Drop de Ofertas</title>
   <meta name="description" content="Compare o mesmo produto no Mercado Livre, Amazon, KaBuM e outras lojas: menor preço em destaque, histórico de 30 dias e link direto pra loja.">
-  <link rel="icon" href="logo.jpg?v=20261224-polimento2">
-  <link rel="stylesheet" href="styles.css?v=20261224-polimento2">
+  <link rel="icon" href="logo.jpg?v=20261224-polimento3">
+  <link rel="stylesheet" href="styles.css?v=20261224-polimento3">
   <style>
     body{background:#f5f5f5}
     .pagina{max-width:1100px;margin:0 auto;padding:26px 16px 60px}
@@ -36,13 +36,13 @@
 <body class="tema-natal home-ml">
   <header class="topbar">
     <div class="wrap topbar-in">
-      <a class="brand" href="index.html?v=20261224-polimento2"><img src="logo.jpg?v=20261224-polimento2" alt="Drop de Ofertas" width="52" height="52">
+      <a class="brand" href="index.html?v=20261224-polimento3"><img src="logo.jpg?v=20261224-polimento3" alt="Drop de Ofertas" width="52" height="52">
         <span class="brand-txt"><strong>Drop de Ofertas</strong><small>TECH, CASA &amp; MUITO MAIS</small></span></a>
       <nav class="top-actions">
         <a class="top-btn whats" href="https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26" target="_blank" rel="noopener"><span data-icon="chat"></span> <span>Canal</span></a>
       </nav>
     </div>
-    <nav class="mainnav" aria-label="Diferenciais do Drop"><div class="wrap mainnav-in"><a class="mainnav-link ativa" href="comparar.html?v=20261224-polimento2"><span data-icon="scale"></span>Comparar preços</a><a class="mainnav-link" href="cupons.html?v=20261224-polimento2"><span data-icon="ticket"></span>Cupons</a><a class="mainnav-link" href="guia.html?v=20261224-polimento2"><span data-icon="book"></span>Por orçamento</a><a class="mainnav-link" href="index.html?v=20261224-polimento2#favoritos"><span data-icon="heart"></span>Favoritos</a><a class="mainnav-link" href="https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26" target="_blank" rel="noopener"><span data-icon="chat"></span>Canal</a></div></nav>
+    <nav class="mainnav" aria-label="Diferenciais do Drop"><div class="wrap mainnav-in"><a class="mainnav-link ativa" href="comparar.html?v=20261224-polimento3"><span data-icon="scale"></span>Comparar preços</a><a class="mainnav-link" href="cupons.html?v=20261224-polimento3"><span data-icon="ticket"></span>Cupons</a><a class="mainnav-link" href="guia.html?v=20261224-polimento3"><span data-icon="book"></span>Por orçamento</a><a class="mainnav-link" href="index.html?v=20261224-polimento3#favoritos"><span data-icon="heart"></span>Favoritos</a><a class="mainnav-link" href="https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26" target="_blank" rel="noopener"><span data-icon="chat"></span>Canal</a></div></nav>
   </header>
 
   <main class="pagina">
@@ -63,14 +63,14 @@
 
   <footer>
     <div class="wrap foot">
-      <div class="brand"><img src="logo.jpg?v=20261224-polimento2" alt="" width="44" height="44"><span class="brand-txt"><strong>Drop de Ofertas</strong><small>TECH, CASA &amp; MUITO MAIS</small></span></div>
-      <span><a href="comparar.html?v=20261224-polimento2">Comparar preços</a> · <a href="cupons.html?v=20261224-polimento2">Cupons</a> · <a href="guia.html?v=20261224-polimento2">Por orçamento</a> · <a href="sobre.html?v=20261224-polimento2">Sobre</a> · <a href="privacidade.html?v=20261224-polimento2">Privacidade</a></span>
+      <div class="brand"><img src="logo.jpg?v=20261224-polimento3" alt="" width="44" height="44"><span class="brand-txt"><strong>Drop de Ofertas</strong><small>TECH, CASA &amp; MUITO MAIS</small></span></div>
+      <span><a href="comparar.html?v=20261224-polimento3">Comparar preços</a> · <a href="cupons.html?v=20261224-polimento3">Cupons</a> · <a href="guia.html?v=20261224-polimento3">Por orçamento</a> · <a href="sobre.html?v=20261224-polimento3">Sobre</a> · <a href="privacidade.html?v=20261224-polimento3">Privacidade</a></span>
     </div>
   </footer>
 
-  <script src="header-footer.js?v=20261224-polimento2"></script>
-  <script src="icons.js?v=20261224-polimento2"></script>
-  <script src="supabase-config.js?v=20261224-polimento2"></script>
+  <script src="header-footer.js?v=20261224-polimento3"></script>
+  <script src="icons.js?v=20261224-polimento3"></script>
+  <script src="supabase-config.js?v=20261224-polimento3"></script>
   <script>
     const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const moeda = (v) => v == null ? "ver na loja" : Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -86,7 +86,7 @@
       shein: { nome: "SHEIN", classe: "shein", sigla: "SN" },
     };
     const lojaDe = (o) => LOJAS[typeof o === "string" ? o : o.loja] || { nome: (typeof o === "string" ? o : o.loja) || "Loja", classe: "", sigla: "L" };
-    const badgeLoja = (o) => { const l = lojaDe(o); return `<span class="loja-badge loja-${esc(l.classe)}"><i class="loja-logo" aria-hidden="true">${esc(l.sigla)}</i>${esc(l.nome)}</span>`; };
+    const badgeLoja = (o) => { const l = lojaDe(o); const logo = (window.DROP_LOGOS_LOJAS || {})[l.classe]; const icone = logo ? `<img src="${logo}" alt="" loading="lazy" onerror="this.parentNode.textContent='${esc(l.sigla)}'">` : esc(l.sigla); return `<span class="loja-badge loja-${esc(l.classe)}"><i class="loja-logo" aria-hidden="true">${icone}</i>${esc(l.nome)}</span>`; };
     const desconto = (o) => (!o.precoAntigo || !o.preco || o.precoAntigo <= o.preco) ? 0 : Math.round((1 - o.preco / o.precoAntigo) * 100);
     let ofertas = [];
 
