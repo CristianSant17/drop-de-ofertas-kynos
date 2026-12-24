@@ -112,11 +112,11 @@ async function buscarMeta(url) {
     const resp = await fetch(url, {
       redirect: "follow",
       signal: ctrl.signal,
-      headers: { "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36", "accept-language": "pt-BR,pt;q=0.9" },
+      headers: { "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36", "accept-language": "pt-BR,pt;q=0.9", accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8", "upgrade-insecure-requests": "1" },
     });
     clearTimeout(timer);
     const finalUrl = resp.url || url;
-    const html = (await resp.text()).slice(0, 600000);
+    const html = (await resp.text()).slice(0, 2500000);
     const meta = (prop) => {
       const m = html.match(new RegExp(`<meta[^>]+(?:property|name)=["']${prop}["'][^>]+content=["']([^"']+)["']`, "i"))
         || html.match(new RegExp(`<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name)=["']${prop}["']`, "i"));
@@ -136,9 +136,11 @@ async function buscarMeta(url) {
     /* Amazon não traz OG/JSON-LD útil: lê título/preço/foto do HTML público */
     const textoTag = (re) => { const m = html.match(re); return m ? m[1].replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").trim() : ""; };
     const precoTag = (re) => { const t = textoTag(re); const m = t.match(/R\$\s*([\d.]+,\d{2})/); return m ? Number(m[1].replace(/\./g, "").replace(",", ".")) : null; };
-    const tituloAmz = textoTag(/id="productTitle"[^>]*>([\s\S]*?)<\/span>/);
+    const tituloAmz = textoTag(/id="productTitle"[^>]*>([\s\S]*?)<\/(?:span|h1)>/)
+      || textoTag(/<title>([^<]+)<\/title>/).replace(/\s*\|\s*Amazon\.com\.br.*$/i, "");
+    const regiaoPreco = html.slice(Math.max(0, html.indexOf('id="corePrice"')));
     const precoAmz = precoTag(/class="a-price[^"]*priceToPay[^"]*"[^>]*>[\s\S]*?class="a-offscreen">([^<]+)</)
-      || precoTag(/id="corePrice[^"]*"[^>]*>[\s\S]*?class="a-offscreen">([^<]+)</);
+      || (() => { const m = regiaoPreco.match(/class="a-offscreen">\s*R\$\s*([\d.]+,\d{2})/); return m ? Number(m[1].replace(/\./g, "").replace(",", ".")) : null; })();
     const antigoAmz = precoTag(/class="a-price a-text-price[^"]*"[^>]*>[\s\S]*?class="a-offscreen">([^<]+)</);
     const imagemAmz = (html.match(/data-old-hires="([^"]+)"/) || [])[1]
       || (html.match(/id="landingImage"[^>]*src="([^"]+)"/) || [])[1] || "";
@@ -162,7 +164,7 @@ function idDoProduto(url) {
   return m ? (m[1] + m[2]).toUpperCase() : null;
 }
 
-async function processarBloco(bloco, existentes) {
+export async function processarBloco(bloco, existentes) {
   const urls = extrairUrls(bloco);
   const urlLoja = urls.find((u) => lojaDaUrl(u));
   const cupom = parseCupom(bloco);

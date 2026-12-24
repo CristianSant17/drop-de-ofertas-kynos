@@ -4,7 +4,7 @@
    filtros, badges e botões se adaptam sozinhos. */
 
 const CANAL = "https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26";
-const VERSAO = window.DROP_VERSAO || "20261224-polimento14";
+const VERSAO = window.DROP_VERSAO || "20261224-polimento15";
 const urlV = window.dropUrl || ((href) => href + (href.includes("?") ? "&" : "?") + "v=" + VERSAO);
 
 const LOJAS_PADRAO = {
@@ -950,7 +950,7 @@ async function init() {
         const brutas = await r.json();
         const cfgCats = brutas.find((o) => o.id === "__categorias__");
         try { const extras = JSON.parse(cfgCats?.titulo || "[]"); if (Array.isArray(extras)) CATEGORIAS_BASE = [...new Set([...CATEGORIAS_BASE, ...extras.filter((c) => typeof c === "string" && c.trim() && c !== "Outros")])]; } catch {}
-        const doBanco = brutas.filter((o) => o.id !== "__categorias__").map(normalizar);
+        const doBanco = brutas.filter((o) => o.id !== "__categorias__" && o.status !== "pendente" && o.status !== "erro").map(normalizar);
         const links = new Set(ofertas.map((o) => o.link));
         ofertas = [...doBanco.filter((o) => !links.has(o.link)), ...ofertas];
       }

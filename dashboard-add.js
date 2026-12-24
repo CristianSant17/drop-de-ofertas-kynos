@@ -111,12 +111,8 @@
   async function lerPagina(link, avisar) {
     const tentativas = [
       () => viaMicrolink(link, false),
-      () => viaMicrolink(link, false),
       () => viaProxy(link, (l) => "https://api.allorigins.win/raw?url=" + encodeURIComponent(l)),
-      () => viaProxy(link, (l) => "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(l)),
-      () => viaMicrolink(link, true),
-      () => viaProxy(link, (l) => "https://r.jina.ai/" + l),
-    ];
+    ]; /* tentativa rápida; se falhar, a fila do servidor resolve */
     let parcial = null;
     for (let i = 0; i < tentativas.length; i++) {
       try {
@@ -175,14 +171,15 @@
         #quick-add .qa-manual.aberto{display:block}
       </style>
       <h2>Colar oferta nova</h2>
-      <p class="muted">Cola o link de afiliado do Mercado Livre (ou o texto inteiro do post) e aperta Enter. Vai direto pro site e pra fila do tracker.</p>
+      <p class="muted">Cola o link de afiliado (Mercado Livre, Amazon...) ou o texto inteiro do post e aperta Enter. Se o navegador não conseguir ler a página, o servidor lê sozinho em poucos minutos — sem preencher nada.</p>
       <div class="qa-row">
         <input type="text" id="qa-link" placeholder="Cola o link aqui e aperta Enter..." autocomplete="off">
         <button class="btn-main" id="qa-enviar" type="button" style="width:auto;padding:13px 26px">Publicar</button>
       </div>
       <p class="qa-status" id="qa-status"></p>
+      <div id="qa-fila"></div>
       <div class="qa-manual" id="qa-manual">
-        <p class="muted">Não consegui ler a página sozinho. Confere/completa aqui e publica:</p>
+        <p class="muted">Preenchimento manual (opcional — o servidor já tá lendo esse link):</p>
         <div class="form-grid">
           <div class="field"><label>Título</label><input id="qa-titulo"></div>
           <div class="field"><label>Preço (R$)</label><input id="qa-preco" inputmode="decimal" placeholder="934,00"></div>
@@ -227,6 +224,56 @@
       return true;
     }
 
+    async function enfileirar(link, dados, texto) {
+      const categoria = adivinharCategoria(dados.titulo || "");
+      const registro = {
+        id: "fila-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        titulo: dados.titulo || "Lendo no servidor...",
+        preco: dados.preco, preco_antigo: dados.precoAntigo,
+        imagem: dados.imagem || "", link, categoria,
+        loja: /amazon\.|amzn\.to|link\.amazon/.test(link) ? "amazon" : /shopee\./.test(link) ? "shopee" : /magalu|magazineluiza/.test(link) ? "magalu" : "mercadolivre",
+        cupom: dados.cupom || null, status: "pendente",
+        responsavel: responsavelDe(categoria), obs: String(texto || "").slice(0, 1500),
+      };
+      try { await api("ofertas_site", { method: "POST", body: JSON.stringify(registro) }); }
+      catch (e) { if (!/duplicate|unique/i.test(e.message)) throw e; }
+      status.innerHTML = "Na fila do servidor: <strong>" + esc(link) + "</strong> — ele lê a página e publica sozinho em poucos minutos. Pode colar o próximo!";
+      atualizarFila();
+    }
+
+    async function atualizarFila() {
+      const caixa = sec.querySelector("#qa-fila");
+      if (!caixa) return;
+      try {
+        const pendentes = await api("ofertas_site?status=eq.pendente&select=id,titulo,link,criado_em&order=criado_em.asc");
+        if (!pendentes.length) { caixa.innerHTML = ""; return; }
+        const [log, ofertas] = await Promise.all([
+          fetch("fila-log.json?t=" + Date.now()).then((r) => r.ok ? r.json() : {}).catch(() => ({})),
+          fetch("ofertas.json?t=" + Date.now()).then((r) => r.json()).catch(() => ({})),
+        ]);
+        const linksProntos = new Set(((Array.isArray(ofertas) ? ofertas : ofertas.ofertas) || []).map((o) => o.link));
+        const linhas = [];
+        for (const item of pendentes) {
+          const estado = log[item.link]?.estado;
+          if (linksProntos.has(item.link) || estado === "pronto") {
+            linhas.push("<li>Pronto: <strong>" + esc(log[item.link]?.titulo || item.titulo) + "</strong> já tá no site e no tracker.</li>");
+            api("ofertas_site?id=eq." + encodeURIComponent(item.id), { method: "DELETE" }).catch(() => {});
+          } else if (estado === "erro") {
+            linhas.push("<li>Erro ao ler <strong>" + esc(item.link) + "</strong> no servidor. <button type=\"button\" data-manual=\"" + esc(item.link) + "\">Preencher na mão</button></li>");
+          } else {
+            const min = Math.max(0, Math.round((Date.now() - new Date(item.criado_em)) / 60000));
+            linhas.push("<li>Na fila/processando há " + min + " min: <strong>" + esc(item.titulo === "Lendo no servidor..." ? item.link : item.titulo) + "</strong></li>");
+          }
+        }
+        caixa.innerHTML = "<p class=\"muted\" style=\"margin-top:12px\">Fila do servidor (atualiza sozinho):</p><ul>" + linhas.join("") + "</ul>";
+        caixa.querySelectorAll("[data-manual]").forEach((b) => b.onclick = () => {
+          pendente = { link: b.dataset.manual, titulo: "", preco: null, precoAntigo: null, imagem: "", cupom: null };
+          sec.querySelector("#qa-manual").classList.add("aberto");
+        });
+      } catch { /* sem banco agora: tenta no próximo ciclo */ }
+    }
+    setInterval(atualizarFila, 20000);
+
     async function processar() {
       const texto = input.value.trim();
       if (!texto) return;
@@ -239,15 +286,8 @@
           status.textContent = "Lendo a página do produto...";
           const dados = await enriquecer(link, texto, (m) => { status.textContent = m; });
           if (!dados.titulo || dados.preco === null) {
-            pendente = { link, ...dados };
-            sec.querySelector("#qa-titulo").value = dados.titulo || "";
-            sec.querySelector("#qa-preco").value = dados.preco !== null ? String(dados.preco).replace(".", ",") : "";
-            sec.querySelector("#qa-antigo").value = dados.precoAntigo !== null ? String(dados.precoAntigo).replace(".", ",") : "";
-            sec.querySelector("#qa-cat").value = adivinharCategoria(dados.titulo || "");
-            sec.querySelector("#qa-foto").value = dados.imagem || "";
-            sec.querySelector("#qa-manual").classList.add("aberto");
-            status.textContent = "Faltou título ou preço. Completa aqui embaixo:";
-            return;
+            await enfileirar(link, dados, texto);
+            continue;
           }
           await publicar({ link, ...dados });
         }
@@ -285,6 +325,7 @@
     };
     input.focus();
     atualizarCategorias();
+    atualizarFila();
   }
 
   new MutationObserver(montar).observe(document.querySelector("#app"), { childList: true });

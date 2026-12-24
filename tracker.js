@@ -135,7 +135,7 @@ async function carregar() {
   try {
     const doBanco = await api("ofertas_site?select=*&order=criado_em.desc&limit=500");
     const links = new Set(ofertas.map((o) => o.link));
-    ofertas = [...doBanco.filter((o) => o.id !== "__categorias__" && !links.has(o.link)).map((o) => ({
+    ofertas = [...doBanco.filter((o) => o.id !== "__categorias__" && o.status !== "pendente" && o.status !== "erro" && !links.has(o.link)).map((o) => ({
       ...o, precoAntigo: o.preco_antigo, freteGratis: o.frete_gratis, criadoEm: o.criado_em,
     })), ...ofertas];
   } catch { /* sem banco, segue só com o ofertas.json */ }
@@ -372,7 +372,7 @@ function render() {
 
   app.innerHTML = `
     <header class="topbar"><div class="wrap topbar-in">
-      <a class="brand" href="index.html?v=20261224-polimento14"><img src="logo.jpg?v=20261224-polimento14" alt="" width="52" height="52">
+      <a class="brand" href="index.html?v=20261224-polimento15"><img src="logo.jpg?v=20261224-polimento15" alt="" width="52" height="52">
         <span class="brand-txt"><strong>Drop de Ofertas</strong><small>TRACKER DA EQUIPE</small></span></a>
       <div style="flex:1"></div>
       <span style="font-weight:800">${esc(perfil.nome)}</span>
