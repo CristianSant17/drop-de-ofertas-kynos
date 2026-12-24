@@ -845,3 +845,20 @@ body[data-pagina]:not([data-pagina="index.html"]):not([data-pagina=""]) .guirlan
 .busca-comp input,.busca-comp select{background:#101114!important;color:var(--texto)!important;border-color:var(--borda)!important}
 .vazio{background:var(--superficie)!important;color:var(--texto2)!important}
 .guia-card{background:var(--superficie)!important;color:var(--texto)}
+
+/* ===== leva cache/navegação + comparador + enfeites (2026-12-23) ===== */
+/* comparador: foto grande preenchendo o card, sem vazio exagerado */
+.lojas-lado{grid-template-columns:repeat(auto-fit,minmax(230px,340px))!important;justify-content:start}
+.loja-opcao img{width:100%!important;max-width:100%!important;height:200px!important;object-fit:contain!important;background:#f7f4ec!important;border-radius:12px;padding:10px;box-sizing:border-box;margin:0!important}
+.sugestao-comp img{height:170px!important;padding:8px;box-sizing:border-box}
+/* guirlanda: ponta não desce sobre a barra de categorias */
+.guirlanda-real{width:min(215px,24vw)!important;top:-14px!important;
+  -webkit-mask-image:radial-gradient(115% 88% at 0 0,#000 52%,transparent 74%)!important;
+  mask-image:radial-gradient(115% 88% at 0 0,#000 52%,transparent 74%)!important}
+.guirlanda-real.dir{-webkit-mask-image:radial-gradient(115% 88% at 100% 0,#000 52%,transparent 74%)!important;
+  mask-image:radial-gradient(115% 88% at 100% 0,#000 52%,transparent 74%)!important}
+@media(max-width:760px){.guirlanda-real{width:118px!important;top:-10px!important}}
+/* arvorezinha do Como funciona: canto livre, sem sobrepor texto */
+.how{padding-right:104px}
+.how .arvore-natal{right:14px!important;bottom:10px!important;width:64px!important;opacity:.95!important;z-index:0}
+@media(max-width:760px){.how{padding-right:24px;padding-bottom:84px}.how .arvore-natal{width:46px!important;right:10px!important;bottom:8px!important}}

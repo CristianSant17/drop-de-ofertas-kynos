@@ -4,6 +4,8 @@
    filtros, badges e botões se adaptam sozinhos. */
 
 const CANAL = "https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26";
+const VERSAO = window.DROP_VERSAO || "20261223-final5";
+const urlV = window.dropUrl || ((href) => href + (href.includes("?") ? "&" : "?") + "v=" + VERSAO);
 
 const LOJAS_PADRAO = {
   mercadolivre: { nome: "Mercado Livre", classe: "" },
@@ -269,7 +271,7 @@ function cardHTML(o) {
         <a class="btn btn-oferta" href="${esc(o.link)}" target="_blank" rel="noopener sponsored">Ver oferta</a>
         ${new Set(mesmoProduto(o).map((x) => x.loja)).size > 1
           ? `<button class="btn-sec btn-comparar" data-comparar="${esc(o.id)}" type="button">${icon("scale")} Comparar preços</button>`
-          : `<a class="btn-sec btn-comparar" href="comparar.html?q=${encodeURIComponent(o.titulo.split(/\s+/).slice(0, 4).join(" "))}">${icon("scale")} Comparar preços</a>`}
+          : `<a class="btn-sec btn-comparar" href="${urlV("comparar.html?q=" + encodeURIComponent(o.titulo.split(/\s+/).slice(0, 4).join(" ")))}">${icon("scale")} Comparar preços</a>`}
       </div>
     </div>
   </article>`;
@@ -319,9 +321,9 @@ function renderFeed() {
   if (filtrando()) {
     const soParecidos = estado.busca && lista.length && lista.every((o) => relevanciaBusca(o) === 1);
     feed.innerHTML = lista.length
-      ? `${soParecidos ? `<p class="parecido-aviso">Não achei <strong>“${esc(estado.busca)}”</strong> exato — isto aqui é <strong>resultado parecido</strong>. <a href="comparar.html?q=${encodeURIComponent(estado.busca)}">Comparar nas lojas ›</a></p>` : ""}<div class="grid">${[...lista].sort((a,b)=>relevanciaBusca(b)-relevanciaBusca(a)).map(cardHTML).join("")}</div>`
+      ? `${soParecidos ? `<p class="parecido-aviso">Não achei <strong>“${esc(estado.busca)}”</strong> exato — isto aqui é <strong>resultado parecido</strong>. <a href="${urlV("comparar.html?q=" + encodeURIComponent(estado.busca))}">Comparar nas lojas ›</a></p>` : ""}<div class="grid">${[...lista].sort((a,b)=>relevanciaBusca(b)-relevanciaBusca(a)).map(cardHTML).join("")}</div>`
       : `<div class="vazio"><strong>Não achei “${esc(estado.busca || "isso")}” no Drop ainda</strong>Procura direto nas lojas ou limpa os filtros pra ver tudo.<br><br>
-        ${estado.busca ? `<a class="btn btn-laranja" href="comparar.html?q=${encodeURIComponent(estado.busca)}">Comparar nas lojas</a> ` : ""}
+        ${estado.busca ? `<a class="btn btn-laranja" href="${urlV("comparar.html?q=" + encodeURIComponent(estado.busca))}">Comparar nas lojas</a> ` : ""}
         <button class="btn btn-sec" id="vazio-limpar" type="button">Limpar filtros</button></div>`;
     const lc = $("#vazio-limpar");
     if (lc) lc.addEventListener("click", limparFiltros);
@@ -493,6 +495,7 @@ function renderChips() {
     b.addEventListener("click", () => { chips[Number(b.dataset.chip)].limpar(); render(); }));
 
   const params = new URLSearchParams();
+  params.set("v", VERSAO);
   if (estado.busca) params.set("q", estado.busca);
   if (estado.categorias.size) params.set("cat", [...estado.categorias].join(","));
   if (estado.lojas.size) params.set("loja", [...estado.lojas].join(","));
@@ -737,7 +740,7 @@ function renderCupomBanner() {
   el.innerHTML = `<div class="cupom-banner-in">${icon("ticket")}
     <span><strong>Cupom ativo:</strong> ${esc(c.descricao || "desconto na loja")}</span>
     <button type="button" class="cupom-codigo grande" data-cupom-banner="${esc(c.codigo)}">${esc(c.codigo)} ⧉</button>
-    <a href="cupons.html">Ver todos os cupons ›</a></div>`;
+    <a href="${urlV("cupons.html")}">Ver todos os cupons ›</a></div>`;
   el.hidden = false;
   el.querySelector("[data-cupom-banner]").addEventListener("click", async (e) => {
     try { await navigator.clipboard.writeText(e.currentTarget.dataset.cupomBanner); } catch {}
@@ -797,7 +800,7 @@ async function init() {
     irProsResultados();
   }));
 
-  document.querySelectorAll('.mainnav-link[href="index.html#favoritos"]').forEach((a) =>
+  document.querySelectorAll('.mainnav-link[href*="#favoritos"], #btn-favoritos').forEach((a) =>
     a.addEventListener("click", (e) => { e.preventDefault(); abrirFavoritos(true); }));
   ligarCarrossel();
   carregarAnuncios();
