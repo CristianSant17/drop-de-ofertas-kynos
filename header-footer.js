@@ -3,7 +3,7 @@
 (function () {
   /* Versão do site: bump aqui E nos ?v= dos HTML a cada publicação.
      Links internos levam ?v= pra navegação nunca pegar HTML velho do cache do Pages. */
-  const VERSAO = "20261224-polimento19";
+  const VERSAO = "20261224-polimento20";
   const urlV = (href) => {
     const [base, hash] = href.split("#");
     const sep = base.includes("?") ? "&" : "?";
@@ -136,6 +136,39 @@
     const escN = (x) => String(x ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const moedaN = (v) => v == null ? "" : Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
     const CHAVE = "drop:novidades-vistas";
+    /* som curto de novidade (Web Audio, sem arquivo). Navegador so deixa
+       tocar depois de interacao: desbloqueia no 1o toque/clique e, se a
+       novidade chegou antes disso, toca no desbloqueio (ate 60s depois). */
+    const CHAVE_SOM = "drop:som-notificacao";
+    let audioCtx = null, somPendenteEm = 0;
+    const somLigado = () => { try { return localStorage.getItem(CHAVE_SOM) !== "off"; } catch (e) { return true; } };
+    function ding() {
+      if (!somLigado()) return;
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") { somPendenteEm = Date.now(); audioCtx.resume().catch(() => {}); return; }
+        const t = audioCtx.currentTime;
+        [[880, 0], [1318.5, 0.12]].forEach(([freq, atraso]) => {
+          const osc = audioCtx.createOscillator(), ganho = audioCtx.createGain();
+          osc.type = "sine"; osc.frequency.value = freq;
+          ganho.gain.setValueAtTime(0.0001, t + atraso);
+          ganho.gain.exponentialRampToValueAtTime(0.22, t + atraso + 0.02);
+          ganho.gain.exponentialRampToValueAtTime(0.0001, t + atraso + 0.35);
+          osc.connect(ganho).connect(audioCtx.destination);
+          osc.start(t + atraso); osc.stop(t + atraso + 0.4);
+        });
+      } catch (e) {}
+    }
+    function desbloquearSom() {
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+        if (somPendenteEm && Date.now() - somPendenteEm < 60000) { somPendenteEm = 0; setTimeout(ding, 60); }
+      } catch (e) {}
+    }
+    document.addEventListener("pointerdown", desbloquearSom, { passive: true });
+    document.addEventListener("keydown", desbloquearSom);
+    window.dropSomNovidade = ding;
     let novas = [], atuais = null;
 
     const bg = document.createElement("div");
@@ -148,6 +181,7 @@
       <div id="lista-novidades"></div>
       <div class="novidades-rodape">
         <button type="button" class="btn btn-oferta" id="ativar-notificacao" hidden>Ativar notificações neste aparelho</button>
+        <button type="button" class="btn btn-sec" id="alternar-som" style="width:100%;margin-top:8px">Som das notificações: ligado</button>
         <p class="mini" id="notificacao-status"></p>
       </div>`;
     document.body.append(bg, painel);
@@ -163,6 +197,8 @@
       try { localStorage.setItem(CHAVE, JSON.stringify({ ...atuais, quando: new Date().toISOString() })); } catch (e) {}
     }
     function statusNotificacao() {
+      const btnSom = painel.querySelector("#alternar-som");
+      if (btnSom) btnSom.textContent = "Som das notificações: " + (somLigado() ? "ligado (toca pra testar)" : "desligado");
       const btn = painel.querySelector("#ativar-notificacao");
       const st = painel.querySelector("#notificacao-status");
       if (!("Notification" in window)) { btn.hidden = true; st.textContent = "Este navegador não suporta notificações. O sino aqui no site continua funcionando."; return; }
@@ -191,6 +227,12 @@
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !painel.hidden) abrirPainel(false); });
     painel.querySelector("#ativar-notificacao").addEventListener("click", async () => {
       try { await Notification.requestPermission(); } catch (e) {}
+      desbloquearSom(); ding();
+      statusNotificacao();
+    });
+    painel.querySelector("#alternar-som").addEventListener("click", () => {
+      try { localStorage.setItem(CHAVE_SOM, somLigado() ? "off" : "on"); } catch (e) {}
+      desbloquearSom(); if (somLigado()) ding();
       statusNotificacao();
     });
 
@@ -251,9 +293,10 @@
       atualizarBadge();
       if (novas.length) {
         toastNovidades();
+        ding();
         if ("Notification" in window && Notification.permission === "granted") {
           try {
-            const n = new Notification("Drop de Ofertas", { body: novas.length === 1 ? "1 novidade desde tua última visita" : novas.length + " novidades desde tua última visita", icon: "logo.jpg" });
+            const n = new Notification("Drop de Ofertas", { body: novas.length === 1 ? "1 novidade desde tua última visita" : novas.length + " novidades desde tua última visita", icon: "logo.jpg", silent: false });
             n.onclick = () => { window.focus(); abrirPainel(true); n.close(); };
           } catch (e) {}
         }

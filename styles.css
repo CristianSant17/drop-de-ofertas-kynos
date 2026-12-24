@@ -1314,3 +1314,139 @@ body{overflow-x:clip}
   .brand-txt{display:none}
   .hero-slide .hero-txt h1,.hero-txt h1{font-size:1.3rem}
 }
+
+/* ===== REDESIGN MOBILE claro (prints KaBuM x Drop, 2026-12-24) =====
+   So <=860px. PC continua grafite como estava.
+   Cliente no celular quer PROMOCAO: preco/desconto/produto cedo,
+   header enxuto, fundo claro, pouca informacao competindo. */
+@media(max-width:860px){
+  :root{
+    --grafite:#f5f1e8; --grafite2:#ffffff; --superficie:#ffffff;
+    --superficie2:#fff7ed; --texto:#1c1917; --texto2:#5b554d;
+    --borda:#e8dfcf; --bg:#f5f1e8; --card:#fff; --muted:#6b6459;
+    --border:#e8dfcf; --shadow:0 2px 10px rgba(60,40,10,.08);
+  }
+  body{background:#f5f1e8!important;color:#1c1917}
+  .home-ml{background:#f5f1e8;color:#1c1917}
+
+  /* --- header enxuto estilo KaBuM: logo+icones, busca total embaixo --- */
+  .topbar,.home-ml .topbar{background:linear-gradient(180deg,#ff7a1a,#f25c05);color:#fff;border-bottom:0;box-shadow:0 4px 16px rgba(242,92,5,.35)}
+  .tema-natal .topbar{border-bottom:0;box-shadow:0 4px 16px rgba(242,92,5,.35)}
+  .topbar-in{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"brand . acoes" "busca busca busca";gap:6px 8px;padding-top:8px;padding-bottom:10px;align-items:center}
+  .brand{grid-area:brand}
+  .brand img{width:40px;height:40px;border:2px solid #fff}
+  .brand-txt{display:none!important}
+  .papai-noel{display:none!important}
+  .top-actions{grid-area:acoes;gap:2px}
+  .top-btn{color:#fff!important;min-width:42px;min-height:42px;padding:7px;border-radius:50%}
+  .top-btn>span:not([data-icon]){display:none}
+  .top-btn.insta{display:none!important}
+  .top-btn.whats{color:#fff!important}
+  .top-btn b{background:#fff;color:#c2410c}
+  #fav-count{position:absolute;margin:-16px 0 0 14px;font-size:.68rem;padding:0 6px}
+  .top-btn{position:relative}
+  .search{grid-area:busca;width:100%;background:#fff;border:0;border-radius:10px;min-height:46px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+  .search input{background:#fff;color:#1c1917;font-size:16px;padding:11px 14px}
+  .search input::placeholder{color:#9a9184}
+  .search button{background:#fff;color:#f25c05;min-width:48px;padding:0 14px}
+  .search:focus-within{box-shadow:0 0 0 3px rgba(255,255,255,.55)}
+  /* nav de sistemas: faixa branca, icone+rotulo curto, 4 cabem */
+  .mainnav{background:#fff;border-bottom:1px solid #eee3d2}
+  body.tema-natal .mainnav::after{display:none}
+  .mainnav-in{justify-content:space-between;gap:2px;padding-top:6px;padding-bottom:6px;overflow:visible}
+  .mainnav-link{color:#44403c;flex-direction:column;gap:2px;min-height:0;padding:6px 4px;font-size:.72rem;font-weight:700;border-radius:10px;flex:1;justify-content:center;text-align:center}
+  .mainnav-link .icon{width:21px;height:21px;color:#f25c05}
+  .mainnav-link.ativa{background:#fff1e6;color:#c2410c}
+  .mainnav-link.ativa .icon{color:#f25c05}
+  .catnav,.home-ml .catnav{background:#fff;border-bottom:1px solid #f0e7d6}
+  .catnav .wrap{gap:4px;padding-top:6px;padding-bottom:6px}
+  .home-ml .catnav button,.catnav button{color:#5b554d;min-height:34px;padding:6px 12px;font-size:.85rem;border-radius:999px;background:#faf6ee}
+  .home-ml .catnav button.ativa{background:#f25c05;color:#fff;box-shadow:none;transform:none}
+  .guirlanda-real{width:92px!important;opacity:.32!important;top:-34px!important;left:-30px!important}
+  .guirlanda-real.dir{right:-30px!important;left:auto!important}
+
+  /* --- hero compacto: banner, nao tela inteira --- */
+  .hero-slide{border-bottom:0}
+  .hero-in{min-height:0;padding-top:18px;padding-bottom:18px;gap:10px}
+  .hero-tag{font-size:.68rem;letter-spacing:.18em;margin-bottom:5px}
+  .hero-slide .hero-txt h1,.hero-txt h1{font-size:1.42rem;line-height:1.12}
+  .hero-sub{font-size:.88rem;margin:7px 0 12px;color:#ffe9d2}
+  .hero-sistemas{display:none!important}
+  .hero-logo{display:none!important}
+  .btn-hero,.btn-hero-sec{min-height:42px;padding:10px 16px;font-size:.9rem}
+  .hero-dots{padding:7px 0 0}
+  .hero-dots span{width:8px;height:8px}
+  .hero-dots span.ativo{width:24px}
+
+  /* --- menos blocos antes do produto --- */
+  .confianca-strip{display:none!important}
+  .achadinhos-lojas{padding-top:10px;padding-bottom:2px}
+  .achadinhos-lojas .secao-head h2{font-size:1.02rem}
+  .em-alta{padding-top:6px;padding-bottom:2px;font-size:.85rem}
+  .layout{padding-top:8px;padding-bottom:76px}
+  .secao{margin-top:16px}
+  .home-ml .secao{margin-top:16px}
+  .secao-head h2,.home-ml .secao-head h2{font-size:1.12rem;color:#1c1917;font-weight:900}
+  .home-ml .secao-head .link-btn{color:#c2410c}
+
+  /* --- cards brancos, preco gritando --- */
+  .card,.home-ml .card{background:#fff;border:1px solid #eee3d2;border-radius:14px;box-shadow:0 2px 10px rgba(60,40,10,.08);color:#1c1917}
+  .card-img,.home-ml .card-img{background:#fff;border-bottom:1px solid #f3ecdd}
+  .card h3,.home-ml .card h3,.home-ml .card-titulo{color:#292524}
+  .home-ml .preco-ml,.preco{color:#1c1917;font-weight:900}
+  .fileira .preco,.fileira .preco-ml{font-size:1.28rem}
+  .badge-off{background:#e11d48;color:#fff;font-size:.8rem;padding:5px 8px}
+  .home-ml .off-ml{color:#16a34a}
+  .home-ml .parcelas,.home-ml .frete,.frete{color:#16a34a}
+  .preco-antigo,.home-ml .preco-antigo{color:#a39a8b}
+  .loja-badge,.home-ml .loja-badge{background:#faf6ee;color:#78716c;border:1px solid #eee3d2}
+  .fav-btn{background:#fff;border:1px solid #eee3d2;color:#a39a8b}
+  .btn-oferta,.home-ml .btn-oferta{background:linear-gradient(180deg,#ff8a2a,#f25c05);color:#fff}
+  .btn-sec,.btn-comparar{background:#fff;border:1px solid #e8dfcf;color:#c2410c}
+  .historico-preco{background:#f0fdf4;border-color:#bbf7d0;color:#166534}
+  .cupom-card{background:#fff7ed;border-color:#fdba74;color:#9a3412}
+  .cat-tile,.home-ml .cat-tile{background:#fff;border:1px solid #eee3d2;color:#292524;box-shadow:0 2px 8px rgba(60,40,10,.06)}
+  .how,.home-ml .how{background:#fff;border:1px solid #eee3d2}
+  .how-grid p{color:#5b554d}.how-grid strong{color:#1c1917}
+  .vazio{background:#fff;border:1px dashed #e0d4bd;color:#5b554d}
+  .vazio strong{color:#1c1917}
+  .dif-card,.dif-card.destaque{background:#fff;border:1px solid #eee3d2;color:#1c1917;box-shadow:0 2px 8px rgba(60,40,10,.06)}
+  .dif-card small,.dif-card.destaque small{color:#5b554d}
+  .anuncio-card{background:#fff;border:1px solid #eee3d2;color:#1c1917}
+  .anuncio-card p{color:#5b554d}
+  .grupo-comp,.cupom-linha,.guia-card{background:#fff!important;border:1px solid #eee3d2;color:#1c1917;box-shadow:0 2px 10px rgba(60,40,10,.08)}
+  .loja-opcao{background:#faf6ee!important;border:1px solid #eee3d2!important;color:#1c1917}
+  .loja-busca-card{background:#fff;border:1px dashed #e0d4bd;color:#1c1917}
+  .comparar-card{background:#fff;color:#1c1917;border:1px solid #eee3d2}
+  .pagina,.comp-wrap,.cupons-wrap,.guia-wrap{color:#1c1917}
+  .pagina p,.pagina li{color:#44403c!important}
+  .guia-preco{color:#1c1917}
+  .mini,.obs,.atributos,.parcelas,.resultado-info{color:#6b6459}
+  .toolbar{background:transparent}
+  .ordenar select,.preco-inputs input{background:#fff;color:#1c1917;border:1px solid #e8dfcf}
+  .chip-ativo,.home-ml .chip-ativo{background:#f25c05;color:#fff}
+  footer,.home-ml footer{background:#292524;color:#d6d0c4;border-top:3px solid #f25c05}
+  .drawer{background:#fff;color:#1c1917}
+  .novidade-item{border-color:#f0e7d6;color:#1c1917}
+  .novidade-txt small{color:#6b6459}
+  .toast-novidades{background:#292524;border-color:#f25c05;color:#fff}
+
+  /* filtros: gaveta clara + flutuante so icone no canto, sem cobrir */
+  .home-ml .sidebar{background:#fff!important;color:#1c1917}
+  .sidebar .side-head{background:#fff}
+  .filtro-grupo{border-color:#f0e7d6}
+  .filtro-grupo label{color:#44403c}
+  #fechar-filtros{color:#c2410c}
+  .filtros-flutuante{left:auto;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));width:54px;height:54px;min-height:54px;padding:0;border-radius:50%;justify-content:center;font-size:0;box-shadow:0 10px 24px rgba(242,92,5,.45)}
+  .filtros-flutuante .icon{width:24px;height:24px}
+}
+@media(max-width:860px){
+  .circulos-lojas{gap:14px;padding:8px 2px 4px}
+  .circulo{width:76px!important;height:76px!important;padding:7px 4px 9px!important;font-size:.68rem}
+  .circulo strong{font-size:.78rem}
+  .circulo-badge{width:32px!important;height:32px!important;margin-bottom:2px!important}
+  .circulo-badge img{width:26px!important;height:26px!important}
+  .circulo-loja{font-size:.78rem;color:#44403c}
+  .search input{border-radius:10px 0 0 10px}
+  .search button{border-radius:0 10px 10px 0}
+}
