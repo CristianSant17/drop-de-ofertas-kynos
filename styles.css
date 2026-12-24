@@ -1069,3 +1069,26 @@ body.tema-natal .mainnav::after{content:"";position:absolute;left:0;right:0;bott
   background-size:96px 6px;background-repeat:repeat-x;animation:piscaSuave 2.6s ease-in-out infinite}
 @keyframes piscaSuave{0%,100%{opacity:.55}50%{opacity:.9}}
 @media(prefers-reduced-motion:reduce){body.tema-natal .mainnav::after{animation:none}}
+
+/* ===== correcao final visual: guirlanda dentro da tela, badge ML, icones maiores =====
+   A imagem da guirlanda tem os bracos no topo e na lateral esquerda;
+   offsets negativos grandes escondiam os dois. Agora quase toda a massa
+   fica dentro da viewport, pendurada nos cantos sobre as bordas vazias. */
+.guirlanda-real{width:min(330px,34vw)!important;top:-10px!important;left:-10px!important;right:auto!important;z-index:120!important;opacity:.98!important;pointer-events:none!important;transform:none!important;
+  -webkit-mask-image:radial-gradient(130% 130% at 0 0,#000 80%,transparent 99%)!important;
+  mask-image:radial-gradient(130% 130% at 0 0,#000 80%,transparent 99%)!important}
+.guirlanda-real.dir{left:auto!important;right:-10px!important;transform:scaleX(-1)!important;
+  -webkit-mask-image:radial-gradient(130% 130% at 0 0,#000 80%,transparent 99%)!important;
+  mask-image:radial-gradient(130% 130% at 0 0,#000 80%,transparent 99%)!important}
+@media(max-width:760px){.guirlanda-real{width:min(175px,46vw)!important;top:-8px!important;left:-8px!important}.guirlanda-real.dir{right:-8px!important}}
+/* Mercado Livre: fundo amarelo no badge pra o aperto de maos aparecer */
+.loja-badge.loja-mercadolivre .loja-logo{background:#ffe600!important}
+.circulo.loja-mercadolivre .circulo-badge{background:#ffe600!important}
+.circulo-badge.mercadolivre img{background:#ffe600!important}
+/* icones de loja maiores: circulos Achadinhos e cartoes das outras lojas */
+.circulo-badge{width:46px!important;height:46px!important}
+.circulo-badge img{width:38px!important;height:38px!important;padding:2px}
+.loja-busca-card .loja-logo{min-width:32px;height:32px}
+.loja-busca-card .loja-logo img{width:26px;height:26px}
+.loja-busca-card.loja-temu .loja-logo{min-width:38px;height:38px}
+.loja-busca-card.loja-temu .loja-logo img{width:32px;height:32px}
