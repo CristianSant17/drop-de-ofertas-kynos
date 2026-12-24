@@ -928,3 +928,83 @@ body[data-pagina]:not([data-pagina="index.html"]):not([data-pagina=""]) .guirlan
 .circulo.loja-shopee{background:radial-gradient(circle at 35% 30%,#ff7a59,#ee4d2d 65%);border-color:#ee4d2d;color:#fff}
 .circulo.loja-magalu{background:radial-gradient(circle at 35% 30%,#38a5ff,#0086ff 65%);border-color:#0086ff;color:#fff}
 .circulo.loja-kabum strong,.circulo.loja-shopee strong,.circulo.loja-magalu strong{color:#fff}
+
+/* ===== polimento visual: tags de loja, guirlanda, carrossel, hover, loading ===== */
+/* tag da loja com logozinha desenhada (sigla + cor da marca) */
+.loja-badge{display:inline-flex!important;align-items:center;gap:6px;padding:3px 10px 3px 3px!important;border-radius:999px;font-size:.74rem;font-weight:900;letter-spacing:.01em;line-height:1.5;vertical-align:middle;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18);transition:transform .2s ease,filter .2s ease}
+.loja-badge:hover{transform:translateY(-1px);filter:brightness(1.07)}
+.loja-logo{display:grid;place-items:center;min-width:22px;height:22px;padding:0 4px;border-radius:999px;font-style:normal;font-size:.68rem;font-weight:1000;letter-spacing:-.02em;background:rgba(0,0,0,.22);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.loja-badge.loja-mercadolivre{background:#ffe600!important;color:#2d3277!important}.loja-badge.loja-mercadolivre .loja-logo{background:#2d3277;color:#ffe600}
+.loja-badge.loja-amazon{background:#131921!important;color:#fff!important}.loja-badge.loja-amazon .loja-logo{background:#ff9900;color:#131921;font-size:.85rem}
+.loja-badge.loja-kabum{background:#003399!important;color:#fff!important}.loja-badge.loja-kabum .loja-logo{background:#ff7a1a;color:#fff}
+.loja-badge.loja-pichau{background:#111!important;color:#fff!important}.loja-badge.loja-pichau .loja-logo{background:#e30613;color:#fff}
+.loja-badge.loja-terabyte{background:#1a1a1a!important;color:#fff!important}.loja-badge.loja-terabyte .loja-logo{background:#ff6a00;color:#fff}
+.loja-badge.loja-shopee{background:#ee4d2d!important;color:#fff!important}.loja-badge.loja-shopee .loja-logo{background:#fff;color:#ee4d2d}
+.loja-badge.loja-magalu{background:#0086ff!important;color:#fff!important}.loja-badge.loja-magalu .loja-logo{background:#fff;color:#0086ff}
+.loja-badge.loja-temu{background:#fb7701!important;color:#fff!important}.loja-badge.loja-temu .loja-logo{background:#fff;color:#fb7701}
+.loja-badge.loja-shein{background:#000!important;color:#fff!important}.loja-badge.loja-shein .loja-logo{background:#fff;color:#000}
+.filtro-grupo label{display:flex;align-items:center;gap:7px}
+.filtro-grupo .loja-badge{pointer-events:none}
+/* circulos das lojas novas */
+.circulo.loja-pichau{background:radial-gradient(circle at 35% 30%,#3a3a3a,#111 65%);border-color:#e30613;color:#fff}
+.circulo.loja-terabyte{background:radial-gradient(circle at 35% 30%,#ffb066,#ff6a00 65%);border-color:#ff6a00;color:#1a1a1a}
+.circulo.loja-temu{background:radial-gradient(circle at 35% 30%,#ffb066,#fb7701 65%);border-color:#fb7701;color:#fff}
+.circulo.loja-shein{background:radial-gradient(circle at 35% 30%,#444,#000 65%);border-color:#fff;color:#fff}
+.circulo.loja-pichau strong,.circulo.loja-temu strong,.circulo.loja-shein strong{color:#fff}
+.circulo.loja-terabyte strong{color:#1a1a1a}
+.circulo-badge.pichau{background:#e30613;color:#fff}.circulo-badge.terabyte{background:#1a1a1a;color:#ff6a00}
+.circulo-badge.temu{background:#fff;color:#fb7701}.circulo-badge.shein{background:#fff;color:#000}
+/* cartoes buscar nas outras lojas com cor da loja */
+.loja-busca-card{display:flex;flex-direction:column;gap:8px;align-items:flex-start;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.loja-busca-card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.loja-busca-card.loja-mercadolivre{border-top:4px solid #ffe600}.loja-busca-card.loja-amazon{border-top:4px solid #ff9900}
+.loja-busca-card.loja-kabum{border-top:4px solid #2f6fe4}.loja-busca-card.loja-pichau{border-top:4px solid #e30613}
+.loja-busca-card.loja-terabyte{border-top:4px solid #ff6a00}.loja-busca-card.loja-shopee{border-top:4px solid #ee4d2d}
+.loja-busca-card.loja-magalu{border-top:4px solid #0086ff}.loja-busca-card.loja-temu{border-top:4px solid #fb7701}
+.loja-busca-card.loja-shein{border-top:4px solid #fff}
+/* guirlanda visivel pendurada nos cantos, sobre o header mas fora da logo/busca */
+.guirlanda-real{z-index:120!important;width:min(240px,26vw)!important;top:-34px!important;left:-78px!important;opacity:.98!important;pointer-events:none!important}
+.guirlanda-real.dir{left:auto!important;right:-78px!important}
+@media(max-width:760px){.guirlanda-real{width:128px!important;top:-22px!important;left:-52px!important}.guirlanda-real.dir{right:-52px!important}}
+/* gaveta de favoritos e camadas sobre o header */
+.drawer-bg{z-index:200!important}.drawer{z-index:201!important}
+#modal-comparar{z-index:210!important}.toast{z-index:220!important}
+@media(max-width:900px){.sidebar{z-index:190!important}}
+/* carrossel puxando suave */
+.hero-carrossel{overflow:hidden}
+.hero-slides{transition:transform .85s cubic-bezier(.25,.8,.25,1)!important}
+.hero-slides.arrastando{transition:none!important}
+.hero-slide .hero-txt,.hero-slide .hero-logo{transition:opacity .7s ease .12s,transform .7s cubic-bezier(.25,.8,.25,1) .12s}
+.hero-slide:not(.slide-ativo) .hero-txt{opacity:.25;transform:translateX(34px)}
+.hero-slide:not(.slide-ativo) .hero-logo{opacity:.3;transform:translateX(22px) scale(.96)}
+.hero-slide.slide-ativo .hero-txt,.hero-slide.slide-ativo .hero-logo{opacity:1;transform:none}
+.hero-sistemas{list-style:none;margin:14px 0 4px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:560px}
+.hero-sistemas li{background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:9px 12px;display:flex;flex-direction:column;gap:1px;transition:transform .22s ease,background .22s ease,border-color .22s ease}
+.hero-sistemas li:hover{transform:translateY(-2px);background:rgba(0,0,0,.42);border-color:var(--dourado,#ffb81c)}
+.hero-sistemas strong{color:#ffb81c;font-size:.95rem}.hero-sistemas span{font-size:.82rem;opacity:.92}
+@media(max-width:560px){.hero-sistemas{grid-template-columns:1fr 1fr;gap:6px}.hero-sistemas li{padding:7px 9px}.hero-sistemas span{display:none}}
+/* hover suave em tudo que clica */
+a,button,.card,.cat-tile,.circulo-loja,.chip-ativo,.em-alta button,.atalho-comp,.sugestao-comp,.guia-big,.loja-opcao,.cupom-box,.mainnav-link,.catnav button,.top-btn,.btn,.btn-sec{transition:transform .22s ease,box-shadow .22s ease,background-color .22s ease,color .22s ease,border-color .22s ease,filter .22s ease,opacity .22s ease}
+.circulo-loja:hover{transform:translateY(-4px) scale(1.03)}
+.circulo-loja:hover .circulo{box-shadow:0 12px 26px rgba(0,0,0,.45)}
+.em-alta button:hover,.atalho-comp:hover{transform:translateY(-2px)}
+.sugestao-comp:hover,.guia-big:hover{transform:translateY(-4px)}
+.loja-opcao:hover{transform:translateY(-3px)}
+/* carregamento esmaecendo + skeleton shimmer */
+body{animation:paginaEntra .45s ease both}
+@keyframes paginaEntra{from{opacity:0}to{opacity:1}}
+#feed{animation:paginaEntra .4s ease both}
+.skeleton-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;padding:8px 0}
+.skeleton-card{background:var(--superficie,#1d1f26);border:1px solid var(--borda,#2c2f38);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.skeleton-card span{display:block;border-radius:8px;background:linear-gradient(100deg,#262933 40%,#343947 50%,#262933 60%);background-size:200% 100%;animation:shimmer 1.15s linear infinite}
+.sk-img{height:150px}.sk-linha{height:14px;width:75%}.sk-linha.larga{width:95%}.sk-linha.curta{width:45%}
+@keyframes shimmer{from{background-position:180% 0}to{background-position:-20% 0}}
+.carregando-txt{text-align:center;color:var(--texto2,#b8bcc7);font-weight:700;animation:pulsoTxt 1.2s ease-in-out infinite}
+@keyframes pulsoTxt{0%,100%{opacity:.45}50%{opacity:1}}
+/* guia por orcamento */
+.guia-tag{color:#ffb81c;font-weight:1000;letter-spacing:.14em;font-size:.8rem;margin:0}
+.guia-visual h1{font-size:clamp(1.9rem,5vw,3rem)}
+.guia-chips button{transition:transform .22s ease,background-color .22s ease,border-color .22s ease,color .22s ease}
+.guia-chips button:hover:not(:disabled){transform:translateY(-3px) scale(1.03)}
+.guia-cat{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+@media(prefers-reduced-motion:reduce){.hero-slides,.hero-slide .hero-txt,.hero-slide .hero-logo{transition:none!important}body,#feed{animation:none}.skeleton-card span,.carregando-txt{animation:none}}

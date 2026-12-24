@@ -3,7 +3,7 @@
 (function () {
   /* Versão do site: bump aqui E nos ?v= dos HTML a cada publicação.
      Links internos levam ?v= pra navegação nunca pegar HTML velho do cache do Pages. */
-  const VERSAO = "20261224-refs5";
+  const VERSAO = "20261224-polimento1";
   const urlV = (href) => {
     const [base, hash] = href.split("#");
     const sep = base.includes("?") ? "&" : "?";
@@ -73,7 +73,7 @@
       ${link("index.html", "home", "Início")}
       ${link("comparar.html", "scale", "Comparar preços")}
       ${link("cupons.html", "ticket", "Cupons", '<b class="nav-badge" id="nav-cupons-count" hidden></b>')}
-      ${link("guia.html", "book", "Guia rápido")}
+      ${link("guia.html", "wallet", "Por orçamento")}
     </div></nav>`;
 
   const antigo = document.querySelector("header.topbar");
@@ -93,7 +93,7 @@
       </div>
       <nav class="rodape-col" aria-label="Atalhos"><h3>Achar rápido</h3>
         <a href="${urlV("index.html")}">Início</a><a href="${urlV("comparar.html")}">Comparar preços</a><a href="${urlV("cupons.html")}">Cupons</a>
-        <a href="${urlV("guia.html")}">Guia rápido</a><a href="${urlV("index.html#favoritos")}">Favoritos</a></nav>
+        <a href="${urlV("guia.html")}">Por orçamento</a><a href="${urlV("index.html#favoritos")}">Favoritos</a></nav>
       <nav class="rodape-col" aria-label="Categorias"><h3>Categorias</h3>
         <a href="${urlV("index.html?cat=Monitores")}">Monitores</a><a href="${urlV("index.html?cat=Perif%C3%A9ricos")}">Periféricos</a>
         <a href="${urlV("index.html?cat=%C3%81udio")}">Áudio</a><a href="${urlV("index.html?cat=PC%20Gamer")}">PC Gamer</a>

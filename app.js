@@ -4,15 +4,19 @@
    filtros, badges e botões se adaptam sozinhos. */
 
 const CANAL = "https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26";
-const VERSAO = window.DROP_VERSAO || "20261224-refs5";
+const VERSAO = window.DROP_VERSAO || "20261224-polimento1";
 const urlV = window.dropUrl || ((href) => href + (href.includes("?") ? "&" : "?") + "v=" + VERSAO);
 
 const LOJAS_PADRAO = {
-  mercadolivre: { nome: "Mercado Livre", classe: "" },
-  amazon: { nome: "Amazon", classe: "amazon" },
-  shopee: { nome: "Shopee", classe: "shopee" },
-  magalu: { nome: "Magalu", classe: "magalu" },
-  kabum: { nome: "KaBuM", classe: "kabum" },
+  mercadolivre: { nome: "Mercado Livre", classe: "mercadolivre", sigla: "ML" },
+  amazon: { nome: "Amazon", classe: "amazon", sigla: "a" },
+  shopee: { nome: "Shopee", classe: "shopee", sigla: "S" },
+  magalu: { nome: "Magalu", classe: "magalu", sigla: "M" },
+  kabum: { nome: "KaBuM", classe: "kabum", sigla: "K!" },
+  pichau: { nome: "Pichau", classe: "pichau", sigla: "P" },
+  terabyte: { nome: "TerabyteShop", classe: "terabyte", sigla: "T" },
+  temu: { nome: "Temu", classe: "temu", sigla: "T" },
+  shein: { nome: "SHEIN", classe: "shein", sigla: "S" },
 };
 
 const CATEGORIAS_BASE = ["Monitores", "Periféricos", "Áudio", "PC Gamer", "Celulares", "Games", "Casa Tech", "Roupas", "Casa", "Beleza", "Esporte", "Mobilidade", "Brinquedos"];
@@ -83,7 +87,13 @@ function desconto(o) {
   return Math.round((1 - o.preco / o.precoAntigo) * 100);
 }
 function lojaDe(o) {
-  return LOJAS[o.loja] || { nome: o.loja || "Loja", classe: "" };
+  const chave = typeof o === "string" ? o : o.loja;
+  return LOJAS[chave] || { nome: chave || "Loja", classe: chave || "", sigla: (chave || "L").slice(0, 2).toUpperCase() };
+}
+/* Tag da loja com logozinha desenhada (sigla + cor da marca, sem hotlink) */
+function badgeLoja(o) {
+  const l = lojaDe(o);
+  return `<span class="loja-badge loja-${esc(l.classe)}"><i class="loja-logo" aria-hidden="true">${esc(l.sigla || l.nome.slice(0, 2).toUpperCase())}</i>${esc(l.nome)}</span>`;
 }
 function limparTitulo(t){return String(t||"Oferta").replace(/AjustáVel/g,"Ajustável").replace(/\bE\b(?=\s[A-ZÁÉÍÓÚ])/g,"e").replace(/\s*[-–—|·:]\s*R\$\s*[\d.]+(?:,\d{1,2})?\b/gi,"").replace(/\bR\$\s*[\d.]+(?:,\d{1,2})?\b/gi,"").replace(/\s{2,}/g," ").replace(/[\s\-–—|·:]+$/,"").trim()||"Oferta";}
 function normalizar(o) {
@@ -221,7 +231,7 @@ function abrirComparacao(id) {
       <button class="link-btn comparar-fechar" data-fechar-comparar type="button">Fechar ✕</button>
       <h2>Comparar preços</h2><p class="comparar-titulo">${esc(o.titulo)}</p>
       ${lista.map((x, i) => `<div class="comparar-linha ${i === 0 ? "menor" : ""}">
-        <span class="loja-badge ${esc(lojaDe(x).classe)}">${esc(lojaDe(x).nome)}</span>
+        ${badgeLoja(x)}
         <span class="comparar-preco">${x.preco !== null ? moeda(x.preco) : "ver na loja"}${i === 0 && lista.length > 1 ? ' <b class="selo-menor">menor preço</b>' : ""}</span>
         <span class="comparar-extra">${x.freteGratis ? "Frete grátis" : ""}${x.parcelas ? " · " + esc(x.parcelas) : ""}</span>
         <a class="btn btn-oferta" href="${esc(x.link)}" target="_blank" rel="noopener sponsored">Ir pra loja</a>
@@ -274,7 +284,7 @@ function cardHTML(o) {
       ${fav && quedaFavorito(o) > 0 ? `<div class="queda-fav">Baixou ${moeda(quedaFavorito(o))} desde que tu salvou</div>` : ""}
       ${o.cupom ? `<div class="cupom-card">${icon("ticket")} ${esc(o.cupom.descricao || ("Cupom " + o.cupom.codigo))}${o.cupom.codigo ? ` <button type="button" class="cupom-codigo" data-cupom="${esc(o.cupom.codigo)}">${esc(o.cupom.codigo)} ⧉</button>` : ""}</div>` : ""}
       <div class="card-rodape">
-        <span class="loja-badge ${esc(loja.classe)}">${esc(loja.nome)}</span>
+        ${badgeLoja(o)}
         ${o.status === "invalida" || o.status === "expirada" ? `<span class="loja-badge" style="background:#fee2e2;color:#991b1b">${o.status}</span>` : ""}
       </div>
       <div class="card-acoes">
@@ -416,13 +426,13 @@ function grupoCheck(titulo, itens, selecionados, aoMudar) {
   if (!itens.length) return "";
   return `<div class="filtro-grupo"><h3>${esc(titulo)}</h3>${itens.map((i) => `
     <label><input type="checkbox" data-grupo="${esc(titulo)}" value="${esc(i.valor)}" ${selecionados.has(i.valor) ? "checked" : ""}>
-    ${esc(i.rotulo)} <span class="qtd">${i.qtd}</span></label>`).join("")}</div>`;
+    ${i.html || esc(i.rotulo)} <span class="qtd">${i.qtd}</span></label>`).join("")}</div>`;
 }
 function renderFiltros() {
   const cats = [...new Set([...CATEGORIAS_BASE, ...ofertas.map((o) => o.categoria)])]
     .map((c) => ({ valor: c, rotulo: c, qtd: contagem((o) => o.categoria === c, "categoria") })).filter((i) => i.qtd > 0 || estado.categorias.has(i.valor));
   const lojas = [...new Set(ofertas.map((o) => o.loja))]
-    .map((l) => ({ valor: l, rotulo: (LOJAS[l] || {}).nome || l, qtd: contagem((o) => o.loja === l, "loja") })).filter((i) => i.qtd > 0 || estado.lojas.has(i.valor));
+    .map((l) => ({ valor: l, rotulo: (LOJAS[l] || {}).nome || l, html: badgeLoja(l), qtd: contagem((o) => o.loja === l, "loja") })).filter((i) => i.qtd > 0 || estado.lojas.has(i.valor));
 
   const chavesAttr = [...new Set(ofertas.flatMap((o) => Object.keys(atributosDaOferta(o))))];
   const gruposAttr = chavesAttr.map((chave) => {
@@ -566,7 +576,7 @@ function renderFavoritos() {
       ${o.imagem ? `<img src="${esc(o.imagem)}" alt="">` : `<div class="fav-sem">${icon(ICONE_CATEGORIA[o.categoria] || "bag")}</div>`}
       <div>
         <h3>${esc(o.titulo)}</h3>
-        <span class="loja-badge ${esc(lojaDe(o).classe)}">${esc(lojaDe(o).nome)}</span>
+        ${badgeLoja(o)}
         ${o.preco !== null ? `<div class="preco">${moeda(o.preco)}</div>` : ""}
         ${quedaFavorito(o) > 0 ? `<div class="queda-fav">Baixou ${moeda(quedaFavorito(o))} desde que tu salvou</div>` : ""}
         <div class="fav-acoes">
@@ -626,6 +636,7 @@ function ligarCarrossel() {
   const pintar = () => {
     trilho.style.transform = `translateX(calc(${-atual * 100}% + ${arrastando ? deltaX : 0}px))`;
     dots.forEach((d, j) => d.classList.toggle("ativo", atual === j));
+    [...trilho.children].forEach((sl, j) => sl.classList.toggle("slide-ativo", atual === j));
   };
   const ir = (i) => { atual = (i + total) % total; pintar(); reiniciar(); };
   const reiniciar = () => { clearInterval(timer); timer = setInterval(() => { if (!document.hidden && !arrastando) ir(atual + 1); }, 6000); };
@@ -638,7 +649,7 @@ function ligarCarrossel() {
   const soltar = () => {
     if (!arrastando) return;
     arrastando = false; trilho.classList.remove("arrastando");
-    if (Math.abs(deltaX) > 60) atual = (atual + (deltaX < 0 ? 1 : -1) + total) % total;
+    if (Math.abs(deltaX) > Math.min(90, trilho.clientWidth * .14)) atual = (atual + (deltaX < 0 ? 1 : -1) + total) % total;
     deltaX = 0; pintar(); reiniciar();
   };
   trilho.addEventListener("pointerup", soltar);
@@ -819,7 +830,7 @@ function renderAchadinhos() {
   if (!porLoja.length) { el.hidden = true; return; }
   el.innerHTML = `<div class="secao-head"><h2>Achadinhos por loja</h2></div>
     <div class="circulos-lojas">${porLoja.map((x) => `<button type="button" class="circulo-loja" data-loja-circ="${esc(x.loja)}">
-      <span class="circulo loja-${esc(x.loja)}"><span class="circulo-badge ${esc((LOJAS[x.loja]||{}).classe || x.loja)}">${esc(x.nome.split(/\s+/).map((p)=>p[0]).join("").slice(0,2).toUpperCase())}</span>${x.maior ? `até<br><strong>${x.maior}% OFF</strong>` : `<strong>${x.n}</strong><br>ofertas`}</span>
+      <span class="circulo loja-${esc(x.loja)}"><span class="circulo-badge ${esc((LOJAS[x.loja]||{}).classe || x.loja)}">${esc((LOJAS[x.loja]||{}).sigla || x.nome.slice(0,2).toUpperCase())}</span>${x.maior ? `até<br><strong>${x.maior}% OFF</strong>` : `<strong>${x.n}</strong><br>ofertas`}</span>
       <span>${esc(x.nome)}</span></button>`).join("")}</div>`;
   el.hidden = filtrando();
   el.querySelectorAll("[data-loja-circ]").forEach((b) => b.addEventListener("click", () => {
@@ -856,6 +867,8 @@ function renderEmAlta() {
 
 async function init() {
   lerURL();
+  const feedEl = $("#feed");
+  if (feedEl && !feedEl.innerHTML.trim()) feedEl.innerHTML = `<div class="skeleton-grade" aria-hidden="true">${'<div class="skeleton-card"><span class="sk-img"></span><span class="sk-linha larga"></span><span class="sk-linha"></span><span class="sk-linha curta"></span></div>'.repeat(8)}</div><p class="carregando-txt">Garimpando as ofertas…</p>`;
   try {
     const r = await fetch("ofertas.json?v=" + Date.now());
     const dados = await r.json();

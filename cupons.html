@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cupons — Drop de Ofertas</title>
   <meta name="description" content="Cupons ativos do Drop de Ofertas: copia o código, ativa na loja e aproveita o desconto.">
-  <link rel="icon" href="logo.jpg?v=20261224-refs5">
-  <link rel="stylesheet" href="styles.css?v=20261224-refs5">
+  <link rel="icon" href="logo.jpg?v=20261224-polimento1">
+  <link rel="stylesheet" href="styles.css?v=20261224-polimento1">
   <style>
     body{background:#17181c}
     .pagina{max-width:900px;margin:0 auto;padding:28px 16px 60px}
@@ -20,22 +20,23 @@
 </head>
 <body class="tema-natal">
   <header class="topbar"><div class="wrap topbar-in">
-    <a class="brand" href="index.html?v=20261224-refs5"><img src="logo.jpg?v=20261224-refs5" alt="Drop de Ofertas" width="52" height="52">
+    <a class="brand" href="index.html?v=20261224-polimento1"><img src="logo.jpg?v=20261224-polimento1" alt="Drop de Ofertas" width="52" height="52">
       <span class="brand-txt"><strong>Drop de Ofertas</strong><small>TECH, CASA &amp; MUITO MAIS</small></span></a>
-  </div><nav class="mainnav" aria-label="Diferenciais do Drop"><div class="wrap mainnav-in"><a class="mainnav-link" href="comparar.html?v=20261224-refs5"><span data-icon="scale"></span>Comparar preços</a><a class="mainnav-link ativa" href="cupons.html?v=20261224-refs5"><span data-icon="ticket"></span>Cupons<b class="nav-badge" id="nav-cupons-count" hidden></b></a><a class="mainnav-link" href="guia.html?v=20261224-refs5"><span data-icon="book"></span>Guia de compra</a><a class="mainnav-link" href="index.html?v=20261224-refs5#favoritos"><span data-icon="heart"></span>Favoritos</a><a class="mainnav-link" href="https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26" target="_blank" rel="noopener"><span data-icon="chat"></span>Canal</a></div></nav></header>
+  </div><nav class="mainnav" aria-label="Diferenciais do Drop"><div class="wrap mainnav-in"><a class="mainnav-link" href="comparar.html?v=20261224-polimento1"><span data-icon="scale"></span>Comparar preços</a><a class="mainnav-link ativa" href="cupons.html?v=20261224-polimento1"><span data-icon="ticket"></span>Cupons<b class="nav-badge" id="nav-cupons-count" hidden></b></a><a class="mainnav-link" href="guia.html?v=20261224-polimento1"><span data-icon="book"></span>Por orçamento</a><a class="mainnav-link" href="index.html?v=20261224-polimento1#favoritos"><span data-icon="heart"></span>Favoritos</a><a class="mainnav-link" href="https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26" target="_blank" rel="noopener"><span data-icon="chat"></span>Canal</a></div></nav></header>
   <main class="pagina">
     <h1>Cupons pra pagar menos</h1>
     <p class="cupons-sub">Um clique copia. Cola na loja e pronto. #publi</p>
     <section class="anuncio" id="anuncio-topo" hidden></section>
     <div id="lista-cupons"><p>Carregando cupons…</p></div>
-    <p><a href="index.html?v=20261224-refs5">← Voltar pras ofertas</a> · <a href="guia.html?v=20261224-refs5">Guia de compra</a> · <a href="sobre.html?v=20261224-refs5">Sobre</a> · <a href="privacidade.html?v=20261224-refs5">Privacidade</a></p>
+    <p><a href="index.html?v=20261224-polimento1">← Voltar pras ofertas</a> · <a href="guia.html?v=20261224-polimento1">Por orçamento</a> · <a href="sobre.html?v=20261224-polimento1">Sobre</a> · <a href="privacidade.html?v=20261224-polimento1">Privacidade</a></p>
   </main>
-  <script src="header-footer.js?v=20261224-refs5"></script>
-  <script src="icons.js?v=20261224-refs5"></script>
-  <script src="supabase-config.js?v=20261224-refs5"></script>
+  <script src="header-footer.js?v=20261224-polimento1"></script>
+  <script src="icons.js?v=20261224-polimento1"></script>
+  <script src="supabase-config.js?v=20261224-polimento1"></script>
   <script>
     const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-    const LOJAS = { mercadolivre: "Mercado Livre", amazon: "Amazon", kabum: "KaBuM", shopee: "Shopee", magalu: "Magalu" };
+    const LOJAS = { mercadolivre: ["Mercado Livre","ML"], amazon: ["Amazon","a"], kabum: ["KaBuM","K!"], pichau: ["Pichau","P"], terabyte: ["TerabyteShop","T"], shopee: ["Shopee","S"], magalu: ["Magalu","M"], temu: ["Temu","T"], shein: ["SHEIN","S"] };
+    const badgeLoja = (chave) => { const l = LOJAS[chave]; return l ? `<span class="loja-badge loja-${esc(chave)}"><i class="loja-logo" aria-hidden="true">${esc(l[1])}</i>${esc(l[0])}</span>` : `<span class="loja-badge">${esc(chave || "Loja")}</span>`; };
     async function carregar() {
       let cupons = [];
       try {
@@ -55,7 +56,7 @@
         <div class="cupom-linha">
           <div style="flex:1;min-width:220px">
             <span class="codigo">${esc(c.codigo)}</span>
-            <span class="loja-badge">${esc(LOJAS[c.loja] || c.loja || "Loja")}</span>
+            ${badgeLoja(c.loja)}
             <p>${esc(c.descricao || "")}</p>
             ${c.validade ? `<span class="validade">Válido até ${new Date(c.validade).toLocaleDateString("pt-BR")}</span>` : ""}
           </div>
@@ -64,7 +65,7 @@
         </div>`).join("")
         : `<div class="vazio vazio-cupons"><span class="vazio-icone">${icon("ticket")}</span><strong>Sem cupom ativo agora</strong>
             <span>Mas tem oferta boa rolando — e cupom novo cai primeiro no canal.</span>
-            <span class="vazio-acoes"><a class="btn btn-oferta" href="index.html?v=20261224-refs5">Ver ofertas do dia</a>
+            <span class="vazio-acoes"><a class="btn btn-oferta" href="index.html?v=20261224-polimento1">Ver ofertas do dia</a>
             <a class="btn-sec" href="https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26" target="_blank" rel="noopener">Entrar no canal</a></span></div>`;
       document.querySelectorAll("[data-copiar]").forEach((b) => b.onclick = async () => {
         try { await navigator.clipboard.writeText(b.dataset.copiar); b.textContent = "Copiado!"; } catch {}

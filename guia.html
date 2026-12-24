@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Guia rápido — Drop de Ofertas</title>
-  <meta name="description" content="Como escolher monitor até R$ 1.000: polegadas, resolução, Hz e painel, com as ofertas reais do Drop de Ofertas.">
-  <link rel="icon" href="logo.jpg?v=20261224-refs5">
-  <link rel="stylesheet" href="styles.css?v=20261224-refs5">
+  <title>Por orçamento: tem até R$ 200? Ache aqui — Drop de Ofertas</title>
+  <meta name="description" content="Tem até R$ 200, R$ 500 ou R$ 1.000 pra gastar? Escolhe a faixa e vê as ofertas reais do Drop num clique.">
+  <link rel="icon" href="logo.jpg?v=20261224-polimento1">
+  <link rel="stylesheet" href="styles.css?v=20261224-polimento1">
   <style>
     body{background:#17181c}
     .pagina{max-width:900px;margin:0 auto;padding:28px 16px 60px;line-height:1.65}
@@ -20,24 +20,26 @@
 </head>
 <body class="tema-natal">
   <header class="topbar"><div class="wrap topbar-in">
-    <a class="brand" href="index.html?v=20261224-refs5"><img src="logo.jpg?v=20261224-refs5" alt="Drop de Ofertas" width="52" height="52">
+    <a class="brand" href="index.html?v=20261224-polimento1"><img src="logo.jpg?v=20261224-polimento1" alt="Drop de Ofertas" width="52" height="52">
       <span class="brand-txt"><strong>Drop de Ofertas</strong><small>TECH, CASA &amp; MUITO MAIS</small></span></a>
-  </div><nav class="mainnav" aria-label="Diferenciais do Drop"><div class="wrap mainnav-in"><a class="mainnav-link" href="comparar.html?v=20261224-refs5"><span data-icon="scale"></span>Comparar preços</a><a class="mainnav-link" href="cupons.html?v=20261224-refs5"><span data-icon="ticket"></span>Cupons<b class="nav-badge" id="nav-cupons-count" hidden></b></a><a class="mainnav-link ativa" href="guia.html?v=20261224-refs5"><span data-icon="book"></span>Guia de compra</a><a class="mainnav-link" href="index.html?v=20261224-refs5#favoritos"><span data-icon="heart"></span>Favoritos</a><a class="mainnav-link" href="https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26" target="_blank" rel="noopener"><span data-icon="chat"></span>Canal</a></div></nav></header>
+  </div><nav class="mainnav" aria-label="Diferenciais do Drop"><div class="wrap mainnav-in"><a class="mainnav-link" href="comparar.html?v=20261224-polimento1"><span data-icon="scale"></span>Comparar preços</a><a class="mainnav-link" href="cupons.html?v=20261224-polimento1"><span data-icon="ticket"></span>Cupons<b class="nav-badge" id="nav-cupons-count" hidden></b></a><a class="mainnav-link ativa" href="guia.html?v=20261224-polimento1"><span data-icon="book"></span>Por orçamento</a><a class="mainnav-link" href="index.html?v=20261224-polimento1#favoritos"><span data-icon="heart"></span>Favoritos</a><a class="mainnav-link" href="https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26" target="_blank" rel="noopener"><span data-icon="chat"></span>Canal</a></div></nav></header>
   <main class="pagina guia-visual">
-    <h1>Guia rápido</h1>
-    <p class="guia-sub">Sem textão: escolhe a faixa, vê o preço, clica. #publi</p>
+    <p class="guia-tag">POR ORÇAMENTO</p>
+    <h1>Tem até R$ 200?<br>Ache aqui num clique.</h1>
+    <p class="guia-sub">Escolhe quanto tu pode gastar, vê só o que cabe no bolso e clica. Sem textão. #publi</p>
     <div class="guia-chips" id="guia-chips"></div>
-    <div id="guia-ofertas"><p>Carregando…</p></div>
+    <div id="guia-ofertas"><div class="skeleton-grade" aria-hidden="true"><div class="skeleton-card"><span class="sk-img"></span><span class="sk-linha larga"></span><span class="sk-linha curta"></span></div><div class="skeleton-card"><span class="sk-img"></span><span class="sk-linha larga"></span><span class="sk-linha curta"></span></div><div class="skeleton-card"><span class="sk-img"></span><span class="sk-linha larga"></span><span class="sk-linha curta"></span></div></div><p class="carregando-txt">Garimpando as ofertas…</p></div>
     <section class="anuncio" id="anuncio-topo" hidden></section>
   </main>
-  <script src="header-footer.js?v=20261224-refs5"></script>
-  <script src="icons.js?v=20261224-refs5"></script>
-  <script src="supabase-config.js?v=20261224-refs5"></script>
+  <script src="header-footer.js?v=20261224-polimento1"></script>
+  <script src="icons.js?v=20261224-polimento1"></script>
+  <script src="supabase-config.js?v=20261224-polimento1"></script>
   <script>
     function limparTitulo(t){return String(t||"Oferta").replace(/AjustáVel/g,"Ajustável").replace(/\bE\b(?=\s[A-ZÁÉÍÓÚ])/g,"e").replace(/\s*[-–—|·:]\s*R\$\s*[\d.]+(?:,\d{1,2})?\b/gi,"").replace(/\bR\$\s*[\d.]+(?:,\d{1,2})?\b/gi,"").replace(/\s{2,}/g," ").replace(/[\s\-–—|·:]+$/,"").trim()||"Oferta";}
     const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const moeda = (v) => Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-    const LOJAS = { mercadolivre: "Mercado Livre", amazon: "Amazon", kabum: "KaBuM", shopee: "Shopee", magalu: "Magalu" };
+    const LOJAS = { mercadolivre: ["Mercado Livre","ML"], amazon: ["Amazon","a"], kabum: ["KaBuM","K!"], pichau: ["Pichau","P"], terabyte: ["TerabyteShop","T"], shopee: ["Shopee","S"], magalu: ["Magalu","M"], temu: ["Temu","T"], shein: ["SHEIN","S"] };
+    const badgeLoja = (chave) => { const l = LOJAS[chave]; return l ? `<span class="loja-badge loja-${esc(chave)}"><i class="loja-logo" aria-hidden="true">${esc(l[1])}</i>${esc(l[0])}</span>` : ""; };
     const FAIXAS = [
       ["Até R$ 200", 0, 200], ["R$ 200–500", 200, 500], ["R$ 500–1.000", 500, 1000],
       ["R$ 1.000–2.500", 1000, 2500], ["Acima de R$ 2.500", 2500, 1e12],
@@ -50,7 +52,7 @@
         ${d ? `<span class="guia-off">${d}% OFF</span>` : ""}
         <strong>${esc(limparTitulo(o.titulo))}</strong>
         <span class="guia-preco">${moeda(o.preco)}</span>
-        <span class="guia-cat">${esc([o.categoria === "Outros" ? "" : o.categoria, o.loja ? (LOJAS[o.loja] || o.loja) : ""].filter(Boolean).join(" · "))}</span>
+        <span class="guia-cat">${esc(o.categoria === "Outros" ? "" : o.categoria || "")} ${badgeLoja(o.loja)}</span>
         <span class="btn btn-oferta guia-btn">Ver oferta</span></a>`;
     }
     function render() {
