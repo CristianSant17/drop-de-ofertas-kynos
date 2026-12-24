@@ -1638,3 +1638,10 @@ html[data-tema="claro"] .tracker-secao-topo{color:#292524}
   .tracker-secao-topo{font-size:1rem;min-height:50px}
   .secao-dia .marquee-fileira{padding-top:8px}
 }
+
+/* ===== hover do card sem bug: moldura fixa, so zoom interno ===== */
+.card{transition:box-shadow .25s ease,border-color .25s ease}
+.card:hover,.home-ml .card:hover{transform:none}
+.card-img{flex:0 0 auto}
+.card-img img,.gal-slide img{transform-origin:center;will-change:transform}
+.card:hover .card-img img{transform:scale(1.05)}

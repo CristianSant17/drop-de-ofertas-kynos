@@ -192,3 +192,24 @@ grant insert, update, delete on public.categorias to authenticated;
 -- Galeria (links originais da loja): rodar se a tabela ja existia
 -- alter table public.ofertas_site add column if not exists imagens jsonb default '[]'::jsonb;
 -- alter table public.ofertas_site add column if not exists video text default '';
+
+-- Relatorios do site: eventos anonimos (busca, categoria, clique em produto).
+-- Sem dado pessoal: so o termo/categoria/produto e a data.
+create table if not exists public.eventos_site (
+  id bigint generated always as identity primary key,
+  tipo text not null check (tipo in ('busca','categoria','clique_produto')),
+  termo text check (termo is null or char_length(termo) <= 120),
+  categoria text check (categoria is null or char_length(categoria) <= 80),
+  produto text check (produto is null or char_length(produto) <= 200),
+  criado_em timestamptz not null default now()
+);
+alter table public.eventos_site enable row level security;
+drop policy if exists "eventos registro publico" on public.eventos_site;
+create policy "eventos registro publico" on public.eventos_site
+  for insert to anon, authenticated with check (true);
+drop policy if exists "eventos leitura admin" on public.eventos_site;
+create policy "eventos leitura admin" on public.eventos_site
+  for select to authenticated using (public.eh_admin());
+grant insert on public.eventos_site to anon, authenticated;
+grant select on public.eventos_site to authenticated;
+grant usage, select on sequence public.eventos_site_id_seq to anon, authenticated;

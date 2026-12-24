@@ -4,7 +4,7 @@
    filtros, badges e botões se adaptam sozinhos. */
 
 const CANAL = "https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26";
-const VERSAO = window.DROP_VERSAO || "20261224-polimento25";
+const VERSAO = window.DROP_VERSAO || "20261224-polimento26";
 const urlV = window.dropUrl || ((href) => href + (href.includes("?") ? "&" : "?") + "v=" + VERSAO);
 
 const LOJAS_PADRAO = {
@@ -286,7 +286,7 @@ function cardHTML(o) {
   const fav = favoritos().includes(o.id);
   const loja = lojaDe(o);
   const attrs = Object.entries(atributosDaOferta(o)).map(([k, v]) => rotuloAtributo(k, v)).join(" · ");
-  return `<article class="card">
+  return `<article class="card" data-categoria="${esc(o.categoria)}">
     <button class="fav-btn ${fav ? "ativo" : ""}" data-fav="${esc(o.id)}" type="button" aria-label="Favoritar">${icon(fav ? "heart-fill" : "heart")}</button>
     ${galeriaHTML(o)}
     <div class="card-body">
@@ -430,6 +430,29 @@ function ativarArrastoFileiras(raiz) {
   });
 }
 
+
+/* Relatorios: registro leve e anonimo (sem dado pessoal) de busca,
+   categoria vista e clique em produto -> tabela eventos_site. */
+const _eventosRecentes = new Map();
+function registrarEvento(tipo, dados = {}) {
+  try {
+    const cfg = window.DROP_SUPABASE; if (!cfg?.url) return;
+    const termo = String(dados.termo || "").trim().slice(0, 120);
+    const chave = tipo + "|" + termo + "|" + (dados.categoria || "") + "|" + (dados.produto || "");
+    if (Date.now() - (_eventosRecentes.get(chave) || 0) < 30000) return;
+    _eventosRecentes.set(chave, Date.now());
+    fetch(cfg.url + "/rest/v1/eventos_site", { method: "POST", keepalive: true,
+      headers: { apikey: cfg.publishableKey, Authorization: "Bearer " + cfg.publishableKey, "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify({ tipo, termo: termo || null, categoria: dados.categoria || null, produto: String(dados.produto || "").slice(0,200) || null }) }).catch(() => {});
+  } catch {}
+}
+document.addEventListener("click", (e) => {
+  const a = e.target.closest?.("a.btn-oferta, a.card-img, a.card-galeria");
+  if (!a) return;
+  const card = a.closest(".card");
+  registrarEvento("clique_produto", { produto: card?.querySelector(".card-titulo,h3")?.textContent?.trim(), categoria: card?.dataset?.categoria });
+}, true);
+
 function renderFeed() {
   document.body.classList.toggle("filtrando", filtrando());
   const ach = $("#achadinhos-lojas"); if (ach && ach.innerHTML) ach.hidden = filtrando();
@@ -473,16 +496,27 @@ function renderFeed() {
   /* vitrine na ordem estilo Mercado Livre:
      Ofertas do dia -> Categorias -> Cupons -> seções por categoria */
   let html = "";
-  const destaques = ordenarLista(ofertas.filter((o) => o.destaque || desconto(o) >= 30)).slice(0, 12);
-  const ofertasDoDia = destaques.length ? destaques : ordenarLista(ofertas).slice(0, 12);
+  const vistosDia = new Set();
+  const distintos = ordenarLista(ofertas).filter((o) => {
+    const k = (o.link || "") + "|" + o.titulo.toLowerCase();
+    if (vistosDia.has(k) || vistosDia.has(o.titulo.toLowerCase())) return false;
+    vistosDia.add(k); vistosDia.add(o.titulo.toLowerCase()); return true;
+  });
+  const destaques = distintos.filter((o) => o.destaque || desconto(o) >= 30);
+  const ofertasDoDia = [...destaques, ...distintos.filter((o) => !destaques.includes(o))].slice(0, 20);
   if (ofertasDoDia.length) {
     /* Duas fileiras passando sozinhas (marquee suave): uma pra cada lado,
        pausa no toque/hover e arrastar continua funcionando. Conteudo
        duplicado pra volta ser invisivel. */
     const fileiraA = ofertasDoDia.filter((_, i) => i % 2 === 0);
     const fileiraB = ofertasDoDia.filter((_, i) => i % 2 === 1);
-    const marquee = (lista, dir) => lista.length
-      ? `<div class="fileira marquee-fileira" data-marquee="${dir}" aria-label="Ofertas do dia deslizando">${[...lista, ...lista].map(cardHTML).join("")}</div>` : "";
+    /* So duplica pro loop quando a fileira e longa o bastante pra copia
+       nao aparecer do lado da original; com pouca base, fileira parada
+       e arrastavel, sem parecer produto duplicado. */
+    const marquee = (lista, dir) => !lista.length ? ""
+      : lista.length >= 7
+        ? `<div class="fileira marquee-fileira" data-marquee="${dir}" aria-label="Ofertas do dia deslizando">${[...lista, ...lista].map(cardHTML).join("")}</div>`
+        : `<div class="fileira" aria-label="Ofertas do dia">${lista.map(cardHTML).join("")}</div>`;
     html += `<section class="secao secao-dia"><div class="secao-head"><h2>Ofertas do dia</h2>
       <button class="link-btn" data-ver-tudo type="button">Mostrar todas as ofertas</button></div>
       ${marquee(fileiraA, 1)}${marquee(fileiraB, -1)}</section>`;
@@ -533,7 +567,7 @@ function tilesCategorias() {
 }
 function ligarTiles(raiz) {
   raiz.querySelectorAll("[data-cat-tile]").forEach((b) => b.addEventListener("click", () => {
-    estado.categorias = new Set([b.dataset.catTile]);
+    estado.categorias = new Set([b.dataset.catTile]); registrarEvento("categoria", { categoria: b.dataset.catTile });
     render();
     irProsResultados();
   }));
@@ -815,6 +849,7 @@ function renderCatnav() {
   if (ativa) $("#catnav").scrollTo({ left: ativa.offsetLeft - $("#catnav").clientWidth / 2 + ativa.clientWidth / 2, behavior: "smooth" });
   $("#catnav").querySelectorAll("[data-navcat]").forEach((b) => b.addEventListener("click", () => {
     estado.categorias = b.dataset.navcat === "Todas" ? new Set() : new Set([b.dataset.navcat]);
+    if (b.dataset.navcat !== "Todas") registrarEvento("categoria", { categoria: b.dataset.navcat });
     render();
     if (b.dataset.navcat !== "Todas") irProsResultados();
   }));
@@ -946,7 +981,7 @@ function ligarSugestoes() {
     posicionar(); caixa.hidden = false;
     caixa.querySelectorAll("[data-sug]").forEach((b) => b.addEventListener("mousedown", (e) => {
       e.preventDefault();
-      input.value = b.dataset.sug; estado.busca = b.dataset.sug; fechar(); render(); irProsResultados();
+      input.value = b.dataset.sug; estado.busca = b.dataset.sug; registrarEvento("busca", { termo: estado.busca }); fechar(); render(); irProsResultados();
     }));
   };
   input.addEventListener("input", mostrar);
@@ -1047,7 +1082,7 @@ async function init() {
     }
   } catch { /* banco fora do ar: site segue com o ofertas.json */ }
 
-  $("#search-form").addEventListener("submit", (e) => { e.preventDefault(); estado.busca = $("#busca").value.trim(); render(); irProsResultados(); });
+  $("#search-form").addEventListener("submit", (e) => { e.preventDefault(); estado.busca = $("#busca").value.trim(); if (estado.busca) registrarEvento("busca", { termo: estado.busca }); render(); irProsResultados(); });
   /* digitar só mostra sugestões: sem render nem rolagem até Enter ou clique numa sugestão */
   $("#ordenar").addEventListener("change", (e) => { estado.ordenar = e.target.value; render(false); renderChips(); renderFeed(); });
   $("#limpar-filtros").addEventListener("click", limparFiltros);
