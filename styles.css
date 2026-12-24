@@ -1154,3 +1154,18 @@ body.tema-natal .mainnav::after{content:"";position:absolute;left:0;right:0;bott
   .cat-tiles{overflow-x:auto!important;touch-action:pan-x pan-y;max-width:100%}
   .cat-tile{flex:0 0 auto}
 }
+
+/* ===== cards menores no celular: 2 visiveis + proximo espiando ===== */
+@media(max-width:860px){
+  .fileira{gap:10px}
+  .fileira .card{flex:0 0 min(44.5vw,200px)!important;min-width:min(44.5vw,200px)!important;max-width:min(44.5vw,200px)!important}
+  .fileira .card-img{height:128px!important}
+  .fileira .card-body{padding:10px 11px 12px;gap:4px}
+  .fileira .card-titulo{font-size:.86rem;line-height:1.3}
+  .fileira .preco,.fileira .preco-ml{font-size:1.18rem}
+  .fileira .preco-antigo{font-size:.74rem}
+  .fileira .veredito-preco,.fileira .historico-preco{font-size:.72rem}
+  .fileira .btn-oferta{padding:9px 8px;font-size:.86rem}
+  .fileira .btn-comparar{padding:8px 6px;font-size:.8rem;margin-top:6px}
+  .fileira .loja-badge{font-size:.68rem}
+}
