@@ -1008,3 +1008,15 @@ body{animation:paginaEntra .45s ease both}
 .guia-chips button:hover:not(:disabled){transform:translateY(-3px) scale(1.03)}
 .guia-cat{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
 @media(prefers-reduced-motion:reduce){.hero-slides,.hero-slide .hero-txt,.hero-slide .hero-logo{transition:none!important}body,#feed{animation:none}.skeleton-card span,.carregando-txt{animation:none}}
+
+/* ===== restos polimento: guirlanda simétrica nos dois cantos =====
+   imagem original: guirlanda no canto superior esquerdo.
+   esquerda como está; direita espelhada — massas iguais nos cantos,
+   máscara igual espelhada, sem cobrir logo/busca/menu. */
+.guirlanda-real{width:min(212px,24vw)!important;top:-30px!important;left:-72px!important;right:auto!important;z-index:120!important;opacity:.98!important;pointer-events:none!important;transform:none!important;
+  -webkit-mask-image:radial-gradient(120% 120% at 0 0,#000 58%,transparent 82%)!important;
+  mask-image:radial-gradient(120% 120% at 0 0,#000 58%,transparent 82%)!important}
+.guirlanda-real.dir{left:auto!important;right:-72px!important;transform:scaleX(-1)!important;
+  -webkit-mask-image:radial-gradient(120% 120% at 0 0,#000 58%,transparent 82%)!important;
+  mask-image:radial-gradient(120% 120% at 0 0,#000 58%,transparent 82%)!important}
+@media(max-width:760px){.guirlanda-real{width:118px!important;top:-20px!important;left:-48px!important}.guirlanda-real.dir{right:-48px!important}}

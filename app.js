@@ -4,19 +4,19 @@
    filtros, badges e botões se adaptam sozinhos. */
 
 const CANAL = "https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26";
-const VERSAO = window.DROP_VERSAO || "20261224-polimento1";
+const VERSAO = window.DROP_VERSAO || "20261224-polimento2";
 const urlV = window.dropUrl || ((href) => href + (href.includes("?") ? "&" : "?") + "v=" + VERSAO);
 
 const LOJAS_PADRAO = {
   mercadolivre: { nome: "Mercado Livre", classe: "mercadolivre", sigla: "ML" },
-  amazon: { nome: "Amazon", classe: "amazon", sigla: "a" },
-  shopee: { nome: "Shopee", classe: "shopee", sigla: "S" },
-  magalu: { nome: "Magalu", classe: "magalu", sigla: "M" },
+  amazon: { nome: "Amazon", classe: "amazon", sigla: "AM" },
+  shopee: { nome: "Shopee", classe: "shopee", sigla: "SH" },
+  magalu: { nome: "Magalu", classe: "magalu", sigla: "MG" },
   kabum: { nome: "KaBuM", classe: "kabum", sigla: "K!" },
-  pichau: { nome: "Pichau", classe: "pichau", sigla: "P" },
-  terabyte: { nome: "TerabyteShop", classe: "terabyte", sigla: "T" },
-  temu: { nome: "Temu", classe: "temu", sigla: "T" },
-  shein: { nome: "SHEIN", classe: "shein", sigla: "S" },
+  pichau: { nome: "Pichau", classe: "pichau", sigla: "PC" },
+  terabyte: { nome: "TerabyteShop", classe: "terabyte", sigla: "TB" },
+  temu: { nome: "Temu", classe: "temu", sigla: "TM" },
+  shein: { nome: "SHEIN", classe: "shein", sigla: "SN" },
 };
 
 const CATEGORIAS_BASE = ["Monitores", "Periféricos", "Áudio", "PC Gamer", "Celulares", "Games", "Casa Tech", "Roupas", "Casa", "Beleza", "Esporte", "Mobilidade", "Brinquedos"];
@@ -629,7 +629,7 @@ function toast(msg) {
 function ligarCarrossel() {
   const trilho = $("#slides");
   const total = trilho.children.length;
-  let atual = 0, timer = null, arrastando = false, inicioX = 0, deltaX = 0;
+  let atual = 0, timer = null, arrastando = false, inicioX = 0, deltaX = 0, suprimirCliqueAte = 0;
   $("#car-dots").innerHTML = Array.from({ length: total }, (_, i) =>
     `<button type="button" data-dot="${i}" class="${i === 0 ? "ativo" : ""}" aria-label="Ir pro slide ${i + 1}"></button>`).join("");
   const dots = [...$("#car-dots").querySelectorAll("[data-dot]")];
@@ -649,12 +649,17 @@ function ligarCarrossel() {
   const soltar = () => {
     if (!arrastando) return;
     arrastando = false; trilho.classList.remove("arrastando");
+    if (Math.abs(deltaX) > 8) suprimirCliqueAte = Date.now() + 350;
     if (Math.abs(deltaX) > Math.min(90, trilho.clientWidth * .14)) atual = (atual + (deltaX < 0 ? 1 : -1) + total) % total;
     deltaX = 0; pintar(); reiniciar();
   };
   trilho.addEventListener("pointerup", soltar);
   trilho.addEventListener("pointercancel", soltar);
   trilho.addEventListener("dragstart", (e) => e.preventDefault());
+  /* soltar o arrasto não vira clique (nem favorita/abre sem querer) */
+  trilho.addEventListener("click", (e) => {
+    if (Date.now() < suprimirCliqueAte) { e.preventDefault(); e.stopPropagation(); suprimirCliqueAte = 0; }
+  }, true);
   trilho.closest(".hero-carrossel")?.addEventListener("mouseenter", () => clearInterval(timer));
   trilho.closest(".hero-carrossel")?.addEventListener("mouseleave", reiniciar);
   pintar(); reiniciar();
@@ -867,6 +872,8 @@ function renderEmAlta() {
 
 async function init() {
   lerURL();
+  if (location.hash === "#favoritos") abrirFavoritos(true);
+  addEventListener("hashchange", () => { if (location.hash === "#favoritos") abrirFavoritos(true); });
   const feedEl = $("#feed");
   if (feedEl && !feedEl.innerHTML.trim()) feedEl.innerHTML = `<div class="skeleton-grade" aria-hidden="true">${'<div class="skeleton-card"><span class="sk-img"></span><span class="sk-linha larga"></span><span class="sk-linha"></span><span class="sk-linha curta"></span></div>'.repeat(8)}</div><p class="carregando-txt">Garimpando as ofertas…</p>`;
   try {
@@ -875,7 +882,7 @@ async function init() {
     if (Array.isArray(dados)) {
       ofertas = dados.map(normalizar);
     } else {
-      LOJAS = { ...LOJAS_PADRAO, ...(dados.lojas || {}) };
+      LOJAS = { ...LOJAS_PADRAO }; for (const [k, v] of Object.entries(dados.lojas || {})) LOJAS[k] = { ...(LOJAS_PADRAO[k] || {}), ...Object.fromEntries(Object.entries(v || {}).filter(([, x]) => x)) };
       ofertas = (dados.ofertas || []).map(normalizar);
       cupons = dados.cupons || [];
     }
