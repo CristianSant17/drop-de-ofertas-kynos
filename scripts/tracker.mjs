@@ -133,6 +133,28 @@ async function buscarMeta(url) {
     }
     const ofertaLd = Array.isArray(jsonLd.offers) ? jsonLd.offers[0] : jsonLd.offers || {};
     const imagemLd = Array.isArray(jsonLd.image) ? jsonLd.image[0] : jsonLd.image;
+    /* Galeria: links originais da loja (sem baixar nada) — JSON-LD, og:image,
+       fotos do ML (mlstatic) e da Amazon (media-amazon hiRes). */
+    const limparUrlImg = (u) => String(typeof u === "object" ? (u?.url || u?.contentUrl || "") : u || "")
+      .replace(/&amp;/g, "&").trim();
+    const grandeML = (u) => u.replace(/-[A-Z]\.(webp|jpg|jpeg|png)(\?.*)?$/i, "-F.jpg");
+    const galeriaBruta = [
+      ...(Array.isArray(jsonLd.image) ? jsonLd.image : [jsonLd.image]),
+      ...[...html.matchAll(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/gi)].map((m) => m[1]),
+      ...[...html.matchAll(/https:\/\/http2\.mlstatic\.com\/D_NQ_NP[^\s"'<>]+/gi)].map((m) => grandeML(m[0])),
+      ...[...html.matchAll(/"hiRes"\s*:\s*"(https:\/\/m\.media-amazon\.com\/images\/I\/[^"]+)"/gi)].map((m) => m[1]),
+      ...[...html.matchAll(/data-old-hires="(https:\/\/m\.media-amazon\.com\/images\/I\/[^"]+)"/gi)].map((m) => m[1]),
+    ].map(limparUrlImg).filter((u) => /^https:\/\//.test(u) && /\.(jpe?g|png|webp)(\?|$)/i.test(u));
+    const vistos = new Set();
+    const imagens = galeriaBruta.filter((u) => {
+      const chave = u.replace(/-[A-Z]\.(webp|jpg|jpeg|png)$/i, "").replace(/\._[A-Z0-9_,]+_\./i, ".");
+      if (vistos.has(chave)) return false;
+      vistos.add(chave); return true;
+    }).slice(0, 8);
+    /* Vídeo só se for arquivo direto acessível (og:video / JSON-LD), sem inventar */
+    const videoLd = (Array.isArray(jsonLd.video) ? jsonLd.video[0] : jsonLd.video)?.contentUrl || "";
+    const videoBruto = meta("og:video") || meta("og:video:url") || videoLd;
+    const video = /^https:\/\/[^\s"']+\.(mp4|webm)(\?|$)/i.test(videoBruto) ? videoBruto : "";
     /* Amazon não traz OG/JSON-LD útil: lê título/preço/foto do HTML público */
     const textoTag = (re) => { const m = html.match(re); return m ? m[1].replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").trim() : ""; };
     const precoTag = (re) => { const t = textoTag(re); const m = t.match(/R\$\s*([\d.]+,\d{2})/); return m ? Number(m[1].replace(/\./g, "").replace(",", ".")) : null; };
@@ -147,7 +169,9 @@ async function buscarMeta(url) {
     return {
       finalUrl,
       titulo: jsonLd.name || meta("og:title") || tituloAmz || tituloSlug(finalUrl),
-      imagem: imagemLd || meta("og:image") || imagemAmz,
+      imagem: imagens[0] || imagemLd || meta("og:image") || imagemAmz,
+      imagens,
+      video,
       preco: ofertaLd.price ? Number(ofertaLd.price) : precoAmz,
       precoAntigo: antigoAmz,
       avaliacao: jsonLd.aggregateRating?.ratingValue ? Number(jsonLd.aggregateRating.ratingValue) : null,
@@ -208,6 +232,8 @@ export async function processarBloco(bloco, existentes) {
     preco: precoTexto ?? meta?.preco ?? null,
     precoAntigo: (precoAntigoTexto || meta?.precoAntigo) && (precoAntigoTexto || meta?.precoAntigo) > (precoTexto ?? meta?.preco ?? 0) ? (precoAntigoTexto || meta?.precoAntigo) : undefined,
     imagem: meta?.imagem ? meta.imagem.replace(/-[A-Z]\.(webp|jpg|jpeg|png)(\?.*)?$/i, "-F.jpg") : "",
+    imagens: (meta?.imagens || []).map((u) => u.replace(/-[A-Z]\.(webp|jpg|jpeg|png)(\?.*)?$/i, "-F.jpg")),
+    video: meta?.video || undefined,
     link: urlLoja,
     cupom: cupom || undefined,
     avaliacao: meta?.avaliacao || undefined,

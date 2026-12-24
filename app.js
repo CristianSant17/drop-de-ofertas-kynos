@@ -107,7 +107,9 @@ function normalizar(o) {
     loja: (o.loja || "mercadolivre").toLowerCase(),
     preco: o.preco ?? null,
     precoAntigo: o.precoAntigo ?? o.preco_antigo ?? null,
-    imagem: o.imagem || "",
+    imagem: o.imagem || (Array.isArray(o.imagens) ? o.imagens[0] : "") || "",
+    imagens: Array.isArray(o.imagens) ? o.imagens.filter((u) => /^https:\/\//.test(u || "")) : (o.imagem ? [o.imagem] : []),
+    video: /^https:\/\/[^\s"']+\.(mp4|webm)(\?|$)/i.test(o.video || "") ? o.video : "",
     link: o.link || "#",
     obs: o.obs || "",
     marca: o.marca || (o.atributos && o.atributos.marca) || "",
@@ -264,6 +266,21 @@ function miniGrafico(o) {
   const coords = pts.map((v, i) => `${(i / (pts.length - 1)) * 96 + 2},${26 - ((v - min) / faixa) * 22}`).join(" ");
   return `<div class="mini-grafico"><svg viewBox="0 0 100 30" aria-hidden="true"><polyline points="${coords}" fill="none" stroke="#3ddc84" stroke-width="2.5" stroke-linejoin="round"/></svg><span>menor ${moeda(min)} · maior ${moeda(max)}</span></div>`;
 }
+/* Galeria do produto: fotos originais da loja deslizando no card (dots +
+   contador), vídeo direto quando existe. 1 foto = card normal de sempre. */
+function galeriaHTML(o) {
+  const fotos = (o.imagens && o.imagens.length ? o.imagens : (o.imagem ? [o.imagem] : [])).slice(0, 8);
+  if (!fotos.length && !o.video) return `<a class="card-img" href="${esc(o.link)}" target="_blank" rel="noopener sponsored"><div class="sem-img">${icon(ICONE_CATEGORIA[o.categoria] || "bag")}</div></a>`;
+  const slides = [
+    ...(o.video ? [`<span class="gal-slide"><video src="${esc(o.video)}" poster="${esc(fotos[0] || "")}" muted loop playsinline preload="none"></video></span>`] : []),
+    ...fotos.map((u, i) => `<span class="gal-slide"><img src="${esc(u)}" alt="${esc(o.titulo)}" loading="lazy" onerror="this.closest('.gal-slide').remove()"></span>`),
+  ];
+  const total = slides.length;
+  return `<a class="card-img card-galeria" href="${esc(o.link)}" target="_blank" rel="noopener sponsored" data-galeria>
+    <span class="gal-trilho">${slides.join("")}</span>
+    ${total > 1 ? `<span class="gal-dots">${slides.map((_, i) => `<i class="${i === 0 ? "ativo" : ""}"></i>`).join("")}</span><span class="gal-conta">1/${total}</span>` : ""}
+  </a>`;
+}
 function cardHTML(o) {
   const d = desconto(o);
   const fav = favoritos().includes(o.id);
@@ -271,7 +288,7 @@ function cardHTML(o) {
   const attrs = Object.entries(atributosDaOferta(o)).map(([k, v]) => rotuloAtributo(k, v)).join(" · ");
   return `<article class="card">
     <button class="fav-btn ${fav ? "ativo" : ""}" data-fav="${esc(o.id)}" type="button" aria-label="Favoritar">${icon(fav ? "heart-fill" : "heart")}</button>
-    <a class="card-img" href="${esc(o.link)}" target="_blank" rel="noopener sponsored">${o.imagem ? `<img src="${esc(o.imagem)}" alt="${esc(o.titulo)}" loading="lazy">` : `<div class="sem-img">${icon(ICONE_CATEGORIA[o.categoria] || "bag")}</div>`}</a>
+    ${galeriaHTML(o)}
     <div class="card-body">
       <a class="card-titulo" href="${esc(o.link)}" target="_blank" rel="noopener sponsored"><h3>${esc(o.titulo)}</h3></a>
       ${estrelas(o)}
@@ -299,7 +316,32 @@ function cardHTML(o) {
     </div>
   </article>`;
 }
+function ligarGalerias(raiz) {
+  raiz.querySelectorAll("[data-galeria]").forEach((g) => {
+    if (g.dataset.ligada) return;
+    g.dataset.ligada = "1";
+    const trilho = g.querySelector(".gal-trilho");
+    const dots = [...g.querySelectorAll(".gal-dots i")];
+    const conta = g.querySelector(".gal-conta");
+    let inicioX = null, moveu = false;
+    g.addEventListener("pointerdown", (e) => { inicioX = e.clientX; moveu = false; });
+    g.addEventListener("pointermove", (e) => { if (inicioX !== null && Math.abs(e.clientX - inicioX) > 8) moveu = true; });
+    g.addEventListener("click", (e) => { if (moveu) { e.preventDefault(); moveu = false; } });
+    trilho?.addEventListener("scroll", () => {
+      const i = Math.round(trilho.scrollLeft / Math.max(1, trilho.clientWidth));
+      dots.forEach((d, j) => d.classList.toggle("ativo", j === i));
+      if (conta) conta.textContent = (i + 1) + "/" + dots.length;
+    }, { passive: true });
+    const video = g.querySelector("video");
+    if (video && "IntersectionObserver" in window) {
+      new IntersectionObserver((es) => es.forEach((en) => {
+        if (en.isIntersecting) video.play().catch(() => {}); else video.pause();
+      }), { threshold: 0.5 }).observe(video);
+    }
+  });
+}
 function ligarCards(raiz) {
+  ligarGalerias(raiz);
   raiz.querySelectorAll("[data-fav]").forEach((b) => b.addEventListener("click", () => alternarFavorito(b.dataset.fav)));
   raiz.querySelectorAll("[data-comparar]").forEach((b) => b.addEventListener("click", () => abrirComparacao(b.dataset.comparar)));
   raiz.querySelectorAll("[data-cupom]").forEach((b) => b.addEventListener("click", async () => {

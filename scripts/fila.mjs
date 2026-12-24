@@ -47,13 +47,18 @@ async function main() {
         const d = mj?.data || {};
         if (d.title && /revisar título/.test(r.oferta.titulo)) r.oferta.titulo = d.title;
         if (!r.oferta.imagem && d.image?.url) r.oferta.imagem = d.image.url.replace(/-[A-Z]\.(webp|jpg|jpeg|png)(\?.*)?$/i, "-F.jpg");
+        if (!r.oferta.video && /\.(mp4|webm)(\?|$)/i.test(d.video?.url || "")) r.oferta.video = d.video.url;
         if (r.oferta.preco == null) {
           const m = String(d.title || "").match(/R\$\s*([\d.]+,\d{2})/) || String(d.description || "").match(/R\$\s*([\d.]+,\d{2})/);
           if (m) r.oferta.preco = Number(m[1].replace(/\./g, "").replace(",", "."));
         }
       } catch { /* segue sem reserva */ }
     }
-    if (r.tipo === "oferta") r.oferta.titulo = String(r.oferta.titulo).replace(/\s*-\s*R\$\s*[\d.,]+\s*$/i, "").trim();
+    if (r.tipo === "oferta") {
+      r.oferta.titulo = String(r.oferta.titulo).replace(/\s*-\s*R\$\s*[\d.,]+\s*$/i, "").trim();
+      if (!r.oferta.imagens?.length && r.oferta.imagem) r.oferta.imagens = [r.oferta.imagem];
+      if (r.oferta.imagens?.length && !r.oferta.imagem) r.oferta.imagem = r.oferta.imagens[0];
+    }
     const agora = new Date().toISOString();
     if (r.tipo === "duplicada") {
       log[item.link] = { estado: "pronto", quando: agora, titulo: r.titulo };

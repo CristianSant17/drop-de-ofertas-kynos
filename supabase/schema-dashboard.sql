@@ -125,6 +125,8 @@ create table if not exists public.ofertas_site (
   preco numeric,
   preco_antigo numeric,
   imagem text default '',
+  imagens jsonb default '[]'::jsonb,
+  video text default '',
   link text not null unique,
   categoria text not null default 'Outros',
   loja text not null default 'mercadolivre',
@@ -186,3 +188,7 @@ drop policy if exists "admin gerencia categorias" on public.categorias;
 create policy "admin gerencia categorias" on public.categorias for all to authenticated using (public.eh_admin()) with check (public.eh_admin());
 grant select on public.categorias to anon, authenticated;
 grant insert, update, delete on public.categorias to authenticated;
+
+-- Galeria (links originais da loja): rodar se a tabela ja existia
+-- alter table public.ofertas_site add column if not exists imagens jsonb default '[]'::jsonb;
+-- alter table public.ofertas_site add column if not exists video text default '';

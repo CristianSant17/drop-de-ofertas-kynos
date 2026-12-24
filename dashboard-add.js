@@ -75,7 +75,7 @@
     }
     const d = corpo?.data || {};
     if (!d.title) throw new Error("microlink vazio");
-    return { titulo: limparTitulo(d.title), imagem: d.image?.url || "", preco: precoDoTexto(d.title) ?? precoDoTexto(d.description) };
+    return { titulo: limparTitulo(d.title), imagem: d.image?.url || "", imagens: d.image?.url ? [d.image.url] : [], video: /\.(mp4|webm)(\?|$)/i.test(d.video?.url || "") ? d.video.url : "", preco: precoDoTexto(d.title) ?? precoDoTexto(d.description) };
   }
   function parseHtml(html) {
     const meta = (prop) => {
@@ -99,7 +99,16 @@
     }
     if (!titulo) titulo = (html.match(/<title[^>]*>([^<]+)<\/title>/i) || [])[1] || "";
     if (!imagem) imagem = (html.match(/https:\/\/http2\.mlstatic\.com\/[^\s"']+/) || [])[0] || "";
-    return { titulo: limparTitulo(titulo), imagem, preco };
+    /* galeria: links originais da loja, sem baixar */
+    const brutas = [
+      imagem,
+      ...[...html.matchAll(/https:\/\/http2\.mlstatic\.com\/D_NQ_NP[^\s"'<>]+/gi)].map((m) => m[0].replace(/-[A-Z]\.(webp|jpg|jpeg|png)(\?.*)?$/i, "-F.jpg")),
+      ...[...html.matchAll(/"hiRes"\s*:\s*"(https:\/\/m\.media-amazon\.com\/images\/I\/[^"]+)"/gi)].map((m) => m[1]),
+    ].filter((u) => /^https:\/\//.test(u || ""));
+    const imagens = [...new Set(brutas.map((u) => u.replace(/&amp;/g, "&")))].slice(0, 8);
+    const videoBruto = meta("og:video") || meta("og:video:url");
+    const video = /^https:\/\/[^\s"']+\.(mp4|webm)(\?|$)/i.test(videoBruto) ? videoBruto : "";
+    return { titulo: limparTitulo(titulo), imagem: imagens[0] || imagem, imagens, video, preco };
   }
   async function viaProxy(link, montar) {
     const r = await comTimeout(montar(link), 20000);
@@ -126,7 +135,7 @@
   }
 
   async function enriquecer(link, textoColado, avisar) {
-    const dados = { titulo: "", preco: null, precoAntigo: null, imagem: "", cupom: null };
+    const dados = { titulo: "", preco: null, precoAntigo: null, imagem: "", imagens: [], video: "", cupom: null };
     // preço/cupom do texto colado (post de grupo) valem mais que o da página
     const de = textoColado.match(/[Dd]e:?\s*R\$\s*([\d.]+,\d{2})/);
     const por = textoColado.match(/[Pp]or:?\s*R\$\s*([\d.]+,\d{2})/);
@@ -142,6 +151,8 @@
     if (lido) {
       if (lido.titulo && !dados.titulo) dados.titulo = lido.titulo;
       if (lido.imagem) dados.imagem = lido.imagem;
+      if (lido.imagens?.length) dados.imagens = lido.imagens;
+      if (lido.video) dados.video = lido.video;
       if (dados.preco === null) dados.preco = lido.preco;
     }
     return dados;
@@ -212,10 +223,16 @@
         status: "valida",
         responsavel: responsavelDe(categoria),
       };
+      if (oferta.imagens?.length) registro.imagens = oferta.imagens;
+      if (oferta.video) registro.video = oferta.video;
       try {
         await api("ofertas_site", { method: "POST", body: JSON.stringify(registro) });
       } catch (e) {
-        if (/duplicate|unique/i.test(e.message)) {
+        if (/imagens|video|column|schema/i.test(e.message)) {
+          /* coluna ainda nao existe no banco: publica sem galeria (fila completa) */
+          delete registro.imagens; delete registro.video;
+          await api("ofertas_site", { method: "POST", body: JSON.stringify(registro) });
+        } else if (/duplicate|unique/i.test(e.message)) {
           status.innerHTML = "Esse link já tá no site. Cola o próximo.";
           return true;
         }
