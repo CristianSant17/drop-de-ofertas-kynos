@@ -3,7 +3,7 @@
 (function () {
   /* Versão do site: bump aqui E nos ?v= dos HTML a cada publicação.
      Links internos levam ?v= pra navegação nunca pegar HTML velho do cache do Pages. */
-  const VERSAO = "20261224-refs3";
+  const VERSAO = "20261224-refs4";
   const urlV = (href) => {
     const [base, hash] = href.split("#");
     const sep = base.includes("?") ? "&" : "?";
@@ -26,6 +26,22 @@
       return;
     }
   } catch (e) { /* sem sessionStorage: segue sem recarregar */ }
+  /* Auto-cura: HTML velho em cache carrega JS velho e nunca sabe que há
+     versão nova. Confere a versão publicada (sem cache) e recarrega uma vez. */
+  try {
+    fetch("header-footer.js?check=" + Date.now(), { cache: "no-store" })
+      .then((r) => r.text())
+      .then((txt) => {
+        const m = txt.match(/const VERSAO = "([^"]+)"/);
+        if (!m || m[1] === VERSAO) return;
+        const trava = "drop:versao:" + pagina + ":" + m[1];
+        if (sessionStorage.getItem(trava)) return;
+        sessionStorage.setItem(trava, "1");
+        const u = new URL(location.href);
+        u.searchParams.set("v", m[1]);
+        location.replace(u.toString());
+      }).catch(() => {});
+  } catch (e) {}
   const canal = "https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26";
   const insta = "https://www.instagram.com/promoskynos/";
   const link = (href, icone, texto, extra = "") =>

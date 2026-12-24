@@ -905,7 +905,10 @@ body[data-pagina]:not([data-pagina="index.html"]):not([data-pagina=""]) .guirlan
 .search{overflow:visible!important;position:relative;z-index:95}
 .search input{border-radius:999px 0 0 999px}
 .search button{border-radius:0 999px 999px 0}
-.sugestoes{z-index:999!important;max-height:min(70vh,460px);overflow-y:auto}
+.sugestoes{position:fixed!important;z-index:9999!important;max-height:min(70vh,460px);overflow-y:auto}
+.achadinhos-lojas{margin-top:14px}
+.circulo-badge.mercadolivre{background:#ffe600;color:#2d3277}
+.circulo-badge.amazon{background:#ff9900!important;color:#131921!important}
 .circulo-badge{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#ffe600;color:#2d3277;font-weight:900;font-size:.8rem;margin-bottom:4px;border:2px solid rgba(255,255,255,.65)}
 .circulo-badge.amazon{background:#232f3e;color:#ff9900}
 .circulo-badge.shopee{background:#ee4d2d;color:#fff}

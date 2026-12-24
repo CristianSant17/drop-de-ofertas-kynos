@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Comparar preços — Drop de Ofertas</title>
   <meta name="description" content="Compare o mesmo produto no Mercado Livre, Amazon, KaBuM e outras lojas: menor preço em destaque, histórico de 30 dias e link direto pra loja.">
-  <link rel="icon" href="logo.jpg?v=20261224-refs3">
-  <link rel="stylesheet" href="styles.css?v=20261224-refs3">
+  <link rel="icon" href="logo.jpg?v=20261224-refs4">
+  <link rel="stylesheet" href="styles.css?v=20261224-refs4">
   <style>
     body{background:#f5f5f5}
     .pagina{max-width:1100px;margin:0 auto;padding:26px 16px 60px}
@@ -36,13 +36,13 @@
 <body class="tema-natal home-ml">
   <header class="topbar">
     <div class="wrap topbar-in">
-      <a class="brand" href="index.html?v=20261224-refs3"><img src="logo.jpg?v=20261224-refs3" alt="Drop de Ofertas" width="52" height="52">
+      <a class="brand" href="index.html?v=20261224-refs4"><img src="logo.jpg?v=20261224-refs4" alt="Drop de Ofertas" width="52" height="52">
         <span class="brand-txt"><strong>Drop de Ofertas</strong><small>TECH, CASA &amp; MUITO MAIS</small></span></a>
       <nav class="top-actions">
         <a class="top-btn whats" href="https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26" target="_blank" rel="noopener"><span data-icon="chat"></span> <span>Canal</span></a>
       </nav>
     </div>
-    <nav class="mainnav" aria-label="Diferenciais do Drop"><div class="wrap mainnav-in"><a class="mainnav-link ativa" href="comparar.html?v=20261224-refs3"><span data-icon="scale"></span>Comparar preços</a><a class="mainnav-link" href="cupons.html?v=20261224-refs3"><span data-icon="ticket"></span>Cupons</a><a class="mainnav-link" href="guia.html?v=20261224-refs3"><span data-icon="book"></span>Guia de compra</a><a class="mainnav-link" href="index.html?v=20261224-refs3#favoritos"><span data-icon="heart"></span>Favoritos</a><a class="mainnav-link" href="https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26" target="_blank" rel="noopener"><span data-icon="chat"></span>Canal</a></div></nav>
+    <nav class="mainnav" aria-label="Diferenciais do Drop"><div class="wrap mainnav-in"><a class="mainnav-link ativa" href="comparar.html?v=20261224-refs4"><span data-icon="scale"></span>Comparar preços</a><a class="mainnav-link" href="cupons.html?v=20261224-refs4"><span data-icon="ticket"></span>Cupons</a><a class="mainnav-link" href="guia.html?v=20261224-refs4"><span data-icon="book"></span>Guia de compra</a><a class="mainnav-link" href="index.html?v=20261224-refs4#favoritos"><span data-icon="heart"></span>Favoritos</a><a class="mainnav-link" href="https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26" target="_blank" rel="noopener"><span data-icon="chat"></span>Canal</a></div></nav>
   </header>
 
   <main class="pagina">
@@ -63,14 +63,14 @@
 
   <footer>
     <div class="wrap foot">
-      <div class="brand"><img src="logo.jpg?v=20261224-refs3" alt="" width="44" height="44"><span class="brand-txt"><strong>Drop de Ofertas</strong><small>TECH, CASA &amp; MUITO MAIS</small></span></div>
-      <span><a href="comparar.html?v=20261224-refs3">Comparar preços</a> · <a href="cupons.html?v=20261224-refs3">Cupons</a> · <a href="guia.html?v=20261224-refs3">Guia de compra</a> · <a href="sobre.html?v=20261224-refs3">Sobre</a> · <a href="privacidade.html?v=20261224-refs3">Privacidade</a></span>
+      <div class="brand"><img src="logo.jpg?v=20261224-refs4" alt="" width="44" height="44"><span class="brand-txt"><strong>Drop de Ofertas</strong><small>TECH, CASA &amp; MUITO MAIS</small></span></div>
+      <span><a href="comparar.html?v=20261224-refs4">Comparar preços</a> · <a href="cupons.html?v=20261224-refs4">Cupons</a> · <a href="guia.html?v=20261224-refs4">Guia de compra</a> · <a href="sobre.html?v=20261224-refs4">Sobre</a> · <a href="privacidade.html?v=20261224-refs4">Privacidade</a></span>
     </div>
   </footer>
 
-  <script src="header-footer.js?v=20261224-refs3"></script>
-  <script src="icons.js?v=20261224-refs3"></script>
-  <script src="supabase-config.js?v=20261224-refs3"></script>
+  <script src="header-footer.js?v=20261224-refs4"></script>
+  <script src="icons.js?v=20261224-refs4"></script>
+  <script src="supabase-config.js?v=20261224-refs4"></script>
   <script>
     const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const moeda = (v) => v == null ? "ver na loja" : Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -150,7 +150,7 @@
       return `<section class="grupo-comp">
         <h3>${esc(titulo)}</h3>
         <p class="meta">${esc(ordenada[0].categoria)} · ${lojas === 1 ? "preço conferido em 1 loja" : lojas + " lojas, menor preço primeiro"} ${veredito(ordenada[0])}</p>
-        <p class="a-partir">A partir de <strong>${moeda(ordenada[0].preco)}</strong>${lojas > 1 ? ` em ${lojas} lojas` : ""}</p>
+        ${lojas > 1 ? `<p class="a-partir">A partir de <strong>${moeda(ordenada[0].preco)}</strong> em ${lojas} lojas</p>` : ""}
         <div class="lojas-lado">${ordenada.slice(0, 3).map((o, i) => opcaoHTML(o, i === 0 && lojas > 1)).join("")}</div>
         ${ordenada.length > 3 ? `<details class="caras-recolhidas"><summary>Ver mais ${ordenada.length - 3} ${ordenada.length - 3 === 1 ? "loja" : "lojas"} (mais caras)</summary><div class="lojas-lado">${ordenada.slice(3).map((o) => opcaoHTML(o, false)).join("")}</div></details>` : ""}
       </section>`;
@@ -174,7 +174,7 @@
     ];
     function buscarNasLojas(termo, conferidas = new Set()) {
       const el = document.querySelector("#buscar-lojas");
-      const outras = BUSCA_LOJAS.filter(([nome]) => !conferidas.has(nome) && nome !== "Mercado Livre" && nome !== "Amazon");
+      const outras = BUSCA_LOJAS.filter(([nome]) => !conferidas.has(nome));
       if (!termo || !outras.length) { el.innerHTML = ""; return; }
       el.innerHTML = `<h2>Comparar “${esc(termo)}” nas outras lojas</h2>
         <p class="mini">Aqui a gente não conferiu o preço — abre a busca direto na loja e compara.</p>
@@ -205,7 +205,7 @@
         melhores.innerHTML = "";
       } else if (busca || cat) {
         resultado.innerHTML = lista.length
-          ? `<h2>Menor preço primeiro</h2>` + agrupar([...lista].sort((a, b) => (a.preco ?? 1e12) - (b.preco ?? 1e12))).map(grupoHTML).join("")
+          ? `<h2>${multi.length ? "Menor preço primeiro" : "Preço conferido no Drop"}</h2>` + agrupar([...lista].sort((a, b) => (a.preco ?? 1e12) - (b.preco ?? 1e12))).map(grupoHTML).join("")
           : `<div class="vazio vazio-comp"><strong>Não achei “${esc(busca)}” no Drop ainda.</strong><span>Vê direto nas lojas abaixo — um clique e tu compara lá.</span></div>`;
         melhores.innerHTML = "";
       } else {

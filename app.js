@@ -4,7 +4,7 @@
    filtros, badges e botões se adaptam sozinhos. */
 
 const CANAL = "https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26";
-const VERSAO = window.DROP_VERSAO || "20261224-refs3";
+const VERSAO = window.DROP_VERSAO || "20261224-refs4";
 const urlV = window.dropUrl || ((href) => href + (href.includes("?") ? "&" : "?") + "v=" + VERSAO);
 
 const LOJAS_PADRAO = {
@@ -304,6 +304,7 @@ function irProsResultados() {
 }
 function renderFeed() {
   document.body.classList.toggle("filtrando", filtrando());
+  const ach = $("#achadinhos-lojas"); if (ach && ach.innerHTML) ach.hidden = filtrando();
   requestAnimationFrame(() => window.__reveal?.());
   const feed = $("#feed");
   const lista = ordenarLista(ofertas.filter(passa));
@@ -346,16 +347,6 @@ function renderFeed() {
   let html = "";
   const destaques = ordenarLista(ofertas.filter((o) => o.destaque || desconto(o) >= 30)).slice(0, 12);
   const ofertasDoDia = destaques.length ? destaques : ordenarLista(ofertas).slice(0, 12);
-  const porLoja = [...new Set(ofertas.map((o) => o.loja))].map((loja) => {
-    const daLoja = ofertas.filter((o) => o.loja === loja && o.status !== "invalida" && o.status !== "expirada");
-    return { loja, nome: lojaDe(daLoja[0] || { loja }).nome, maior: Math.max(0, ...daLoja.map(desconto)), n: daLoja.length };
-  }).filter((x) => x.n > 0).sort((a, b) => b.maior - a.maior);
-  if (porLoja.length) {
-    html += `<section class="secao"><div class="secao-head"><h2>Achadinhos por loja</h2></div>
-      <div class="circulos-lojas">${porLoja.map((x) => `<button type="button" class="circulo-loja" data-loja-circ="${esc(x.loja)}">
-        <span class="circulo"><span class="circulo-badge ${esc((LOJAS[x.loja]||{}).classe || x.loja)}">${esc(x.nome.split(/\s+/).map((p)=>p[0]).join("").slice(0,2).toUpperCase())}</span>${x.maior ? `até<br><strong>${x.maior}% OFF</strong>` : `<strong>${x.n}</strong><br>ofertas`}</span>
-        <span>${esc(x.nome)}</span></button>`).join("")}</div></section>`;
-  }
   if (ofertasDoDia.length) {
     html += `<section class="secao"><div class="secao-head"><h2>Ofertas do dia</h2>
       <button class="link-btn" data-ver-tudo type="button">Mostrar todas as ofertas</button></div>
@@ -780,11 +771,21 @@ function renderCupomBanner() {
 function ligarSugestoes() {
   const input = $("#busca"), form = $("#search-form");
   if (!input || !form) return;
+  /* Dropdown fora do header/form (body + fixed): nenhum overflow/stacking
+     de ancestral esconde a sugestão. Digitar SÓ mostra o dropdown —
+     sem filtrar, sem mudar URL, sem rolar. Enter/clique filtra e rola. */
+  document.querySelectorAll(".sugestoes").forEach((e) => e.remove());
   const caixa = document.createElement("div");
   caixa.className = "sugestoes"; caixa.hidden = true;
-  form.appendChild(caixa);
+  document.body.appendChild(caixa);
   const fechar = () => { caixa.hidden = true; };
-  input.addEventListener("input", () => {
+  const posicionar = () => {
+    const r = form.getBoundingClientRect();
+    caixa.style.left = Math.max(8, r.left) + "px";
+    caixa.style.top = (r.bottom + 8) + "px";
+    caixa.style.width = Math.min(r.width, innerWidth - 16) + "px";
+  };
+  const mostrar = () => {
     const q = semAcento(input.value.trim());
     if (q.length < 2) return fechar();
     const achadas = ofertas.filter((o) => o.status !== "invalida" && o.status !== "expirada" &&
@@ -794,15 +795,37 @@ function ligarSugestoes() {
       ${o.imagem ? `<img src="${esc(o.imagem)}" alt="">` : ""}
       <span class="sug-txt">${esc(o.titulo)}<small>${esc(lojaDe(o).nome)} · ${esc(o.categoria)}</small></span>
       ${o.preco !== null ? `<strong>${moeda(o.preco)}</strong>` : ""}</button>`).join("");
-    caixa.hidden = false;
-    caixa.querySelectorAll("[data-sug]").forEach((b) => b.addEventListener("click", () => {
+    posicionar(); caixa.hidden = false;
+    caixa.querySelectorAll("[data-sug]").forEach((b) => b.addEventListener("mousedown", (e) => {
+      e.preventDefault();
       input.value = b.dataset.sug; estado.busca = b.dataset.sug; fechar(); render(); irProsResultados();
     }));
-  });
+  };
+  input.addEventListener("input", mostrar);
+  input.addEventListener("focus", mostrar);
   input.addEventListener("keydown", (e) => { if (e.key === "Escape") fechar(); });
-  document.addEventListener("click", (e) => { if (!form.contains(e.target)) fechar(); });
+  form.addEventListener("submit", fechar);
+  document.addEventListener("click", (e) => { if (!form.contains(e.target) && !caixa.contains(e.target)) fechar(); });
+  addEventListener("resize", () => { if (!caixa.hidden) posicionar(); });
+  addEventListener("scroll", () => { if (!caixa.hidden) posicionar(); }, { passive: true });
 }
 /* Buscas em alta: categorias com oferta + maiores descontos, um clique */
+function renderAchadinhos() {
+  const el = $("#achadinhos-lojas"); if (!el) return;
+  const porLoja = [...new Set(ofertas.map((o) => o.loja))].map((loja) => {
+    const daLoja = ofertas.filter((o) => o.loja === loja && o.status !== "invalida" && o.status !== "expirada");
+    return { loja, nome: lojaDe(daLoja[0] || { loja }).nome, maior: Math.max(0, ...daLoja.map(desconto)), n: daLoja.length };
+  }).filter((x) => x.n > 0).sort((a, b) => b.maior - a.maior);
+  if (!porLoja.length) { el.hidden = true; return; }
+  el.innerHTML = `<div class="secao-head"><h2>Achadinhos por loja</h2></div>
+    <div class="circulos-lojas">${porLoja.map((x) => `<button type="button" class="circulo-loja" data-loja-circ="${esc(x.loja)}">
+      <span class="circulo"><span class="circulo-badge ${esc((LOJAS[x.loja]||{}).classe || x.loja)}">${esc(x.nome.split(/\s+/).map((p)=>p[0]).join("").slice(0,2).toUpperCase())}</span>${x.maior ? `até<br><strong>${x.maior}% OFF</strong>` : `<strong>${x.n}</strong><br>ofertas`}</span>
+      <span>${esc(x.nome)}</span></button>`).join("")}</div>`;
+  el.hidden = filtrando();
+  el.querySelectorAll("[data-loja-circ]").forEach((b) => b.addEventListener("click", () => {
+    estado.lojas = new Set([b.dataset.lojaCirc]); estado.modoBusca = true; render(); irProsResultados();
+  }));
+}
 function renderEmAlta() {
   const el = $("#em-alta"); if (!el) return;
   const cats = CATEGORIAS_BASE.filter((c) => ofertas.some((o) => o.categoria === c && o.status !== "invalida" && o.status !== "expirada")).slice(0, 6);
@@ -887,6 +910,7 @@ async function init() {
     a.addEventListener("click", (e) => { e.preventDefault(); abrirFavoritos(true); }));
   ligarCarrossel();
   ligarSugestoes();
+  renderAchadinhos();
   renderEmAlta();
   carregarAnuncios();
   ligarReveal();
