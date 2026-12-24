@@ -3,7 +3,7 @@
 (function () {
   /* Versão do site: bump aqui E nos ?v= dos HTML a cada publicação.
      Links internos levam ?v= pra navegação nunca pegar HTML velho do cache do Pages. */
-  const VERSAO = "20261223-final5";
+  const VERSAO = "20261223-final6";
   const urlV = (href) => {
     const [base, hash] = href.split("#");
     const sep = base.includes("?") ? "&" : "?";
@@ -74,7 +74,7 @@
         <a class="btn btn-hero rodape-canal" href="${canal}" target="_blank" rel="noopener">Entrar no canal grátis</a>
       </div>
       <nav class="rodape-col" aria-label="Atalhos"><h3>Achar rápido</h3>
-        <a href="${urlV("comparar.html")}">Comparar preços</a><a href="${urlV("cupons.html")}">Cupons</a>
+        <a href="${urlV("index.html")}">Início</a><a href="${urlV("comparar.html")}">Comparar preços</a><a href="${urlV("cupons.html")}">Cupons</a>
         <a href="${urlV("guia.html")}">Guia rápido</a><a href="${urlV("index.html#favoritos")}">Favoritos</a></nav>
       <nav class="rodape-col" aria-label="Categorias"><h3>Categorias</h3>
         <a href="${urlV("index.html?cat=Monitores")}">Monitores</a><a href="${urlV("index.html?cat=Perif%C3%A9ricos")}">Periféricos</a>

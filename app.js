@@ -4,7 +4,7 @@
    filtros, badges e botões se adaptam sozinhos. */
 
 const CANAL = "https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26";
-const VERSAO = window.DROP_VERSAO || "20261223-final5";
+const VERSAO = window.DROP_VERSAO || "20261223-final6";
 const urlV = window.dropUrl || ((href) => href + (href.includes("?") ? "&" : "?") + "v=" + VERSAO);
 
 const LOJAS_PADRAO = {
@@ -733,8 +733,13 @@ function renderDiferencial() {
 }
 function renderCupomBanner() {
   const el = $("#cupom-banner");
-  if (!el) return;
   const ativos = cuponsAtivosTodos();
+  const titulo = $("#hero-natal-titulo"), btn = $("#hero-natal-btn");
+  if (titulo && btn && ativos.length) {
+    titulo.innerHTML = "Cupons e ofertas<br>pra fechar o ano<br><span>pagando menos</span>";
+    btn.textContent = "Ver cupons"; btn.href = urlV("cupons.html");
+  }
+  if (!el) return;
   if (!ativos.length) { el.hidden = true; return; }
   const c = ativos[0];
   el.innerHTML = `<div class="cupom-banner-in">${icon("ticket")}
