@@ -4,7 +4,7 @@
    filtros, badges e botões se adaptam sozinhos. */
 
 const CANAL = "https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26";
-const VERSAO = window.DROP_VERSAO || "20261223-final6";
+const VERSAO = window.DROP_VERSAO || "20261224-refs1";
 const urlV = window.dropUrl || ((href) => href + (href.includes("?") ? "&" : "?") + "v=" + VERSAO);
 
 const LOJAS_PADRAO = {
@@ -260,6 +260,7 @@ function cardHTML(o) {
       ${o.preco !== null ? `<div class="preco-linha">${precoHTML(o.preco)}${d ? `<span class="off-ml">${d}% OFF</span>` : ""}</div>` : ""}
       ${o.parcelas ? `<div class="parcelas">${esc(o.parcelas)}</div>` : ""}
       ${o.freteGratis ? `<div class="frete">Frete grátis</div>` : ""}
+      ${d >= 40 ? `<div class="veredito-preco forte">${icon("flame")} Preço forte: ${d}% abaixo do preço antigo</div>` : d >= 20 ? `<div class="veredito-preco">${icon("chart")} Desconto real de ${d}% conferido</div>` : ""}
       ${menorPreco30d(o) !== null && o.preco != null && menorPreco30d(o) < o.preco ? `<div class="historico-preco">${icon("chart")} Menor preço em 30 dias: <strong>${moeda(menorPreco30d(o))}</strong></div>` : ""}
       ${fav && quedaFavorito(o) > 0 ? `<div class="queda-fav">Baixou ${moeda(quedaFavorito(o))} desde que tu salvou</div>` : ""}
       ${o.cupom ? `<div class="cupom-card">${icon("ticket")} ${esc(o.cupom.descricao || ("Cupom " + o.cupom.codigo))}${o.cupom.codigo ? ` <button type="button" class="cupom-codigo" data-cupom="${esc(o.cupom.codigo)}">${esc(o.cupom.codigo)} ⧉</button>` : ""}</div>` : ""}
@@ -753,6 +754,45 @@ function renderCupomBanner() {
   });
 }
 
+/* Busca com sugestões (inspirado no Buscapé): produto, foto e preço enquanto digita */
+function ligarSugestoes() {
+  const input = $("#busca"), form = $("#search-form");
+  if (!input || !form) return;
+  const caixa = document.createElement("div");
+  caixa.className = "sugestoes"; caixa.hidden = true;
+  form.appendChild(caixa);
+  const fechar = () => { caixa.hidden = true; };
+  input.addEventListener("input", () => {
+    const q = semAcento(input.value.trim());
+    if (q.length < 2) return fechar();
+    const achadas = ofertas.filter((o) => o.status !== "invalida" && o.status !== "expirada" &&
+      semAcento(o.titulo + " " + o.categoria + " " + (o.marca || "")).includes(q)).slice(0, 6);
+    if (!achadas.length) return fechar();
+    caixa.innerHTML = achadas.map((o) => `<button type="button" class="sugestao" data-sug="${esc(o.titulo)}">
+      ${o.imagem ? `<img src="${esc(o.imagem)}" alt="">` : ""}
+      <span class="sug-txt">${esc(o.titulo)}<small>${esc(lojaDe(o).nome)} · ${esc(o.categoria)}</small></span>
+      ${o.preco !== null ? `<strong>${moeda(o.preco)}</strong>` : ""}</button>`).join("");
+    caixa.hidden = false;
+    caixa.querySelectorAll("[data-sug]").forEach((b) => b.addEventListener("click", () => {
+      input.value = b.dataset.sug; estado.busca = b.dataset.sug; fechar(); render(); irProsResultados();
+    }));
+  });
+  input.addEventListener("keydown", (e) => { if (e.key === "Escape") fechar(); });
+  document.addEventListener("click", (e) => { if (!form.contains(e.target)) fechar(); });
+}
+/* Buscas em alta: categorias com oferta + maiores descontos, um clique */
+function renderEmAlta() {
+  const el = $("#em-alta"); if (!el) return;
+  const cats = CATEGORIAS_BASE.filter((c) => ofertas.some((o) => o.categoria === c && o.status !== "invalida" && o.status !== "expirada")).slice(0, 6);
+  if (!cats.length) return;
+  el.innerHTML = `<span class="em-alta-rotulo">${icon("flame")} Em alta:</span>` +
+    cats.map((c) => `<button type="button" data-alta="${esc(c)}">${esc(c)}</button>`).join("");
+  el.hidden = false;
+  el.querySelectorAll("[data-alta]").forEach((b) => b.addEventListener("click", () => {
+    estado.categorias = new Set([b.dataset.alta]); render(); irProsResultados();
+  }));
+}
+
 async function init() {
   lerURL();
   try {
@@ -808,6 +848,8 @@ async function init() {
   document.querySelectorAll('.mainnav-link[href*="#favoritos"], #btn-favoritos').forEach((a) =>
     a.addEventListener("click", (e) => { e.preventDefault(); abrirFavoritos(true); }));
   ligarCarrossel();
+  ligarSugestoes();
+  renderEmAlta();
   carregarAnuncios();
   ligarReveal();
   render();

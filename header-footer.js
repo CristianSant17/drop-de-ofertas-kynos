@@ -3,7 +3,7 @@
 (function () {
   /* Versão do site: bump aqui E nos ?v= dos HTML a cada publicação.
      Links internos levam ?v= pra navegação nunca pegar HTML velho do cache do Pages. */
-  const VERSAO = "20261223-final6";
+  const VERSAO = "20261224-refs1";
   const urlV = (href) => {
     const [base, hash] = href.split("#");
     const sep = base.includes("?") ? "&" : "?";
@@ -27,6 +27,7 @@
     }
   } catch (e) { /* sem sessionStorage: segue sem recarregar */ }
   const canal = "https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26";
+  const insta = "https://www.instagram.com/promoskynos/";
   const link = (href, icone, texto, extra = "") =>
     `<a class="mainnav-link${pagina === href ? " ativa" : ""}" href="${urlV(href)}"><span data-icon="${icone}"></span>${texto}${extra}</a>`;
   const favs = (() => { try { return JSON.parse(localStorage.getItem("drop:favoritos") || "[]").length; } catch { return 0; } })();
@@ -48,6 +49,7 @@
       </form>
       <nav class="top-actions">
         <a class="top-btn" id="btn-favoritos" href="${urlV("index.html#favoritos")}"><span data-icon="heart"></span> <span>Favoritos</span> <b id="fav-count">${favs}</b></a>
+        <a class="top-btn insta" href="${insta}" target="_blank" rel="noopener" aria-label="Instagram @promoskynos"><span data-icon="instagram"></span> <span>@promoskynos</span></a>
         <a class="top-btn whats" href="${canal}" target="_blank" rel="noopener"><span data-icon="chat"></span> <span>Canal</span></a>
       </nav>
     </div>
@@ -71,7 +73,7 @@
         <a class="brand" href="${urlV("index.html")}"><span class="brand-logo-wrap"><img src="logo.jpg?v=${VERSAO}" alt="" width="54" height="54"></span>
         <span class="brand-txt"><strong>Drop de Ofertas</strong><small>TECH, CASA &amp; MUITO MAIS</small></span></a>
         <p>Preço baixo sem enrolação: garimpo diário, comparador e cupons.</p>
-        <a class="btn btn-hero rodape-canal" href="${canal}" target="_blank" rel="noopener">Entrar no canal grátis</a>
+        <div class="rodape-social"><a class="btn btn-hero rodape-canal" href="${canal}" target="_blank" rel="noopener">Entrar no canal grátis</a><a class="btn-sec rodape-insta" href="${insta}" target="_blank" rel="noopener"><span data-icon="instagram"></span> @promoskynos</a></div>
       </div>
       <nav class="rodape-col" aria-label="Atalhos"><h3>Achar rápido</h3>
         <a href="${urlV("index.html")}">Início</a><a href="${urlV("comparar.html")}">Comparar preços</a><a href="${urlV("cupons.html")}">Cupons</a>
@@ -86,7 +88,7 @@
         <a href="${urlV("index.html?cat=Brinquedos")}">Brinquedos</a></nav>
       <nav class="rodape-col" aria-label="Sobre"><h3>O Drop</h3>
         <a href="${urlV("sobre.html")}">Sobre</a><a href="${urlV("privacidade.html")}">Privacidade</a>
-        <a href="${canal}" target="_blank" rel="noopener">Canal no WhatsApp</a></nav>
+        <a href="${canal}" target="_blank" rel="noopener">Canal no WhatsApp</a><a href="${insta}" target="_blank" rel="noopener">Instagram @promoskynos</a></nav>
     </div>
     <div class="wrap rodape-fim"><span>Preço pode mudar na loja — confira antes de fechar. Links de afiliado identificados. #publi</span><a href="${urlV("tracker.html")}">Área da equipe</a></div>`;
   const footerAntigo = document.querySelector("footer");
