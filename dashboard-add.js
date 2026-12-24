@@ -244,7 +244,10 @@
     }
 
     const lote = new Map(); // link -> {estado, titulo}
+    try { for (const [l, i] of JSON.parse(localStorage.getItem("drop:lote") || "[]")) lote.set(l, i); } catch {}
+    function salvarLote() { try { localStorage.setItem("drop:lote", JSON.stringify([...lote.entries()].slice(-60))); } catch {} }
     function desenharLote() {
+      salvarLote();
       const caixa = sec.querySelector("#qa-lote");
       if (!caixa || !lote.size) return;
       const rotulo = { fila: "Na fila do servidor", pronto: "Pronto, já tá no site", erro: "Erro ao ler no servidor", duplicado: "Duplicado no lote, ignorado", cadastrado: "Já tava cadastrado, ignorado" };
@@ -277,12 +280,24 @@
       if (!caixa) return;
       try {
         const pendentes = await api("ofertas_site?status=eq.pendente&select=id,titulo,link,criado_em&order=criado_em.asc");
-        if (!pendentes.length) { caixa.innerHTML = ""; return; }
+        if (!pendentes.length && !lote.size) { caixa.innerHTML = ""; return; }
         const [log, ofertas] = await Promise.all([
           fetch("fila-log.json?t=" + Date.now()).then((r) => r.ok ? r.json() : {}).catch(() => ({})),
           fetch("ofertas.json?t=" + Date.now()).then((r) => r.json()).catch(() => ({})),
         ]);
         const linksProntos = new Set(((Array.isArray(ofertas) ? ofertas : ofertas.ofertas) || []).map((o) => o.link));
+        // restaura estados do lote salvo (sobrevive a recarregar a tela)
+        let mudouLote = false;
+        for (const [link, item] of lote) {
+          if (item.estado === "duplicado" || item.estado === "cadastrado") continue;
+          const estado = linksProntos.has(link) || log[link]?.estado === "pronto" ? "pronto"
+            : log[link]?.estado === "erro" ? "erro"
+            : pendentes.some((p) => p.link === link) ? "fila" : item.estado;
+          if (estado !== item.estado || (log[link]?.titulo && log[link].titulo !== item.titulo)) {
+            lote.set(link, { estado, titulo: log[link]?.titulo || item.titulo }); mudouLote = true;
+          }
+        }
+        if (mudouLote) desenharLote();
         const linhas = [];
         for (const item of pendentes) {
           const estado = log[item.link]?.estado;
@@ -297,7 +312,7 @@
             linhas.push("<li>Na fila/processando há " + min + " min: <strong>" + esc(item.titulo === "Lendo no servidor..." ? item.link : item.titulo) + "</strong></li>");
           }
         }
-        caixa.innerHTML = "<p class=\"muted\" style=\"margin-top:12px\">Fila do servidor (atualiza sozinho):</p><ul>" + linhas.join("") + "</ul>";
+        caixa.innerHTML = linhas.length ? "<p class=\"muted\" style=\"margin-top:12px\">Fila do servidor (atualiza sozinho):</p><ul>" + linhas.join("") + "</ul>" : "";
         caixa.querySelectorAll("[data-manual]").forEach((b) => b.onclick = () => {
           pendente = { link: b.dataset.manual, titulo: "", preco: null, precoAntigo: null, imagem: "", cupom: null };
           sec.querySelector("#qa-manual").classList.add("aberto");
@@ -383,6 +398,7 @@
       } catch (e) { status.textContent = "Deu erro: " + e.message; }
     };
     input.focus();
+    desenharLote();
     atualizarCategorias();
     atualizarFila();
   }
