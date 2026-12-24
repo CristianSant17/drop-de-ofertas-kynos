@@ -648,22 +648,9 @@ function proximaDataForte(hoje = new Date()) {
   return { nome, data, dias: Math.round((data - inicio) / 86400e3) };
 }
 function renderDiferencial() {
-  const el = $("#diferencial");
-  if (!el) return;
   const ativos = cuponsAtivosTodos();
-  const lojas = new Set(ofertas.map((o) => o.loja)).size;
-  const forte = proximaDataForte();
   const badge = $("#nav-cupons-count");
   if (badge) { badge.textContent = ativos.length; badge.hidden = !ativos.length; }
-  el.innerHTML = `
-    <a class="dif-card destaque" href="comparar.html"><span class="dif-icone">${icon("scale")}</span>
-      <span><strong>Comparador entre lojas</strong><small>Mesmo produto em ${lojas} ${lojas === 1 ? "loja" : "lojas"}: Mercado Livre, Amazon, KaBuM e mais</small></span></a>
-    <a class="dif-card" href="comparar.html"><span class="dif-icone">${icon("chart")}</span>
-      <span><strong>Histórico de preço</strong><small>Menor preço em 30 dias direto no card, pra tu não cair em desconto falso</small></span></a>
-    <a class="dif-card" href="cupons.html"><span class="dif-icone">${icon("ticket")}</span>
-      <span><strong>Cupons ativos${ativos.length ? `: ${ativos.length}` : ""}</strong><small>${ativos.length ? "Copia o código e usa na loja" : "Quando sair lote novo, cai aqui e no canal"}</small></span></a>
-    <a class="dif-card" href="guia.html"><span class="dif-icone">${icon("calendar")}</span>
-      <span><strong>${esc(forte.nome)} em ${forte.dias} ${forte.dias === 1 ? "dia" : "dias"}</strong><small>Garimpo reforçado nas datas fortes — ${forte.data.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}</small></span></a>`;
 }
 function renderCupomBanner() {
   const el = $("#cupom-banner");
@@ -724,7 +711,6 @@ async function init() {
   $("#limpar-filtros").addEventListener("click", limparFiltros);
   $("#brand").addEventListener("click", (e) => { e.preventDefault(); limparFiltros(); window.scrollTo({ top: 0, behavior: "smooth" }); });
   $("#btn-favoritos").addEventListener("click", () => abrirFavoritos(true));
-  $("#slide-fav-btn").addEventListener("click", () => abrirFavoritos(true));
   $("#fechar-favoritos").addEventListener("click", () => abrirFavoritos(false));
   $("#drawer-bg").addEventListener("click", () => abrirFavoritos(false));
   $("#abrir-filtros").addEventListener("click", () => $("#sidebar").classList.add("aberta"));
