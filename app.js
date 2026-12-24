@@ -4,7 +4,7 @@
    filtros, badges e botões se adaptam sozinhos. */
 
 const CANAL = "https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26";
-const VERSAO = window.DROP_VERSAO || "20261224-polimento9";
+const VERSAO = window.DROP_VERSAO || "20261224-polimento10";
 const urlV = window.dropUrl || ((href) => href + (href.includes("?") ? "&" : "?") + "v=" + VERSAO);
 
 const LOJAS_PADRAO = {

@@ -3,7 +3,7 @@
 (function () {
   /* Versão do site: bump aqui E nos ?v= dos HTML a cada publicação.
      Links internos levam ?v= pra navegação nunca pegar HTML velho do cache do Pages. */
-  const VERSAO = "20261224-polimento9";
+  const VERSAO = "20261224-polimento10";
   const urlV = (href) => {
     const [base, hash] = href.split("#");
     const sep = base.includes("?") ? "&" : "?";
@@ -15,33 +15,47 @@
   window.dropUrl = urlV;
   document.body && (document.body.dataset.pagina = (location.pathname.split("/").pop() || "index.html").toLowerCase());
   const pagina = (location.pathname.split("/").pop() || "index.html").toLowerCase();
-  /* Página sem ?v= atual pode ser HTML velho em cache: recarrega uma vez com a versão.
-     A trava no sessionStorage impede loop se algo der errado. */
+  /* Página sem ?v= atual pode ser HTML velho em cache: recarrega com a versão.
+     Trava com tentativas + cooldown: se o CDN devolver HTML velho mesmo com
+     ?v= novo, tenta de novo depois de 1 min em vez de desistir na sessão. */
+  const podeRecarregar = (alvo) => {
+    try {
+      const chave = "drop:versao:" + pagina + ":" + alvo;
+      const agora = Date.now();
+      let reg = JSON.parse(sessionStorage.getItem(chave) || "null");
+      if (!reg || agora - reg.t > 60000) reg = { n: 0, t: agora };
+      if (reg.n >= 3) return false;
+      reg.n += 1; reg.t = agora;
+      sessionStorage.setItem(chave, JSON.stringify(reg));
+      return true;
+    } catch (e) { return false; }
+  };
+  const recarregarPara = (alvo) => {
+    if (!podeRecarregar(alvo)) return false;
+    const u = new URL(location.href);
+    u.searchParams.set("v", alvo);
+    u.searchParams.set("_", String(Date.now())); // fura cache de HTML do CDN
+    location.replace(u.toString());
+    return true;
+  };
   try {
-    const vAtual = new URLSearchParams(location.search).get("v");
-    const trava = "drop:versao:" + pagina + ":" + VERSAO;
-    if (vAtual !== VERSAO && !sessionStorage.getItem(trava)) {
-      sessionStorage.setItem(trava, "1");
+    const params = new URLSearchParams(location.search);
+    if (params.get("v") === VERSAO && params.has("_")) {
       const u = new URL(location.href);
-      u.searchParams.set("v", VERSAO);
-      location.replace(u.toString());
-      return;
+      u.searchParams.delete("_");
+      history.replaceState(null, "", u.toString());
     }
-  } catch (e) { /* sem sessionStorage: segue sem recarregar */ }
+    if (params.get("v") !== VERSAO && recarregarPara(VERSAO)) return;
+  } catch (e) { /* segue sem recarregar */ }
   /* Auto-cura: HTML velho em cache carrega JS velho e nunca sabe que há
-     versão nova. Confere a versão publicada (sem cache) e recarrega uma vez. */
+     versão nova. Confere a versão publicada (sem cache) e recarrega. */
   try {
     fetch("header-footer.js?check=" + Date.now(), { cache: "no-store" })
       .then((r) => r.text())
       .then((txt) => {
         const m = txt.match(/const VERSAO = "([^"]+)"/);
         if (!m || m[1] === VERSAO) return;
-        const trava = "drop:versao:" + pagina + ":" + m[1];
-        if (sessionStorage.getItem(trava)) return;
-        sessionStorage.setItem(trava, "1");
-        const u = new URL(location.href);
-        u.searchParams.set("v", m[1]);
-        location.replace(u.toString());
+        recarregarPara(m[1]);
       }).catch(() => {});
   } catch (e) {}
   const canal = "https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26";
