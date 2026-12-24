@@ -4,7 +4,7 @@
    filtros, badges e botões se adaptam sozinhos. */
 
 const CANAL = "https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26";
-const VERSAO = window.DROP_VERSAO || "20261224-refs1";
+const VERSAO = window.DROP_VERSAO || "20261224-refs2";
 const urlV = window.dropUrl || ((href) => href + (href.includes("?") ? "&" : "?") + "v=" + VERSAO);
 
 const LOJAS_PADRAO = {
@@ -244,6 +244,13 @@ function precoHTML(v) {
   const reaisFmt = Number(reais).toLocaleString("pt-BR");
   return `<span class="preco-ml"><small>R$</small> ${reaisFmt}${centavos !== "00" ? `<sup>${centavos}</sup>` : ""}</span>`;
 }
+function miniGrafico(o) {
+  const pts = (o.historicoPreco || []).map((h) => Number(h.preco ?? h.valor)).filter((v) => v > 0);
+  if (new Set(pts).size < 2) return "";
+  const min = Math.min(...pts), max = Math.max(...pts), faixa = (max - min) || 1;
+  const coords = pts.map((v, i) => `${(i / (pts.length - 1)) * 96 + 2},${26 - ((v - min) / faixa) * 22}`).join(" ");
+  return `<div class="mini-grafico"><svg viewBox="0 0 100 30" aria-hidden="true"><polyline points="${coords}" fill="none" stroke="#3ddc84" stroke-width="2.5" stroke-linejoin="round"/></svg><span>menor ${moeda(min)} · maior ${moeda(max)}</span></div>`;
+}
 function cardHTML(o) {
   const d = desconto(o);
   const fav = favoritos().includes(o.id);
@@ -262,6 +269,7 @@ function cardHTML(o) {
       ${o.freteGratis ? `<div class="frete">Frete grátis</div>` : ""}
       ${d >= 40 ? `<div class="veredito-preco forte">${icon("flame")} Preço forte: ${d}% abaixo do preço antigo</div>` : d >= 20 ? `<div class="veredito-preco">${icon("chart")} Desconto real de ${d}% conferido</div>` : ""}
       ${menorPreco30d(o) !== null && o.preco != null && menorPreco30d(o) < o.preco ? `<div class="historico-preco">${icon("chart")} Menor preço em 30 dias: <strong>${moeda(menorPreco30d(o))}</strong></div>` : ""}
+      ${miniGrafico(o)}
       ${fav && quedaFavorito(o) > 0 ? `<div class="queda-fav">Baixou ${moeda(quedaFavorito(o))} desde que tu salvou</div>` : ""}
       ${o.cupom ? `<div class="cupom-card">${icon("ticket")} ${esc(o.cupom.descricao || ("Cupom " + o.cupom.codigo))}${o.cupom.codigo ? ` <button type="button" class="cupom-codigo" data-cupom="${esc(o.cupom.codigo)}">${esc(o.cupom.codigo)} ⧉</button>` : ""}</div>` : ""}
       <div class="card-rodape">
@@ -342,6 +350,16 @@ function renderFeed() {
       <button class="link-btn" data-ver-tudo type="button">Mostrar todas as ofertas</button></div>
       <div class="fileira">${ofertasDoDia.map(cardHTML).join("")}</div></section>`;
   }
+  const porLoja = [...new Set(ofertas.map((o) => o.loja))].map((loja) => {
+    const daLoja = ofertas.filter((o) => o.loja === loja && o.status !== "invalida" && o.status !== "expirada");
+    return { loja, nome: lojaDe(daLoja[0] || { loja }).nome, maior: Math.max(0, ...daLoja.map(desconto)), n: daLoja.length };
+  }).filter((x) => x.n > 0).sort((a, b) => b.maior - a.maior);
+  if (porLoja.length) {
+    html += `<section class="secao"><div class="secao-head"><h2>Achadinhos por loja</h2></div>
+      <div class="circulos-lojas">${porLoja.map((x) => `<button type="button" class="circulo-loja" data-loja-circ="${esc(x.loja)}">
+        <span class="circulo">${x.maior ? `até<br><strong>${x.maior}% OFF</strong>` : `<strong>${x.n}</strong><br>ofertas`}</span>
+        <span>${esc(x.nome)}</span></button>`).join("")}</div></section>`;
+  }
   html += `<section class="secao"><div class="secao-head"><h2>Categorias</h2></div>
     <div class="cat-tiles">${tilesCategorias()}</div></section>`;
   const cuponsAtivos = cupons.filter((c) => c.status !== "expirado");
@@ -372,6 +390,9 @@ function renderFeed() {
     estado.categorias = new Set([b.dataset.verCat]);
     render();
     irProsResultados();
+  }));
+  feed.querySelectorAll("[data-loja-circ]").forEach((b) => b.addEventListener("click", () => {
+    estado.lojas = new Set([b.dataset.lojaCirc]); estado.modoBusca = true; render(); irProsResultados();
   }));
   ligarTiles(feed);
   ligarCards(feed);
@@ -786,7 +807,23 @@ function renderEmAlta() {
   const cats = CATEGORIAS_BASE.filter((c) => ofertas.some((o) => o.categoria === c && o.status !== "invalida" && o.status !== "expirada")).slice(0, 6);
   if (!cats.length) return;
   el.innerHTML = `<span class="em-alta-rotulo">${icon("flame")} Em alta:</span>` +
-    cats.map((c) => `<button type="button" data-alta="${esc(c)}">${esc(c)}</button>`).join("");
+    cats.map((c) => `<button type="button" data-alta="${esc(c)}">${esc(c)}</button>`).join("") +
+    `<span class="chips-rapidos">
+       <button type="button" data-rapido="menor">Menor preço</button>
+       <button type="button" data-rapido="desconto">Maior desconto</button>
+       <button type="button" data-rapido="frete">Frete grátis</button>
+       <button type="button" data-rapido="cupom">Com cupom</button>
+     </span>`;
+  el.querySelectorAll("[data-rapido]").forEach((b) => b.addEventListener("click", () => {
+    const tipo = b.dataset.rapido;
+    if (tipo === "menor") estado.ordenar = "menor-preco";
+    if (tipo === "desconto") estado.ordenar = "maior-desconto";
+    if (tipo === "frete") estado.freteGratis = true;
+    if (tipo === "cupom") estado.descontoMin = 1;
+    estado.modoBusca = true;
+    const sel = $("#ordenar"); if (sel) sel.value = estado.ordenar;
+    render(); irProsResultados();
+  }));
   el.hidden = false;
   el.querySelectorAll("[data-alta]").forEach((b) => b.addEventListener("click", () => {
     estado.categorias = new Set([b.dataset.alta]); render(); irProsResultados();
