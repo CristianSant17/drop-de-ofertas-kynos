@@ -3,7 +3,7 @@
 (function () {
   /* Versão do site: bump aqui E nos ?v= dos HTML a cada publicação.
      Links internos levam ?v= pra navegação nunca pegar HTML velho do cache do Pages. */
-  const VERSAO = "20261224-polimento31";
+  const VERSAO = "20261224-polimento32";
   const urlV = (href) => {
     const [base, hash] = href.split("#");
     const sep = base.includes("?") ? "&" : "?";
@@ -60,6 +60,26 @@
         if (!m || m[1] === VERSAO) return;
         recarregarPara(m[1]);
       }).catch(() => {});
+  } catch (e) {}
+
+  /* Loading nas trocas de página: logo parada + anel girando */
+  try {
+    const ld = document.createElement("div"); ld.id = "drop-loading"; ld.setAttribute("aria-hidden","true");
+    ld.innerHTML = `<div class="anel"><img src="logo.jpg?v=${VERSAO}" alt=""></div>`;
+    document.body.appendChild(ld);
+    const mostrar = () => ld.classList.add("on");
+    const esconder = () => ld.classList.remove("on");
+    document.addEventListener("click", (e) => {
+      const a = e.target.closest("a[href]"); if (!a) return;
+      const href = a.getAttribute("href") || "";
+      if (a.target === "_blank" || href.startsWith("#") || href.startsWith("mailto:") || href.startsWith("tel:")) return;
+      const u = new URL(a.href, location.href);
+      if (u.origin !== location.origin) return;
+      if (u.pathname === location.pathname && u.hash) return;
+      mostrar(); setTimeout(esconder, 4000);
+    }, true);
+    window.addEventListener("pageshow", esconder);
+    window.addEventListener("beforeunload", mostrar);
   } catch (e) {}
   const canal = "https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26";
   const insta = "https://www.instagram.com/promoskynos/";

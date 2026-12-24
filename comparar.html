@@ -6,8 +6,8 @@
   <script>try{document.documentElement.dataset.tema=localStorage.getItem("drop:tema")==="claro"?"claro":"escuro"}catch(e){document.documentElement.dataset.tema="escuro"}</script>
   <title>Comparar preços — Drop de Ofertas</title>
   <meta name="description" content="Compare o mesmo produto no Mercado Livre, Amazon, KaBuM e outras lojas: menor preço em destaque, histórico de 30 dias e link direto pra loja.">
-  <link rel="icon" href="logo.jpg?v=20261224-polimento31">
-  <link rel="stylesheet" href="styles.css?v=20261224-polimento31">
+  <link rel="icon" href="logo.jpg?v=20261224-polimento32">
+  <link rel="stylesheet" href="styles.css?v=20261224-polimento32">
   <style>
     body{background:#f5f5f5}
     .pagina{max-width:1100px;margin:0 auto;padding:26px 16px 60px}
@@ -32,6 +32,20 @@
     .loja-opcao .btn{margin-top:auto}
     .vazio{background:#fff;border-radius:16px;padding:26px;text-align:center;color:#4b5563}
     .mini{color:#6b7280;font-size:.86rem}
+    .versus{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;align-items:stretch}
+    .galeria-comp{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory}
+    .galeria-comp img{flex:0 0 100%;height:190px;object-fit:contain;background:#f7f4ec;border-radius:12px;scroll-snap-align:start}
+    .estrelas{color:#f59e0b;font-weight:800}
+    .specs{display:flex;flex-wrap:wrap;gap:5px}
+    .spec{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:999px;padding:2px 8px;font-size:.78rem;font-weight:700}
+    .pontos{background:#111827;color:#fff;border-radius:18px;padding:16px;margin:14px 0}
+    .pontos h3{margin:0 0 10px}
+    .ponto-linha{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:center;margin:8px 0}
+    .ponto-barras{display:grid;gap:5px}
+    .barra{display:grid;grid-template-columns:minmax(90px,180px) 1fr 38px;gap:8px;align-items:center;font-size:.8rem}
+    .barra i{display:block;height:10px;background:#374151;border-radius:99px;overflow:hidden}
+    .barra b{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#f97316);border-radius:99px}
+    @media(max-width:640px){.versus{grid-template-columns:repeat(2,minmax(0,1fr))}.galeria-comp img{height:130px}.ponto-linha{grid-template-columns:78px 1fr}.barra{grid-template-columns:74px 1fr 32px}}
   </style>
   <meta property="og:title" content="Drop de Ofertas — Tech, Casa & Muito Mais">
   <meta property="og:description" content="Promoções garimpadas todo dia, comparador de preços, cupons e por orçamento.">
@@ -47,13 +61,13 @@
 <body class="tema-natal home-ml">
   <header class="topbar">
     <div class="wrap topbar-in">
-      <a class="brand" href="index.html?v=20261224-polimento31"><img src="logo.jpg?v=20261224-polimento31" alt="Drop de Ofertas" width="52" height="52">
+      <a class="brand" href="index.html?v=20261224-polimento32"><img src="logo.jpg?v=20261224-polimento32" alt="Drop de Ofertas" width="52" height="52">
         <span class="brand-txt"><strong>Drop de Ofertas</strong><small>TECH, CASA &amp; MUITO MAIS</small></span></a>
       <nav class="top-actions">
         <a class="top-btn whats" href="https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26" target="_blank" rel="noopener"><span data-icon="chat"></span> <span>Canal</span></a>
       </nav>
     </div>
-    <nav class="mainnav" aria-label="Diferenciais do Drop"><div class="wrap mainnav-in"><a class="mainnav-link ativa" href="comparar.html?v=20261224-polimento31"><span data-icon="scale"></span>Comparar preços</a><a class="mainnav-link" href="cupons.html?v=20261224-polimento31"><span data-icon="ticket"></span>Cupons</a><a class="mainnav-link" href="guia.html?v=20261224-polimento31"><span data-icon="book"></span>Por orçamento</a><a class="mainnav-link" href="index.html?v=20261224-polimento31#favoritos"><span data-icon="heart"></span>Favoritos</a><a class="mainnav-link" href="https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26" target="_blank" rel="noopener"><span data-icon="chat"></span>Canal</a></div></nav>
+    <nav class="mainnav" aria-label="Diferenciais do Drop"><div class="wrap mainnav-in"><a class="mainnav-link ativa" href="comparar.html?v=20261224-polimento32"><span data-icon="scale"></span>Comparar preços</a><a class="mainnav-link" href="cupons.html?v=20261224-polimento32"><span data-icon="ticket"></span>Cupons</a><a class="mainnav-link" href="guia.html?v=20261224-polimento32"><span data-icon="book"></span>Por orçamento</a><a class="mainnav-link" href="index.html?v=20261224-polimento32#favoritos"><span data-icon="heart"></span>Favoritos</a><a class="mainnav-link" href="https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26" target="_blank" rel="noopener"><span data-icon="chat"></span>Canal</a></div></nav>
   </header>
 
   <main class="pagina">
@@ -74,14 +88,14 @@
 
   <footer>
     <div class="wrap foot">
-      <div class="brand"><img src="logo.jpg?v=20261224-polimento31" alt="" width="44" height="44"><span class="brand-txt"><strong>Drop de Ofertas</strong><small>TECH, CASA &amp; MUITO MAIS</small></span></div>
-      <span><a href="comparar.html?v=20261224-polimento31">Comparar preços</a> · <a href="cupons.html?v=20261224-polimento31">Cupons</a> · <a href="guia.html?v=20261224-polimento31">Por orçamento</a> · <a href="sobre.html?v=20261224-polimento31">Sobre</a> · <a href="privacidade.html?v=20261224-polimento31">Privacidade</a></span>
+      <div class="brand"><img src="logo.jpg?v=20261224-polimento32" alt="" width="44" height="44"><span class="brand-txt"><strong>Drop de Ofertas</strong><small>TECH, CASA &amp; MUITO MAIS</small></span></div>
+      <span><a href="comparar.html?v=20261224-polimento32">Comparar preços</a> · <a href="cupons.html?v=20261224-polimento32">Cupons</a> · <a href="guia.html?v=20261224-polimento32">Por orçamento</a> · <a href="sobre.html?v=20261224-polimento32">Sobre</a> · <a href="privacidade.html?v=20261224-polimento32">Privacidade</a></span>
     </div>
   </footer>
 
-  <script src="header-footer.js?v=20261224-polimento31"></script>
-  <script src="icons.js?v=20261224-polimento31"></script>
-  <script src="supabase-config.js?v=20261224-polimento31"></script>
+  <script src="header-footer.js?v=20261224-polimento32"></script>
+  <script src="icons.js?v=20261224-polimento32"></script>
+  <script src="supabase-config.js?v=20261224-polimento32"></script>
   <script>
     const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const moeda = (v) => v == null ? "ver na loja" : Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -118,6 +132,9 @@
         status: o.status || "valida",
         grupo: o.grupo || o.modelo || "",
         historicoPreco: o.historicoPreco || o.historico_preco || [],
+        avaliacao: o.avaliacao ?? null, avaliacoes: o.avaliacoes ?? null,
+        imagens: (o.imagens && o.imagens.length ? o.imagens : (o.imagem ? [o.imagem] : [])),
+        cupom: o.cupom || null, atributos: o.atributos || {},
       };
     }
     function chaveModelo(o) {
@@ -136,20 +153,63 @@
       });
       return recentes.length ? Math.min(...recentes.map((h) => Number(h.preco ?? h.valor))) : null;
     }
+    function specsDe(o){
+      const a={...(o.atributos||{})}; const t=o.titulo;
+      const add=(k,v)=>{if(v&&!a[k])a[k]=v};
+      const m1=t.match(/(\d{4,5})\s*btus?/i), m2=t.match(/(\d{3,5})\s*w\b/i);
+      add("potencia", m1?m1[1]+" BTUs":(m2?m2[1]+"W":""));
+      const cam=t.match(/(\d{2,3})\s*mp\b/i); add("camera",cam?cam[1]+"MP":"");
+      const tela=t.match(/(\d{2}(?:[.,]\d)?)\s*(?:"|polegadas)/i); add("tela",tela?tela[1]+'"':"");
+      const hz=t.match(/(\d{2,3})\s*hz/i); add("hz",hz?hz[1]+"Hz":"");
+      const ram=t.match(/(\d{1,3})\s*gb\s*(?:ram|memória)/i); add("memoria",ram?ram[1]+"GB RAM":"");
+      const arm=t.match(/(\d{2,4})\s*gb\s*(?:ssd|interno)/i); add("armazenamento",arm?arm[1]+"GB":"");
+      const cap=t.match(/(\d+(?:[.,]\d+)?)\s*(?:l|litros)\b/i); add("capacidade",cap?cap[1]+"L":"");
+      return Object.entries(a).filter(([,v])=>v!=null&&v!=="").map(([k,v])=>({k,v:String(v),n:parseFloat(String(v).replace(",","."))||0}));
+    }
+    const estrelas=(o)=>o.avaliacao?`<span class="estrelas">★ ${String(o.avaliacao).replace(".",",")}</span>${o.avaliacoes?` <span class="mini">(${Number(o.avaliacoes).toLocaleString("pt-BR")})</span>`:""}`:"";
     function opcaoHTML(o, menor) {
-      const d = desconto(o);
-      const hist = menorPreco30d(o);
+      const d = desconto(o); const hist = menorPreco30d(o); const specs=specsDe(o);
+      const imgs=o.imagens&&o.imagens.length?o.imagens:(o.imagem?[o.imagem]:[]);
       return `<div class="loja-opcao ${menor ? "menor" : ""}">
-        ${badgeLoja(o)}<span class="selo-conferido">preço conferido no Drop</span>
-        ${o.imagem ? `<img src="${esc(o.imagem)}" alt="${esc(o.titulo)}" loading="lazy">` : ""}
+        ${badgeLoja(o)}
+        ${imgs.length?`<div class="galeria-comp">${imgs.slice(0,6).map(u=>`<img src="${esc(u)}" alt="${esc(o.titulo)}" loading="lazy">`).join("")}</div>`:""}
+        <strong>${esc(o.titulo)}</strong>
+        ${estrelas(o)}
+        ${specs.length?`<div class="specs">${specs.slice(0,6).map(x=>`<span class="spec">${esc(x.v)}</span>`).join("")}</div>`:""}
         ${o.precoAntigo ? `<span class="antigo">${moeda(o.precoAntigo)}</span>` : ""}
         <span class="preco">${moeda(o.preco)}${d ? ` <span class="off-ml">${d}% OFF</span>` : ""}</span>
         ${menor ? `<span class="selo-menor">menor preço</span>` : ""}
         ${o.freteGratis ? `<span class="extra">Frete grátis</span>` : ""}
+        ${o.cupom?.codigo ? `<span class="extra">Cupom ${esc(o.cupom.codigo)}</span>` : ""}
         ${o.parcelas ? `<span class="extra">${esc(o.parcelas)}</span>` : ""}
-        ${hist !== null && o.preco !== null && hist < o.preco ? `<span class="historico-preco">${icon("chart")} Já esteve ${moeda(hist)} nos últimos 30 dias</span>` : ""}
+        ${hist !== null && o.preco !== null && hist < o.preco ? `<span class="historico-preco">Já esteve ${moeda(hist)} em 30 dias</span>` : ""}
         <a class="btn btn-oferta" href="${esc(o.link)}" target="_blank" rel="noopener sponsored">Ir pra ${esc(lojaDe(o).nome)}</a>
       </div>`;
+    }
+    function pontosHTML(lista){
+      const itens=lista.filter(o=>o.preco!=null); if(itens.length<2)return "";
+      const nome=o=>limparTitulo(o.titulo).split(/\s+/).slice(0,4).join(" ");
+      const minP=Math.min(...itens.map(o=>o.preco));
+      const aspectos=[
+        ["Preço",o=>Math.round(minP/o.preco*100)],
+        ["Avaliação",o=>o.avaliacao?Math.round(o.avaliacao/5*100):null],
+        ["Desconto",o=>desconto(o)||null],
+        ["Frete/cupom",o=>(o.freteGratis?60:0)+(o.cupom?.codigo?40:0)||null],
+      ];
+      const chaves=[...new Set(itens.flatMap(o=>specsDe(o).filter(x=>x.n>0).map(x=>x.k)))];
+      for(const k of chaves){const vals=itens.map(o=>specsDe(o).find(x=>x.k===k)?.n||0);const mx=Math.max(...vals);
+        if(mx>0&&vals.filter(v=>v>0).length>=2)aspectos.push([k==="potencia"?"Potência":k[0].toUpperCase()+k.slice(1),o=>{const v=specsDe(o).find(x=>x.k===k)?.n;return v?Math.round(v/mx*100):null}]);}
+      const linhas=aspectos.map(([rot,fn])=>{
+        const vals=itens.map(o=>({o,v:fn(o)})).filter(x=>x.v!=null);
+        if(vals.length<2)return "";
+        return `<div class="ponto-linha"><strong>${esc(rot)}</strong><div class="ponto-barras">${vals.map(({o,v})=>`<div class="barra"><span>${esc(nome(o))}</span><i><b style="width:${Math.min(100,v)}%"></b></i><span>${v}</span></div>`).join("")}</div></div>`;
+      }).join("");
+      return linhas?`<section class="pontos"><h3>Pontuação</h3>${linhas}</section>`:"";
+    }
+    function versusHTML(lista){
+      const itens=deduplicar(lista).sort((a,b)=>(a.preco??1e12)-(b.preco??1e12)).slice(0,4);
+      if(itens.length<2)return "";
+      return `<h2>Lado a lado</h2><div class="versus">${itens.map((o,i)=>opcaoHTML(o,i===0)).join("")}</div>${pontosHTML(itens)}`;
     }
     function veredito(o) {
       const hist = menorPreco30d(o), d = desconto(o);
@@ -167,7 +227,7 @@
         <h3>${esc(titulo)}</h3>
         <p class="meta">${esc(ordenada[0].categoria)} · ${lojas === 1 ? "preço conferido em 1 loja" : lojas + " lojas, menor preço primeiro"} ${veredito(ordenada[0])}</p>
         ${lojas > 1 ? `<p class="a-partir">A partir de <strong>${moeda(ordenada[0].preco)}</strong> em ${lojas} lojas</p>` : ""}
-        <div class="lojas-lado">${ordenada.slice(0, 3).map((o, i) => opcaoHTML(o, i === 0 && lojas > 1)).join("")}</div>
+        <div class="versus">${ordenada.slice(0, 4).map((o, i) => opcaoHTML(o, i === 0 && lojas > 1)).join("")}</div>${pontosHTML(ordenada.slice(0,4))}
         ${ordenada.length > 3 ? `<details class="caras-recolhidas"><summary>Ver mais ${ordenada.length - 3} ${ordenada.length - 3 === 1 ? "loja" : "lojas"} (mais caras)</summary><div class="lojas-lado">${ordenada.slice(3).map((o) => opcaoHTML(o, false)).join("")}</div></details>` : ""}
       </section>`;
     }
@@ -267,7 +327,7 @@
         melhores.innerHTML = "";
       } else if (busca || cat) {
         resultado.innerHTML = lista.length
-          ? `<h2>${multi.length ? "Menor preço primeiro" : "Preço conferido no Drop"}</h2>` + agrupar([...lista].sort((a, b) => (a.preco ?? 1e12) - (b.preco ?? 1e12))).map(grupoHTML).join("")
+          ? versusHTML(lista) + `<h2>${multi.length ? "Menor preço primeiro" : "Preço conferido no Drop"}</h2>` + agrupar([...lista].sort((a, b) => (a.preco ?? 1e12) - (b.preco ?? 1e12))).map(grupoHTML).join("")
           : `<div class="vazio vazio-comp"><strong>Não achei “${esc(busca)}” no Drop ainda.</strong><span>Vê direto nas lojas abaixo — um clique e tu compara lá.</span></div>`;
         melhores.innerHTML = "";
       } else {
@@ -314,6 +374,8 @@
           }
         }
       } catch { /* banco fora: segue com o ofertas.json */ }
+      try{const mapa=await (await fetch("avaliacoes.json?t="+Date.now())).json();
+        for(const o of ofertas){const a=mapa[o.link]; if(a&&!o.avaliacao){o.avaliacao=a.avaliacao;o.avaliacoes=a.avaliacoes;}}}catch{}
       ofertas = deduplicar(ofertas);
       const cats = [...new Set(ofertas.map((o) => o.categoria))].sort();
       document.querySelector("#categoria").innerHTML =

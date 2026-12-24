@@ -1079,6 +1079,8 @@ async function init() {
         const doBanco = brutas.filter((o) => !String(o.id || "").startsWith("__") && o.status !== "pendente" && o.status !== "erro").map(normalizar);
         const links = new Set(ofertas.map((o) => o.link));
         ofertas = [...doBanco.filter((o) => !links.has(o.link)), ...ofertas];
+        try { const mapa = await (await fetch("avaliacoes.json?t=" + Date.now())).json();
+          for (const o of ofertas) { const a = mapa[o.link]; if (a && !o.avaliacao) { o.avaliacao = a.avaliacao; o.avaliacoes = a.avaliacoes; } } } catch {}
       }
       const ro = await fetch(cfg.url + "/rest/v1/ofertas_ocultas?select=link", {
         headers: { apikey: cfg.publishableKey, Authorization: "Bearer " + cfg.publishableKey },

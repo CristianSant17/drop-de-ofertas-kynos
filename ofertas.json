@@ -23,7 +23,9 @@
       "titulo": "Ar Condicionado Split Hi Wall Springer Midea AirVolution 22000 BTU/h Frio 42AFFCI22S5-220 Volts",
       "categoria": "Outros",
       "loja": "amazon",
-      "atributos": {},
+      "atributos": {
+        "potencia": "22000 BTUs"
+      },
       "preco": 3294.99,
       "precoAntigo": 4199,
       "imagem": "https://m.media-amazon.com/images/I/41wYiwFhAfL._AC_SL1000_.jpg",
@@ -33,7 +35,19 @@
       "status": "valida",
       "ultimaVerificacao": "2026-12-24T06:10:22.739Z",
       "data": "24/12/2026",
-      "criadoEm": "2026-12-24T04:38:41.820Z"
+      "criadoEm": "2026-12-24T04:38:41.820Z",
+      "avaliacao": 4.2,
+      "avaliacoes": 14,
+      "imagens": [
+        "https://m.media-amazon.com/images/I/41wYiwFhAfL._AC_SL1000_.jpg",
+        "https://m.media-amazon.com/images/I/31D4zvwHxkL._AC_SL1000_.jpg",
+        "https://m.media-amazon.com/images/I/514Gfdat18L._AC_SL1000_.jpg",
+        "https://m.media-amazon.com/images/I/41--zr9IovL._AC_SL1000_.jpg",
+        "https://m.media-amazon.com/images/I/414rwrp5FvL._AC_SL1000_.jpg",
+        "https://m.media-amazon.com/images/I/51c4M64+PrL._AC_SL1000_.jpg",
+        "https://m.media-amazon.com/images/I/31L4KXJn+tL._AC_SL1000_.jpg",
+        "https://m.media-amazon.com/images/I/51D1+8k245L._AC_SL1000_.jpg"
+      ]
     },
     {
       "id": "kit-10-cueca-boxer-sem-costura-microfibra-selene-masculina-r-2026-12-24",
@@ -49,7 +63,12 @@
       "status": "valida",
       "ultimaVerificacao": "2026-12-24T06:10:22.739Z",
       "data": "24/12/2026",
-      "criadoEm": "2026-12-24T04:38:38.521Z"
+      "criadoEm": "2026-12-24T04:38:38.521Z",
+      "imagens": [
+        "https://http2.mlstatic.com/D_NQ_NP_650292-MLB123146680631_122026-P.webp",
+        "https://http2.mlstatic.com/D_NQ_NP_719465-MLA116067070050_092026-F.jpg"
+      ],
+      "avaliacao": 4.8
     },
     {
       "id": "perfume-club-de-nuit-intense-da-armaf-edt-105ml-masculino-r--2026-12-24",
@@ -65,7 +84,12 @@
       "status": "valida",
       "ultimaVerificacao": "2026-12-24T06:10:22.739Z",
       "data": "24/12/2026",
-      "criadoEm": "2026-12-24T04:38:38.041Z"
+      "criadoEm": "2026-12-24T04:38:38.041Z",
+      "imagens": [
+        "https://http2.mlstatic.com/D_NQ_NP_887864-MLB108264754941_032026-P.webp",
+        "https://http2.mlstatic.com/D_NQ_NP_719465-MLA116067070050_092026-F.jpg"
+      ],
+      "avaliacao": 4.9
     },
     {
       "id": "tenis-kappa-park-2-0-original-unissex-caminhada-academia-r-9-2026-12-24",
@@ -81,7 +105,12 @@
       "status": "valida",
       "ultimaVerificacao": "2026-12-24T06:10:22.739Z",
       "data": "24/12/2026",
-      "criadoEm": "2026-12-24T04:38:37.535Z"
+      "criadoEm": "2026-12-24T04:38:37.535Z",
+      "imagens": [
+        "https://http2.mlstatic.com/D_NQ_NP_957035-MLB116464211603_082026-P.webp",
+        "https://http2.mlstatic.com/D_NQ_NP_719465-MLA116067070050_092026-F.jpg"
+      ],
+      "avaliacao": 4.7
     },
     {
       "id": "organizador-de-cabos-ajustavel-organizador-de-cabo-organizad-2026-12-23",
@@ -104,6 +133,16 @@
           "em": "2026-12-23T12:00:00-03:00",
           "data": "2026-12-23T12:00:00-03:00"
         }
+      ],
+      "avaliacao": 4.1,
+      "avaliacoes": 14,
+      "imagens": [
+        "https://m.media-amazon.com/images/I/81FvCm7yMAL._AC_SL1500_.jpg",
+        "https://m.media-amazon.com/images/I/819KqzPBKwL._AC_SL1500_.jpg",
+        "https://m.media-amazon.com/images/I/81scgEr24yL._AC_SL1500_.jpg",
+        "https://m.media-amazon.com/images/I/61gq-WxSkiL._AC_SL1500_.jpg",
+        "https://m.media-amazon.com/images/I/8164lXTLOjL._AC_SL1496_.jpg",
+        "https://m.media-amazon.com/images/I/71Ap4gC2KuL._AC_SL1500_.jpg"
       ]
     },
     {
@@ -111,7 +150,10 @@
       "titulo": "Notebook ASUS Vivobook 15, Intel Core i5, 16 GB, 512 GB SSD W11 Home, 15.6'' FHD, Quiet Blue -X1504VA-NJ1745W",
       "categoria": "PC Gamer",
       "loja": "amazon",
-      "atributos": {},
+      "atributos": {
+        "potencia": "1745W",
+        "armazenamento": "512 GB SSD"
+      },
       "preco": 4780,
       "imagem": "https://m.media-amazon.com/images/I/71XsKNBgSeL._AC_SL1500_.jpg",
       "link": "https://amzn.to/49yAk6X",
@@ -128,6 +170,18 @@
           "em": "2026-12-23T12:00:00-03:00",
           "data": "2026-12-23T12:00:00-03:00"
         }
+      ],
+      "avaliacao": 3,
+      "avaliacoes": 1154,
+      "imagens": [
+        "https://m.media-amazon.com/images/I/71XsKNBgSeL._AC_SL1500_.jpg",
+        "https://m.media-amazon.com/images/I/61tFulsvnxL._AC_SL1000_.jpg",
+        "https://m.media-amazon.com/images/I/61h1E1ANH6L._AC_SL1000_.jpg",
+        "https://m.media-amazon.com/images/I/61ExcHc1Q3L._AC_SL1000_.jpg",
+        "https://m.media-amazon.com/images/I/71SXdtYGBfL._AC_SL1000_.jpg",
+        "https://m.media-amazon.com/images/I/61Gu-PLnNTL._AC_SL1000_.jpg",
+        "https://m.media-amazon.com/images/I/61FNhnSuO2L._AC_SL1000_.jpg",
+        "https://m.media-amazon.com/images/I/71dBQCr-XDL._AC_SL1500_.jpg"
       ]
     },
     {
@@ -151,6 +205,17 @@
           "em": "2026-12-23T12:00:00-03:00",
           "data": "2026-12-23T12:00:00-03:00"
         }
+      ],
+      "avaliacao": 4.4,
+      "avaliacoes": 53,
+      "imagens": [
+        "https://m.media-amazon.com/images/I/81Pjr0Y1CDL._AC_SL1500_.jpg",
+        "https://m.media-amazon.com/images/I/81+qXJIxESL._AC_SL1500_.jpg",
+        "https://m.media-amazon.com/images/I/810crFOipfL._AC_SL1500_.jpg",
+        "https://m.media-amazon.com/images/I/71ldrkT6GyL._AC_SL1500_.jpg",
+        "https://m.media-amazon.com/images/I/81ZT-NsJzOL._AC_SL1500_.jpg",
+        "https://m.media-amazon.com/images/I/61mf8FmploL._AC_SL1500_.jpg",
+        "https://m.media-amazon.com/images/I/71hB92KwJtL._AC_SL1500_.jpg"
       ]
     },
     {
@@ -175,6 +240,11 @@
           "em": "2026-12-23T12:00:00-03:00",
           "data": "2026-12-23T12:00:00-03:00"
         }
+      ],
+      "avaliacao": 4.8,
+      "avaliacoes": 8903,
+      "imagens": [
+        "https://m.media-amazon.com/images/I/51So7GoGvxL._AC_SL1384_.jpg"
       ]
     },
     {
@@ -198,6 +268,17 @@
           "em": "2026-12-23T12:00:00-03:00",
           "data": "2026-12-23T12:00:00-03:00"
         }
+      ],
+      "avaliacao": 4.8,
+      "avaliacoes": 1250,
+      "imagens": [
+        "https://m.media-amazon.com/images/I/61l4dBwbdcL._AC_SL1000_.jpg",
+        "https://m.media-amazon.com/images/I/6193CuSwb6L._AC_SL1000_.jpg",
+        "https://m.media-amazon.com/images/I/610jRAupyoL._AC_SL1000_.jpg",
+        "https://m.media-amazon.com/images/I/61qiHaq9uQL._AC_SL1000_.jpg",
+        "https://m.media-amazon.com/images/I/51kGBVxeskL._AC_SL1000_.jpg",
+        "https://m.media-amazon.com/images/I/61jL3AkzqYL._AC_SL1000_.jpg",
+        "https://m.media-amazon.com/images/I/81pPcjoixsL._AC_SL1500_.jpg"
       ]
     },
     {
@@ -205,7 +286,10 @@
       "titulo": "Ar-Condicionado Split Inverter II 24000 BTUs Elgin Eco com Wi-Fi Integrado High Wall Quente e Frio HJQI24C2WC/HJQE24C2CC 220V",
       "categoria": "Casa Tech",
       "loja": "amazon",
-      "atributos": {},
+      "atributos": {
+        "potencia": "24000 BTUs",
+        "voltagem": "220V"
+      },
       "preco": 3441.97,
       "imagem": "https://m.media-amazon.com/images/I/51sQEss71rL._AC_SL1000_.jpg",
       "link": "https://link.amazon/B05zFtT1a",
@@ -222,6 +306,16 @@
           "em": "2026-12-23T12:00:00-03:00",
           "data": "2026-12-23T12:00:00-03:00"
         }
+      ],
+      "avaliacao": 4.5,
+      "avaliacoes": 37,
+      "imagens": [
+        "https://m.media-amazon.com/images/I/51sQEss71rL._AC_SL1000_.jpg",
+        "https://m.media-amazon.com/images/I/31SOedQEGzL._AC_SL1000_.jpg",
+        "https://m.media-amazon.com/images/I/41zjv+SFE8L._AC_SL1000_.jpg",
+        "https://m.media-amazon.com/images/I/61znAChB8HL._AC_SL1000_.jpg",
+        "https://m.media-amazon.com/images/I/31s0ITDBVGL._AC_SL1000_.jpg",
+        "https://m.media-amazon.com/images/I/41+6tPJFztL._AC_SL1000_.jpg"
       ]
     },
     {
@@ -229,7 +323,9 @@
       "titulo": "Fonte de Alimentação MSI MAG A850GLS PCIE5, 80 Plus Gold, 850W",
       "categoria": "PC Gamer",
       "loja": "amazon",
-      "atributos": {},
+      "atributos": {
+        "potencia": "850W"
+      },
       "preco": 642.1,
       "imagem": "https://m.media-amazon.com/images/I/71ExG4gEKWL._AC_SL1500_.jpg",
       "link": "https://link.amazon/B0a0NKLuF",
@@ -246,6 +342,18 @@
           "em": "2026-12-23T12:00:00-03:00",
           "data": "2026-12-23T12:00:00-03:00"
         }
+      ],
+      "avaliacao": 4.8,
+      "avaliacoes": 318,
+      "imagens": [
+        "https://m.media-amazon.com/images/I/71ExG4gEKWL._AC_SL1500_.jpg",
+        "https://m.media-amazon.com/images/I/81KAy6xYHIL._AC_SL1500_.jpg",
+        "https://m.media-amazon.com/images/I/81JZHA2CI3L._AC_SL1500_.jpg",
+        "https://m.media-amazon.com/images/I/81IVKDQcMeL._AC_SL1500_.jpg",
+        "https://m.media-amazon.com/images/I/81L0Nj17HmL._AC_SL1500_.jpg",
+        "https://m.media-amazon.com/images/I/8125zV8kn6L._AC_SL1500_.jpg",
+        "https://m.media-amazon.com/images/I/71KCk1feK7L._AC_SL1500_.jpg",
+        "https://m.media-amazon.com/images/I/71z1YCXAjBL._AC_SL1500_.jpg"
       ]
     },
     {
@@ -253,7 +361,10 @@
       "titulo": "Fritadeira Sem Óleo Air Fryer 4l Mondial 1500W AFN-40-BFT - R$ 247,20",
       "categoria": "Casa Tech",
       "loja": "mercadolivre",
-      "atributos": {},
+      "atributos": {
+        "potencia": "1500W",
+        "capacidade": "4L"
+      },
       "preco": 247.2,
       "precoAntigo": 716.9,
       "imagem": "https://http2.mlstatic.com/D_NQ_NP_866262-MLA99776946004_122025-P.webp",
@@ -270,7 +381,12 @@
           "em": "2026-12-23T12:00:00-03:00",
           "data": "2026-12-23T12:00:00-03:00"
         }
-      ]
+      ],
+      "imagens": [
+        "https://http2.mlstatic.com/D_NQ_NP_866262-MLA99776946004_122025-P.webp",
+        "https://http2.mlstatic.com/D_NQ_NP_719465-MLA116067070050_092026-F.jpg"
+      ],
+      "avaliacao": 4.9
     },
     {
       "id": "teclado-mecanico-gamer-redragon-k617-compacto-fizz-rgb-cinza-2026-12-23",
@@ -294,7 +410,12 @@
           "em": "2026-12-23T12:00:00-03:00",
           "data": "2026-12-23T12:00:00-03:00"
         }
-      ]
+      ],
+      "imagens": [
+        "https://http2.mlstatic.com/D_NQ_NP_741411-MLA99899807745_112025-P.webp",
+        "https://http2.mlstatic.com/D_NQ_NP_719465-MLA116067070050_092026-F.jpg"
+      ],
+      "avaliacao": 4.9
     },
     {
       "id": "mouse-otico-para-jogos-logitech-g203-lightsync-preto-r-106-6-2026-12-23",
@@ -318,7 +439,12 @@
           "em": "2026-12-23T12:00:00-03:00",
           "data": "2026-12-23T12:00:00-03:00"
         }
-      ]
+      ],
+      "imagens": [
+        "https://http2.mlstatic.com/D_NQ_NP_957206-MLA99870256007_112025-P.webp",
+        "https://http2.mlstatic.com/D_NQ_NP_719465-MLA116067070050_092026-F.jpg"
+      ],
+      "avaliacao": 4.9
     },
     {
       "id": "monitor-gamer-samsung-com-tela-de-27-165hz-e-resolucao-qhd-p-2026-12-23",
@@ -327,7 +453,8 @@
       "loja": "mercadolivre",
       "atributos": {
         "hz": "165Hz",
-        "resolucao": "QHD"
+        "resolucao": "QHD",
+        "polegadas": 27
       },
       "preco": 934,
       "precoAntigo": 1999,
@@ -345,7 +472,12 @@
           "em": "2026-12-23T12:00:00-03:00",
           "data": "2026-12-23T12:00:00-03:00"
         }
-      ]
+      ],
+      "imagens": [
+        "https://http2.mlstatic.com/D_NQ_NP_929601-MLA99994006017_112025-P.webp",
+        "https://http2.mlstatic.com/D_NQ_NP_719465-MLA116067070050_092026-F.jpg"
+      ],
+      "avaliacao": 4.9
     }
   ],
   "cupons": [],

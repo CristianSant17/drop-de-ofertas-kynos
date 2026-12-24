@@ -76,6 +76,15 @@ export function adivinharCategoria(titulo) {
 }
 export function adivinharAtributos(titulo) {
   const attrs = {};
+  const t = String(titulo || "");
+  const pot = t.match(/(\d{3,5})\s*(?:w|watts)\b/i); if (pot) attrs.potencia = pot[1] + "W";
+  const btu = t.match(/(\d{4,5})\s*btus?\b/i); if (btu) attrs.potencia = btu[1] + " BTUs";
+  const cam = t.match(/(\d{2,3})\s*mp\b/i); if (cam) attrs.camera = cam[1] + "MP";
+  const ram = t.match(/(\d{1,3})\s*gb\s*(?:de\s*)?(?:ram|memória)/i) || t.match(/memória[^\d]{0,12}(\d{1,3})\s*gb/i); if (ram) attrs.memoria = ram[1] + "GB RAM";
+  const arm = t.match(/(\d{2,4})\s*gb\s*(?:ssd|armazenamento|interno)/i) || t.match(/(\d)\s*tb\b/i); if (arm) attrs.armazenamento = arm[0].toUpperCase().replace(/\s+/g," ");
+  const cap = t.match(/(\d+(?:[.,]\d+)?)\s*(?:l|litros)\b/i); if (cap && /fritadeira|air fryer|geladeira|liquidificador|cafeteira/i.test(t)) attrs.capacidade = cap[1].replace(".",",") + "L";
+  const volt = t.match(/\b(110|127|220)\s*v\b/i); if (volt) attrs.voltagem = volt[1] + "V";
+  const bat = t.match(/(\d{3,5})\s*mah\b/i); if (bat) attrs.bateria = bat[1] + "mAh";
   const pol = titulo.match(/(\d{2}(?:[.,]\d)?)\s*(?:"|polegadas|pol\b)/i) || titulo.match(/tela de\s*(\d{2})/i);
   if (pol) attrs.polegadas = Number(pol[1].replace(",", "."));
   const hz = titulo.match(/(\d{2,3})\s*hz/i);
@@ -105,7 +114,7 @@ function tituloSlug(url) {
     return slug ? decodeURIComponent(slug).replace(/-/g, " ") : "";
   } catch { return ""; }
 }
-async function buscarMeta(url) {
+export async function buscarMeta(url) {
   try {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 15000);
@@ -166,6 +175,15 @@ async function buscarMeta(url) {
     const antigoAmz = precoTag(/class="a-price a-text-price[^"]*"[^>]*>[\s\S]*?class="a-offscreen">([^<]+)</);
     const imagemAmz = (html.match(/data-old-hires="([^"]+)"/) || [])[1]
       || (html.match(/id="landingImage"[^>]*src="([^"]+)"/) || [])[1] || "";
+    /* Avaliação real da página: JSON-LD, ML (reviews_rating), Amazon
+       (X de 5 estrelas + contagem de análises). Sem inventar. */
+    const numBR = (x) => { if (x == null) return null; const t = String(x); return Number(t.includes(",") ? t.replace(/\./g, "").replace(",", ".") : t); };
+    let avaliacao = jsonLd.aggregateRating?.ratingValue ? Number(jsonLd.aggregateRating.ratingValue) : null;
+    let avaliacoes = (jsonLd.aggregateRating?.reviewCount ?? jsonLd.aggregateRating?.ratingCount) ? Number(jsonLd.aggregateRating.reviewCount ?? jsonLd.aggregateRating.ratingCount) : null;
+    if (avaliacao == null) { const m = html.match(/"reviews_rating"\s*:\s*([\d.]+)/) || html.match(/([\d.,]+)\s*de\s*5\s*estrelas/i); if (m) avaliacao = numBR(m[1]); }
+    if (avaliacoes == null) { const m = html.match(/acrCustomerReviewText"[^>]*aria-label="([\d.]+)/) || html.match(/"reviewCount"\s*:\s*"?(\d+)/) || html.match(/([\d.]+)\s*(?:avaliações|opiniões|análises)/i); if (m) avaliacoes = Number(String(m[1]).replace(/\./g, "")); }
+    if (!(avaliacao > 0 && avaliacao <= 5)) avaliacao = null;
+    if (!(avaliacoes > 0)) avaliacoes = null;
     return {
       finalUrl,
       titulo: jsonLd.name || meta("og:title") || tituloAmz || tituloSlug(finalUrl),
@@ -174,8 +192,8 @@ async function buscarMeta(url) {
       video,
       preco: ofertaLd.price ? Number(ofertaLd.price) : precoAmz,
       precoAntigo: antigoAmz,
-      avaliacao: jsonLd.aggregateRating?.ratingValue ? Number(jsonLd.aggregateRating.ratingValue) : null,
-      avaliacoes: jsonLd.aggregateRating?.reviewCount ? Number(jsonLd.aggregateRating.reviewCount) : null,
+      avaliacao,
+      avaliacoes,
       descricao: jsonLd.description || meta("og:description"),
     };
   } catch {
@@ -228,7 +246,7 @@ export async function processarBloco(bloco, existentes) {
     titulo: titulo || "Oferta (revisar título)",
     categoria: adivinharCategoria(titulo),
     loja,
-    atributos: adivinharAtributos(titulo),
+    atributos: { ...adivinharAtributos(titulo), ...adivinharAtributos(meta?.descricao || "") },
     preco: precoTexto ?? meta?.preco ?? null,
     precoAntigo: (precoAntigoTexto || meta?.precoAntigo) && (precoAntigoTexto || meta?.precoAntigo) > (precoTexto ?? meta?.preco ?? 0) ? (precoAntigoTexto || meta?.precoAntigo) : undefined,
     imagem: meta?.imagem ? meta.imagem.replace(/-[A-Z]\.(webp|jpg|jpeg|png)(\?.*)?$/i, "-F.jpg") : "",

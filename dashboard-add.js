@@ -108,7 +108,14 @@
     const imagens = [...new Set(brutas.map((u) => u.replace(/&amp;/g, "&")))].slice(0, 8);
     const videoBruto = meta("og:video") || meta("og:video:url");
     const video = /^https:\/\/[^\s"']+\.(mp4|webm)(\?|$)/i.test(videoBruto) ? videoBruto : "";
-    return { titulo: limparTitulo(titulo), imagem: imagens[0] || imagem, imagens, video, preco };
+    const numBR = (x) => { if (x == null) return null; const t = String(x); return Number(t.includes(",") ? t.replace(/\./g, "").replace(",", ".") : t); };
+    let avaliacao = null, avaliacoes = null;
+    const mNota = html.match(/"ratingValue"\s*:\s*"?([\d.]+)/) || html.match(/"reviews_rating"\s*:\s*([\d.]+)/) || html.match(/([\d.,]+)\s*de\s*5\s*estrelas/i);
+    if (mNota) avaliacao = numBR(mNota[1]);
+    const mQtd = html.match(/acrCustomerReviewText"[^>]*aria-label="([\d.]+)/) || html.match(/"reviewCount"\s*:\s*"?(\d+)/);
+    if (mQtd) avaliacoes = Number(String(mQtd[1]).replace(/\./g, ""));
+    if (!(avaliacao > 0 && avaliacao <= 5)) avaliacao = null;
+    return { titulo: limparTitulo(titulo), imagem: imagens[0] || imagem, imagens, video, preco, avaliacao, avaliacoes };
   }
   async function viaProxy(link, montar) {
     const r = await comTimeout(montar(link), 20000);
@@ -135,7 +142,7 @@
   }
 
   async function enriquecer(link, textoColado, avisar) {
-    const dados = { titulo: "", preco: null, precoAntigo: null, imagem: "", imagens: [], video: "", cupom: null };
+    const dados = { titulo: "", preco: null, precoAntigo: null, imagem: "", imagens: [], video: "", cupom: null, avaliacao: null, avaliacoes: null };
     // preço/cupom do texto colado (post de grupo) valem mais que o da página
     const de = textoColado.match(/[Dd]e:?\s*R\$\s*([\d.]+,\d{2})/);
     const por = textoColado.match(/[Pp]or:?\s*R\$\s*([\d.]+,\d{2})/);
@@ -153,6 +160,7 @@
       if (lido.imagem) dados.imagem = lido.imagem;
       if (lido.imagens?.length) dados.imagens = lido.imagens;
       if (lido.video) dados.video = lido.video;
+      if (lido.avaliacao) { dados.avaliacao = lido.avaliacao; dados.avaliacoes = lido.avaliacoes || null; }
       if (dados.preco === null) dados.preco = lido.preco;
     }
     return dados;
@@ -223,6 +231,7 @@
         status: "valida",
         responsavel: responsavelDe(categoria),
       };
+      if (oferta.avaliacao) { registro.avaliacao = oferta.avaliacao; registro.avaliacoes = oferta.avaliacoes || null; }
       if (oferta.imagens?.length) registro.imagens = oferta.imagens;
       if (oferta.video) registro.video = oferta.video;
       try {

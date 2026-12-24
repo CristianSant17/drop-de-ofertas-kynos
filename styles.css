@@ -1736,3 +1736,12 @@ html[data-tema="claro"] .tracker-main .loja-badge{color:#9a3412!important}
 .login-card h1{color:var(--trk-texto)!important}.login-card p{color:var(--trk-texto2)!important}
 .field input{background:var(--trk-input)!important;color:var(--trk-texto)!important;border:1px solid var(--trk-borda)!important;box-sizing:border-box}
 @media(max-width:760px){.tracker-nav{top:58px}.tracker-main .grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}.tracker-main .card-img{height:130px}.msg-acoes{grid-template-columns:1fr}}
+
+/* Loading de troca de página: logo parada, moldura circular girando */
+#drop-loading{position:fixed;inset:0;z-index:99999;display:none;place-items:center;background:rgba(10,10,12,.72);backdrop-filter:blur(3px)}
+#drop-loading.on{display:grid}
+#drop-loading .anel{position:relative;width:104px;height:104px}
+#drop-loading .anel::before{content:"";position:absolute;inset:0;border-radius:50%;border:5px solid rgba(249,115,22,.25);border-top-color:#f97316;border-right-color:#fbbf24;animation:dropGira .8s linear infinite}
+#drop-loading img{position:absolute;inset:14px;width:76px;height:76px;border-radius:50%;object-fit:cover}
+@keyframes dropGira{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#drop-loading .anel::before{animation-duration:2.4s}}
