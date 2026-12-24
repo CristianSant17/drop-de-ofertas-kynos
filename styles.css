@@ -1666,3 +1666,23 @@ html[data-tema="claro"] .tracker-secao-topo{color:#292524}
 .btn-compartilhar{flex:0 0 auto}
 .gancho-campo{display:block;font-size:.8rem;font-weight:700;margin:8px 0}
 .gancho-campo input{width:100%;margin-top:4px;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.25);color:inherit;font:inherit}
+
+/* ===== bug video: foto do card estavel no hover + scroll =====
+   Causa: zoom transformado dentro do trilho rolavel da galeria expandia a
+   area rolavel/repaint e a imagem tremia/esticava ao rolar com mouse em cima.
+   Moldura fixa, midia absoluta, zoom so transform e recortado no slide. */
+.card{transform:none!important}
+.card:hover,.home-ml .card:hover{transform:none!important}
+.card-img,.home-ml .card-img{position:relative;overflow:hidden;contain:layout paint;isolation:isolate;flex:0 0 auto}
+.grade-dia .card-img,.grade-dia .card-galeria{height:auto;aspect-ratio:1/1}
+.card-galeria{position:relative;overflow:hidden}
+.gal-trilho{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.gal-slide{position:relative;flex:0 0 100%;width:100%;height:100%;overflow:hidden;scroll-snap-align:start;scroll-snap-stop:always}
+.card-img>img,.gal-slide>img,.gal-slide>video{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;box-sizing:border-box;padding:6px;margin:0;display:block;transform:translate3d(0,0,0) scale(1);transform-origin:center;backface-visibility:hidden;will-change:auto;transition:transform .35s ease}
+@media(hover:hover) and (pointer:fine){
+  .card:hover .card-img>img,.card:hover .gal-slide>img{will-change:transform;transform:translate3d(0,0,0) scale(1.04)}
+}
+@media(prefers-reduced-motion:reduce){
+  .card-img>img,.gal-slide>img,.gal-slide>video{transition:none}
+  .card:hover .card-img>img,.card:hover .gal-slide>img{transform:translate3d(0,0,0) scale(1)}
+}
