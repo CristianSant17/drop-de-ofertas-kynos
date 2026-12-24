@@ -4,7 +4,7 @@
    filtros, badges e botões se adaptam sozinhos. */
 
 const CANAL = "https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26";
-const VERSAO = window.DROP_VERSAO || "20261224-polimento24";
+const VERSAO = window.DROP_VERSAO || "20261224-polimento25";
 const urlV = window.dropUrl || ((href) => href + (href.includes("?") ? "&" : "?") + "v=" + VERSAO);
 
 const LOJAS_PADRAO = {
@@ -729,7 +729,12 @@ function textoWhats(o) {
   if (o.precoAntigo) linhas.push("De: " + moeda(o.precoAntigo));
   if (o.preco !== null) linhas.push("Por: *" + moeda(o.preco) + "*" + (d ? " (" + d + "% OFF)" : ""));
   if (o.freteGratis) linhas.push("🚚 Frete grátis");
-  if (o.cupom) linhas.push("🎟️ " + (o.cupom.codigo ? "Cupom: *" + o.cupom.codigo + "* " : "") + (o.cupom.descricao || ""));
+  if (o.cupom?.codigo) {
+    linhas.push("", "🎟️ *CUPOM: " + o.cupom.codigo + "*");
+    linhas.push("👉 Usa o cupom *" + o.cupom.codigo + "* na hora de pagar pra garantir o desconto"
+      + (o.cupom.descricao ? " (" + o.cupom.descricao + ")" : "")
+      + (o.cupom.validade ? " — válido até " + o.cupom.validade : "") + ".");
+  } else if (o.cupom?.descricao) linhas.push("🎟️ " + o.cupom.descricao);
   if (o.obs) linhas.push("", o.obs);
   linhas.push("", "🛒 " + o.link, "", "📲 Mais drops no canal: " + CANAL);
   return linhas.join("\n");

@@ -206,7 +206,12 @@ function textoWhats(o) {
       + (d ? " (" + d + "% OFF)" : ""));
   }
   if (o.freteGratis) linhas.push("🚚 Frete grátis");
-  if (o.cupom) linhas.push("🎟️ " + (o.cupom.codigo ? "Cupom: *" + o.cupom.codigo + "* " : "") + (o.cupom.descricao || ""));
+  if (o.cupom?.codigo) {
+    linhas.push("", "🎟️ *CUPOM: " + o.cupom.codigo + "*");
+    linhas.push("👉 Usa o cupom *" + o.cupom.codigo + "* na hora de pagar pra garantir o desconto"
+      + (o.cupom.descricao ? " (" + o.cupom.descricao + ")" : "")
+      + (o.cupom.validade ? " — válido até " + o.cupom.validade : "") + ".");
+  } else if (o.cupom?.descricao) linhas.push("🎟️ " + o.cupom.descricao);
   if (o.obs && o.obs !== o.cupom?.descricao) linhas.push("", o.obs);
   linhas.push("", "✨ Link do produto:", o.link, "", "#publi");
   return linhas.join("\n");
@@ -241,7 +246,12 @@ function textoInsta(o) {
       + (d ? " — " + d + "% OFF" : ""));
   }
   if (o.freteGratis) linhas.push("🚚 Frete grátis");
-  if (o.cupom?.codigo) linhas.push("🎟️ Cupom: " + o.cupom.codigo);
+  if (o.cupom?.codigo) {
+    linhas.push("", "🎟️ CUPOM: " + o.cupom.codigo);
+    linhas.push("👉 Usa o cupom " + o.cupom.codigo + " na hora de pagar pra garantir o desconto"
+      + (o.cupom.descricao ? " (" + o.cupom.descricao + ")" : "")
+      + (o.cupom.validade ? " — válido até " + o.cupom.validade : "") + ".");
+  } else if (o.cupom?.descricao) linhas.push("🎟️ " + o.cupom.descricao);
   linhas.push("", "👉 Link na bio ou direto aqui:", o.link, "",
     "#promocao #ofertas #desconto #achadinhos #dropdeofertas #publi");
   return linhas.join("\n");
@@ -440,7 +450,7 @@ function render() {
 
   app.innerHTML = `
     <header class="topbar"><div class="wrap topbar-in">
-      <a class="brand" href="index.html?v=20261224-polimento24"><img src="logo.jpg?v=20261224-polimento24" alt="" width="52" height="52">
+      <a class="brand" href="index.html?v=20261224-polimento25"><img src="logo.jpg?v=20261224-polimento25" alt="" width="52" height="52">
         <span class="brand-txt"><strong>Drop de Ofertas</strong><small>TRACKER DA EQUIPE</small></span></a>
       <div style="flex:1"></div>
       <span style="font-weight:800">${esc(perfil.nome)}</span>

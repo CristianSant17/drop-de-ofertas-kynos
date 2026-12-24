@@ -39,7 +39,7 @@
   function secaoDoPainel(painel) {
     if (painel.dataset.dashSecao) return painel.dataset.dashSecao;
     const titulo = (painel.querySelector("h2")?.textContent || "").toLowerCase();
-    if (/colar oferta|gerenciar produtos/.test(titulo)) return "produtos";
+    if (/colar oferta|gerenciar produtos|duplicatas/.test(titulo)) return "produtos";
     if (/quem enviou|equipe|ranking|lançar venda|venda\/comissão/.test(titulo)) return "equipe";
     if (/relatório/.test(titulo)) return "relatorio";
     if (/^log|últimos registros|ultimos registros/.test(titulo)) return "log";

@@ -354,16 +354,32 @@
         // já cadastrado: site (ofertas.json) + banco (ofertas_site)
         const [ofertas, banco] = await Promise.all([
           fetch("ofertas.json?t=" + Date.now()).then((r) => r.json()).catch(() => ({})),
-          api("ofertas_site?select=link").catch(() => []),
+          api("ofertas_site?select=link,titulo,preco,loja,status").catch(() => []),
         ]);
-        const existentes = new Set([
-          ...(((Array.isArray(ofertas) ? ofertas : ofertas.ofertas) || []).map((o) => o.link)),
-          ...(banco || []).map((o) => o.link),
-        ]);
+        const base = [
+          ...(((Array.isArray(ofertas) ? ofertas : ofertas.ofertas) || [])),
+          ...(banco || []).filter((o) => !String(o.id || "").startsWith("__")),
+        ];
+        const existentes = new Set(base.map((o) => o.link));
         const novos = [];
         for (const link of unicos) {
           if (existentes.has(link)) lote.set(link, { estado: "cadastrado" });
           else novos.push(link);
+        }
+        // risco de duplicata: avisa ANTES de enfileirar/publicar
+        if (novos.length && window.dropDuplicatas) {
+          const tituloTexto = (texto.match(/^[^\n]{12,120}$/m) || [""])[0].replace(/[*🔥💵🎟️]/g, "").trim();
+          const riscos = [];
+          for (const link of novos) {
+            const achados = window.dropDuplicatas.risco(
+              { link, titulo: novos.length === 1 && !/^https?:/.test(tituloTexto) ? tituloTexto : "", preco: precoDoTexto(texto) }, base);
+            achados.forEach((a) => riscos.push(link + "\n  ⚠ " + a.motivo + ": " + (a.produto.titulo || a.produto.link)));
+          }
+          if (riscos.length && !confirm("Risco de duplicata!\n\n" + riscos.join("\n\n") + "\n\nQuer cadastrar mesmo assim? Cancelar não cadastra nada deste lote.")) {
+            status.textContent = "Cancelado por risco de duplicata — nada foi cadastrado. Confere no painel Duplicatas detectadas.";
+            desenharLote();
+            return;
+          }
         }
         desenharLote();
         if (!novos.length) {
