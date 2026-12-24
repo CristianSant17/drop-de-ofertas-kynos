@@ -19,6 +19,37 @@
   },
   "ofertas": [
     {
+      "id": "webcam-full-hd-1080p-com-microfone-duplo-e-capa-de-privacida-2026-12-24",
+      "titulo": "Webcam Full HD 1080p com Microfone Duplo e Capa de Privacidade USB para PC",
+      "categoria": "Periféricos",
+      "loja": "amazon",
+      "atributos": {
+        "resolucao": "Full HD"
+      },
+      "preco": 46.54,
+      "precoAntigo": 59,
+      "imagem": "https://m.media-amazon.com/images/I/61N9Q6c+3EL._AC_SL1500_.jpg",
+      "imagens": [
+        "https://m.media-amazon.com/images/I/61N9Q6c+3EL._AC_SL1500_.jpg",
+        "https://m.media-amazon.com/images/I/71WiroLsdnL._AC_SL1500_.jpg",
+        "https://m.media-amazon.com/images/I/71SLGeGbOfL._AC_SL1500_.jpg",
+        "https://m.media-amazon.com/images/I/71LXjwULOAL._AC_SL1500_.jpg",
+        "https://m.media-amazon.com/images/I/71Pz-YnRCwL._AC_SL1500_.jpg",
+        "https://m.media-amazon.com/images/I/71UlIlXMHDL._AC_SL1500_.jpg",
+        "https://m.media-amazon.com/images/I/71QRlQEkPVL._AC_SL1500_.jpg",
+        "https://m.media-amazon.com/images/I/71b3Xc6FBWL._AC_SL1500_.jpg"
+      ],
+      "link": "https://link.amazon/B0ji35VhI",
+      "avaliacao": 2.7,
+      "avaliacoes": 30,
+      "obs": "",
+      "responsavel": "Cristian",
+      "status": "valida",
+      "ultimaVerificacao": "2026-12-24T18:24:55.091Z",
+      "data": "24/12/2026",
+      "criadoEm": "2026-12-24T18:24:55.091Z"
+    },
+    {
       "id": "vestido-feminino-curto-alfaiataria-elegante-com-cinto-muscle-2026-12-24",
       "titulo": "Vestido Feminino Curto Alfaiataria Elegante Com Cinto Muscle - R$ 57",
       "categoria": "Roupas",
