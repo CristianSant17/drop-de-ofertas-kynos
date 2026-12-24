@@ -28,7 +28,7 @@ const CATEGORIAS = [
   ["Áudio", /fone|caixa de som|soundbar|microfone|interface de áudio/i],
   ["PC Gamer", /placa de vídeo|gpu|processador|ryzen|intel|ssd|nvme|memória ram|placa-mãe|fonte|gabinete|notebook|pc gamer|water cooler/i],
   ["Celulares", /smartphone|celular|iphone|galaxy|redmi|poco|carregador|smartwatch/i],
-  ["Games", /playstation|xbox|nintendo|jogo(?! de (facas|panelas|cama))|game\b/i],
+  ["Games", /playstation|xbox|nintendo|jogo(?! (de )?(facas|panelas|cama))|game\b/i],
   ["Mobilidade", /triciclo|bicicleta|bike|patinete|moto elétrica|scooter|hoverboard/i],
   ["Roupas", /cueca|meia|camiseta|camisa|calça|bermuda|tênis|sapato|chinelo|vestido|blusa|jaqueta|boné/i],
   ["Beleza", /perfume|shampoo|condicionador|maquiagem|batom|skincare|hidratante|protetor solar|barbeador|secador de cabelo|chapinha|escova secadora|escova elétrica|sérum|serum|limpeza facial|principia|kaiak|colônia|deo parfum/i],
