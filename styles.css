@@ -1092,3 +1092,22 @@ body.tema-natal .mainnav::after{content:"";position:absolute;left:0;right:0;bott
 .loja-busca-card .loja-logo img{width:26px;height:26px}
 .loja-busca-card.loja-temu .loja-logo{min-width:38px;height:38px}
 .loja-busca-card.loja-temu .loja-logo img{width:32px;height:32px}
+
+/* ===== ultimos restos visuais: badge comparador, circulos, Temu, cartao unico ===== */
+/* causa do oval branco: .loja-opcao img forcava TODA imagem do cartao a
+   100%x200px, inclusive a do badge, cortada pelo overflow do .loja-logo.
+   Foto do produto continua grande; logo do badge volta ao tamanho certo. */
+.loja-opcao>img{width:100%!important;max-width:100%!important;height:200px!important;object-fit:contain!important;background:#f7f4ec!important;border-radius:12px;padding:10px;box-sizing:border-box;margin:0!important}
+.loja-badge .loja-logo{width:22px!important;min-width:22px!important;height:22px!important;padding:0!important;overflow:hidden!important;flex:none}
+.loja-badge .loja-logo img{width:18px!important;height:18px!important;max-width:18px!important;padding:0!important;margin:0!important;background:transparent!important;border-radius:50%!important;object-fit:contain!important;display:block}
+.loja-badge.loja-mercadolivre .loja-logo{background:#ffe600!important}
+/* circulos Achadinhos: respiro interno pro "ate X% OFF" nao colar na borda */
+.circulo{width:104px!important;height:104px!important;padding:10px 6px 13px!important;box-sizing:border-box;justify-content:center;gap:1px}
+.circulo-badge{width:42px!important;height:42px!important;margin-bottom:3px!important;flex:none}
+.circulo-badge img{width:34px!important;height:34px!important;padding:2px!important;box-sizing:border-box}
+/* cartoes buscar nas outras lojas: logo contido dentro da pilula, Temu igual */
+.loja-busca-card .loja-badge{max-width:100%;overflow:hidden}
+.loja-busca-card .loja-logo,.loja-busca-card.loja-temu .loja-logo{width:28px!important;min-width:28px!important;height:28px!important;padding:0!important;overflow:hidden!important;flex:none}
+.loja-busca-card .loja-logo img,.loja-busca-card.loja-temu .loja-logo img{width:22px!important;height:22px!important;max-width:22px!important;padding:0!important;margin:0!important;background:transparent!important;border-radius:50%!important;object-fit:contain!important}
+/* comparador com 1 loja: cartao centralizado em largura sensata */
+.lojas-lado:has(>.loja-opcao:only-child){grid-template-columns:minmax(260px,420px)!important;justify-content:center!important}
