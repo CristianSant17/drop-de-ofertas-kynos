@@ -6,8 +6,8 @@
   <script>try{document.documentElement.dataset.tema=localStorage.getItem("drop:tema")==="claro"?"claro":"escuro"}catch(e){document.documentElement.dataset.tema="escuro"}</script>
   <title>Por orçamento: tem até R$ 200? Ache aqui — Drop de Ofertas</title>
   <meta name="description" content="Tem até R$ 200, R$ 500 ou R$ 1.000 pra gastar? Escolhe a faixa e vê as ofertas reais do Drop num clique.">
-  <link rel="icon" href="logo.jpg?v=20261224-polimento21">
-  <link rel="stylesheet" href="styles.css?v=20261224-polimento21">
+  <link rel="icon" href="logo.jpg?v=20261224-polimento22">
+  <link rel="stylesheet" href="styles.css?v=20261224-polimento22">
   <style>
     body{background:#17181c}
     .pagina{max-width:900px;margin:0 auto;padding:28px 16px 60px;line-height:1.65}
@@ -21,9 +21,9 @@
 </head>
 <body class="tema-natal">
   <header class="topbar"><div class="wrap topbar-in">
-    <a class="brand" href="index.html?v=20261224-polimento21"><img src="logo.jpg?v=20261224-polimento21" alt="Drop de Ofertas" width="52" height="52">
+    <a class="brand" href="index.html?v=20261224-polimento22"><img src="logo.jpg?v=20261224-polimento22" alt="Drop de Ofertas" width="52" height="52">
       <span class="brand-txt"><strong>Drop de Ofertas</strong><small>TECH, CASA &amp; MUITO MAIS</small></span></a>
-  </div><nav class="mainnav" aria-label="Diferenciais do Drop"><div class="wrap mainnav-in"><a class="mainnav-link" href="comparar.html?v=20261224-polimento21"><span data-icon="scale"></span>Comparar preços</a><a class="mainnav-link" href="cupons.html?v=20261224-polimento21"><span data-icon="ticket"></span>Cupons<b class="nav-badge" id="nav-cupons-count" hidden></b></a><a class="mainnav-link ativa" href="guia.html?v=20261224-polimento21"><span data-icon="book"></span>Por orçamento</a><a class="mainnav-link" href="index.html?v=20261224-polimento21#favoritos"><span data-icon="heart"></span>Favoritos</a><a class="mainnav-link" href="https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26" target="_blank" rel="noopener"><span data-icon="chat"></span>Canal</a></div></nav></header>
+  </div><nav class="mainnav" aria-label="Diferenciais do Drop"><div class="wrap mainnav-in"><a class="mainnav-link" href="comparar.html?v=20261224-polimento22"><span data-icon="scale"></span>Comparar preços</a><a class="mainnav-link" href="cupons.html?v=20261224-polimento22"><span data-icon="ticket"></span>Cupons<b class="nav-badge" id="nav-cupons-count" hidden></b></a><a class="mainnav-link ativa" href="guia.html?v=20261224-polimento22"><span data-icon="book"></span>Por orçamento</a><a class="mainnav-link" href="index.html?v=20261224-polimento22#favoritos"><span data-icon="heart"></span>Favoritos</a><a class="mainnav-link" href="https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26" target="_blank" rel="noopener"><span data-icon="chat"></span>Canal</a></div></nav></header>
   <main class="pagina guia-visual">
     <p class="guia-tag">POR ORÇAMENTO</p>
     <h1>Tem até R$ 200?<br>Ache aqui num clique.</h1>
@@ -32,9 +32,9 @@
     <div id="guia-ofertas"><div class="skeleton-grade" aria-hidden="true"><div class="skeleton-card"><span class="sk-img"></span><span class="sk-linha larga"></span><span class="sk-linha curta"></span></div><div class="skeleton-card"><span class="sk-img"></span><span class="sk-linha larga"></span><span class="sk-linha curta"></span></div><div class="skeleton-card"><span class="sk-img"></span><span class="sk-linha larga"></span><span class="sk-linha curta"></span></div></div><p class="carregando-txt">Garimpando as ofertas…</p></div>
     <section class="anuncio" id="anuncio-topo" hidden></section>
   </main>
-  <script src="header-footer.js?v=20261224-polimento21"></script>
-  <script src="icons.js?v=20261224-polimento21"></script>
-  <script src="supabase-config.js?v=20261224-polimento21"></script>
+  <script src="header-footer.js?v=20261224-polimento22"></script>
+  <script src="icons.js?v=20261224-polimento22"></script>
+  <script src="supabase-config.js?v=20261224-polimento22"></script>
   <script>
     function limparTitulo(t){return String(t||"Oferta").replace(/AjustáVel/g,"Ajustável").replace(/\bE\b(?=\s[A-ZÁÉÍÓÚ])/g,"e").replace(/\s*[-–—|·:]\s*R\$\s*[\d.]+(?:,\d{1,2})?\b/gi,"").replace(/\bR\$\s*[\d.]+(?:,\d{1,2})?\b/gi,"").replace(/\s{2,}/g," ").replace(/[\s\-–—|·:]+$/,"").trim()||"Oferta";}
     const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));

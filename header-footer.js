@@ -3,7 +3,7 @@
 (function () {
   /* Versão do site: bump aqui E nos ?v= dos HTML a cada publicação.
      Links internos levam ?v= pra navegação nunca pegar HTML velho do cache do Pages. */
-  const VERSAO = "20261224-polimento21";
+  const VERSAO = "20261224-polimento22";
   const urlV = (href) => {
     const [base, hash] = href.split("#");
     const sep = base.includes("?") ? "&" : "?";
@@ -306,17 +306,25 @@
       if (!vistas) { marcarVistas(); return; } // primeira visita: base, sem alarde
       const vO = new Set(vistas.ofertas || []), vC = new Set(vistas.cupons || []), vP = new Set(vistas.personalizadas || []);
       novas = [
-        ...(config.produtoNovo === false ? [] : ofertas).filter((o) => !vO.has(o.link || o.id)).map((o) => ({ tipo: "oferta", titulo: String(o.titulo || "Oferta nova").replace(/\s*[-–—|·:]\s*R\$\s*[\d.]+(?:,\d{1,2})?\b/gi, "").trim(), preco: o.preco ?? null, imagem: o.imagem || "", link: o.link || "#" })),
-        ...(config.cupomNovo === false ? [] : cupons).filter((c) => !vC.has((c.codigo || "") + "|" + (c.link || ""))).map((c) => ({ tipo: "cupom", titulo: (c.codigo ? c.codigo + " — " : "") + (c.descricao || "Cupom novo"), preco: null, imagem: "", link: urlV("cupons.html") })),,
-        ...personalizadas.filter((p) => !vP.has(p.id)).map((p) => ({ tipo: "personalizada", titulo: p.titulo, texto: p.texto || "", preco: null, imagem: "", link: p.link || urlV("index.html") })),
+        ...(config.produtoNovo === false ? [] : ofertas).filter((o) => !vO.has(o.link || o.id)).map((o) => ({ id: "oferta:" + (o.link || o.id), tipo: "oferta", titulo: String(o.titulo || "Oferta nova").replace(/\s*[-–—|·:]\s*R\$\s*[\d.]+(?:,\d{1,2})?\b/gi, "").trim(), preco: o.preco ?? null, imagem: o.imagem || "", link: o.link || "#" })),
+        ...(config.cupomNovo === false ? [] : cupons).filter((c) => !vC.has((c.codigo || "") + "|" + (c.link || ""))).map((c) => ({ id: "cupom:" + (c.codigo || "") + "|" + (c.link || ""), tipo: "cupom", titulo: (c.codigo ? c.codigo + " — " : "") + (c.descricao || "Cupom novo"), preco: null, imagem: "", link: urlV("cupons.html") })),
+        ...personalizadas.filter((p) => !vP.has(p.id)).map((p) => ({ id: "personalizada:" + p.id, tipo: "personalizada", titulo: p.titulo, texto: p.texto || "", preco: null, imagem: "", link: p.link || urlV("index.html") })),
       ];
       atualizarBadge();
-      if (novas.length) {
+      /* Alerta (toast/som/Notification) só UMA vez por novidade: recarregar
+         a página sem abrir o sino não pode disparar alerta de novo.
+         O badge continua até a pessoa abrir o painel. */
+      let alertadas = [];
+      try { alertadas = JSON.parse(localStorage.getItem("drop:novidades-alertadas") || "[]"); } catch (e) {}
+      const jaAlertadas = new Set(alertadas);
+      const novasSemAlerta = novas.filter((n) => !jaAlertadas.has(n.id));
+      if (novasSemAlerta.length) {
+        try { localStorage.setItem("drop:novidades-alertadas", JSON.stringify([...jaAlertadas, ...novasSemAlerta.map((n) => n.id)].slice(-500))); } catch (e) {}
         toastNovidades();
         ding();
         if ("Notification" in window && Notification.permission === "granted") {
           try {
-            const n = new Notification("Drop de Ofertas", { body: novas.length === 1 ? "1 novidade desde tua última visita" : novas.length + " novidades desde tua última visita", icon: "logo.jpg", silent: false });
+            const n = new Notification("Drop de Ofertas", { body: novasSemAlerta.length === 1 ? "1 novidade desde tua última visita" : novasSemAlerta.length + " novidades desde tua última visita", icon: "logo.jpg", silent: false });
             n.onclick = () => { window.focus(); abrirPainel(true); n.close(); };
           } catch (e) {}
         }

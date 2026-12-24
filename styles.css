@@ -1549,3 +1549,15 @@ html[data-tema="claro"] .guia-preco{color:#1c1917}
 html[data-tema="claro"] .drawer{background:#fffdf8;color:#292524}
 html[data-tema="claro"] .novidade-item{border-color:#efe6d4;color:#292524}
 html[data-tema="claro"] footer,html[data-tema="claro"] .home-ml footer{background:#292524;color:#d6d0c4}
+
+/* Barra de categorias: "Todas" fixa na esquerda (sticky lateral),
+   as outras rolam por tras/ao lado. Vale mobile e PC. */
+.catnav .wrap{position:relative}
+.catnav button.cat-todas{position:sticky;left:0;z-index:6;flex:none;
+  box-shadow:14px 0 14px -6px rgba(0,0,0,.55)}
+html[data-tema="escuro"] .catnav button.cat-todas:not(.ativa){background:#26282f}
+html[data-tema="claro"] .catnav button.cat-todas:not(.ativa){background:#fff1e6;box-shadow:14px 0 14px -8px rgba(120,80,20,.35)}
+.catnav button.cat-todas.ativa{background:linear-gradient(90deg,#f25c05,#ff7a1a);color:#fff}
+.catnav button.cat-todas::before{content:"";position:absolute;left:-16px;top:0;bottom:0;width:16px;background:#26282f}
+html[data-tema="claro"] .catnav button.cat-todas::before{background:#fff1e6}
+.catnav button.cat-todas.ativa::before{background:#f25c05}
