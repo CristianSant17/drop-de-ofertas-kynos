@@ -1450,3 +1450,102 @@ body{overflow-x:clip}
   .search input{border-radius:10px 0 0 10px}
   .search button{border-radius:0 10px 10px 0}
 }
+
+/* ===== tema claro/escuro (botao sol/lua, padrao escuro) + icones header mobile =====
+   Causa dos icones invisiveis: regra antiga .top-btn span{display:none} no mobile
+   escondia tambem o span do icone. Aqui o icone volta explicito, branco e grande. */
+.top-btn [data-icon]{display:inline-flex;align-items:center;justify-content:center;line-height:0}
+.top-btn .icon{width:21px;height:21px;stroke-width:2.2}
+@media(max-width:860px){
+  .top-actions .top-btn{min-width:44px;min-height:44px;color:#fff!important;background:rgba(0,0,0,.14)}
+  .top-actions .top-btn [data-icon]{display:inline-flex!important;color:#fff}
+  .top-actions .top-btn .icon{width:23px;height:23px;color:#fff}
+  .top-actions .top-btn.whats{color:#fff!important}
+  .top-actions .top-btn b{background:#fff;color:#c2410c}
+}
+/* --- escuro no mobile: volta o grafite antigo, mantendo header enxuto --- */
+@media(max-width:860px){
+  html[data-tema="escuro"]{--grafite:#17181c;--grafite2:#1f2126;--superficie:#26282f;--superficie2:#2e3038;--texto:#f5f1e8;--texto2:#c9c4b8;--borda:#3a3d46;--bg:#17181c;--card:#26282f;--muted:#c9c4b8;--border:#3a3d46;--shadow:0 8px 22px rgba(0,0,0,.35)}
+  html[data-tema="escuro"] body{background:#17181c!important;color:#f5f1e8}
+  html[data-tema="escuro"] .home-ml{background:#17181c;color:#f5f1e8}
+  html[data-tema="escuro"] .mainnav{background:#101114;border-bottom:1px solid #3a3d46}
+  html[data-tema="escuro"] .mainnav-link{color:#c9c4b8}
+  html[data-tema="escuro"] .mainnav-link .icon{color:#ffb81c}
+  html[data-tema="escuro"] .mainnav-link.ativa{background:linear-gradient(90deg,#f25c05,#ff7a1a);color:#fff}
+  html[data-tema="escuro"] .mainnav-link.ativa .icon{color:#fff}
+  html[data-tema="escuro"] .catnav,html[data-tema="escuro"] .home-ml .catnav{background:#141519;border-bottom:1px solid #3a3d46}
+  html[data-tema="escuro"] .catnav button,html[data-tema="escuro"] .home-ml .catnav button{background:#26282f;color:#c9c4b8}
+  html[data-tema="escuro"] .catnav button.ativa,html[data-tema="escuro"] .home-ml .catnav button.ativa{background:linear-gradient(90deg,#f25c05,#ff7a1a);color:#fff}
+  html[data-tema="escuro"] .secao-head h2,html[data-tema="escuro"] .home-ml .secao-head h2{color:#f5f1e8}
+  html[data-tema="escuro"] .circulo-loja{color:#c9c4b8}
+  html[data-tema="escuro"] .card,html[data-tema="escuro"] .home-ml .card{background:#26282f;border-color:#3a3d46;color:#f5f1e8;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+  html[data-tema="escuro"] .card-img,html[data-tema="escuro"] .home-ml .card-img{background:#f7f4ec;border-bottom-color:#3a3d46}
+  html[data-tema="escuro"] .card h3,html[data-tema="escuro"] .home-ml .card h3,html[data-tema="escuro"] .home-ml .card-titulo{color:#f5f1e8}
+  html[data-tema="escuro"] .home-ml .preco-ml,html[data-tema="escuro"] .preco{color:#fff}
+  html[data-tema="escuro"] .preco-antigo,html[data-tema="escuro"] .home-ml .preco-antigo{color:#9a958a}
+  html[data-tema="escuro"] .loja-badge,html[data-tema="escuro"] .home-ml .loja-badge{background:#1f2126;color:#c9c4b8;border-color:#3a3d46}
+  html[data-tema="escuro"] .fav-btn{background:#1f2126;border-color:#3a3d46;color:#c9c4b8}
+  html[data-tema="escuro"] .btn-sec,html[data-tema="escuro"] .btn-comparar{background:#1f2126;border-color:#3a3d46;color:#ffb81c}
+  html[data-tema="escuro"] .cat-tile,html[data-tema="escuro"] .home-ml .cat-tile,html[data-tema="escuro"] .how,html[data-tema="escuro"] .home-ml .how,html[data-tema="escuro"] .dif-card,html[data-tema="escuro"] .anuncio-card{background:#26282f;border-color:#3a3d46;color:#f5f1e8}
+  html[data-tema="escuro"] .how-grid p,html[data-tema="escuro"] .dif-card small,html[data-tema="escuro"] .anuncio-card p{color:#c9c4b8}
+  html[data-tema="escuro"] .how-grid strong{color:#f5f1e8}
+  html[data-tema="escuro"] .vazio{background:#1f2126;border-color:#3a3d46;color:#c9c4b8}
+  html[data-tema="escuro"] .vazio strong{color:#f5f1e8}
+  html[data-tema="escuro"] .grupo-comp,html[data-tema="escuro"] .cupom-linha,html[data-tema="escuro"] .guia-card,html[data-tema="escuro"] .comparar-card{background:#26282f!important;border-color:#3a3d46;color:#f5f1e8}
+  html[data-tema="escuro"] .loja-opcao{background:#1f2126!important;border-color:#3a3d46!important;color:#f5f1e8}
+  html[data-tema="escuro"] .loja-busca-card{background:#1f2126;border-color:#3a3d46;color:#f5f1e8}
+  html[data-tema="escuro"] .pagina,html[data-tema="escuro"] .comp-wrap,html[data-tema="escuro"] .cupons-wrap,html[data-tema="escuro"] .guia-wrap{color:#f5f1e8}
+  html[data-tema="escuro"] .pagina p,html[data-tema="escuro"] .pagina li{color:#c9c4b8!important}
+  html[data-tema="escuro"] .guia-preco{color:#fff}
+  html[data-tema="escuro"] .mini,html[data-tema="escuro"] .obs,html[data-tema="escuro"] .atributos,html[data-tema="escuro"] .parcelas,html[data-tema="escuro"] .resultado-info{color:#c9c4b8}
+  html[data-tema="escuro"] .ordenar select,html[data-tema="escuro"] .preco-inputs input{background:#1f2126;color:#f5f1e8;border-color:#3a3d46}
+  html[data-tema="escuro"] .drawer{background:#1f2126;color:#f5f1e8}
+  html[data-tema="escuro"] .novidade-item{border-color:#3a3d46;color:#f5f1e8}
+  html[data-tema="escuro"] .novidade-txt small{color:#c9c4b8}
+  html[data-tema="escuro"] .home-ml .sidebar{background:#1f2126!important;color:#f5f1e8}
+  html[data-tema="escuro"] .sidebar .side-head{background:#1f2126}
+  html[data-tema="escuro"] .filtro-grupo{border-color:#3a3d46}
+  html[data-tema="escuro"] .filtro-grupo label{color:#c9c4b8}
+  html[data-tema="escuro"] footer,html[data-tema="escuro"] .home-ml footer{background:#101114;color:#c9c4b8}
+  html[data-tema="escuro"] .guirlanda-real{opacity:.9!important}
+}
+/* --- claro suave (escolha do usuario), mobile e PC --- */
+html[data-tema="claro"]{--grafite:#f3ede1;--grafite2:#fffdf8;--superficie:#fffdf8;--superficie2:#fff3e2;--texto:#292524;--texto2:#6b6459;--borda:#e8dfcf;--bg:#f3ede1;--card:#fffdf8;--muted:#6b6459;--border:#e8dfcf;--shadow:0 2px 10px rgba(60,40,10,.08)}
+html[data-tema="claro"] body{background:#f3ede1!important;color:#292524}
+html[data-tema="claro"] .home-ml{background:#f3ede1;color:#292524}
+html[data-tema="claro"] .topbar,html[data-tema="claro"] .home-ml .topbar{background:linear-gradient(180deg,#ff7a1a,#f25c05);color:#fff;border-bottom:0;box-shadow:0 4px 16px rgba(242,92,5,.3)}
+html[data-tema="claro"] .brand,html[data-tema="claro"] .home-ml .brand{color:#fff}
+html[data-tema="claro"] .brand-txt small,html[data-tema="claro"] .home-ml .brand-txt small{color:#ffe9d2}
+html[data-tema="claro"] .search{background:#fff;border-color:transparent}
+html[data-tema="claro"] .search input{background:#fff;color:#292524}
+html[data-tema="claro"] .search button,html[data-tema="claro"] .home-ml .search button{background:#fff;color:#f25c05}
+html[data-tema="claro"] .top-btn,html[data-tema="claro"] .home-ml .top-btn{color:#fff}
+html[data-tema="claro"] .top-btn.whats,html[data-tema="claro"] .home-ml .top-btn.whats{color:#dcfce7}
+html[data-tema="claro"] .top-btn.insta{color:#fff}
+html[data-tema="claro"] .mainnav{background:#fffdf8;border-bottom:1px solid #e8dfcf}
+html[data-tema="claro"] .mainnav-link{color:#57534e}
+html[data-tema="claro"] .mainnav-link:hover{background:#fff1e6;color:#c2410c}
+html[data-tema="claro"] .mainnav-link .icon{color:#f25c05}
+html[data-tema="claro"] .mainnav-link.ativa{background:linear-gradient(90deg,#f25c05,#ff7a1a);color:#fff}
+html[data-tema="claro"] .mainnav-link.ativa .icon{color:#fff}
+html[data-tema="claro"] .catnav,html[data-tema="claro"] .home-ml .catnav{background:#fffdf8;border-bottom:1px solid #efe6d4}
+html[data-tema="claro"] .catnav button,html[data-tema="claro"] .home-ml .catnav button{color:#6b6459}
+html[data-tema="claro"] .catnav button:hover,html[data-tema="claro"] .home-ml .catnav button:hover{background:#fff1e6;color:#c2410c}
+html[data-tema="claro"] .secao-head h2,html[data-tema="claro"] .home-ml .secao-head h2{color:#292524}
+html[data-tema="claro"] .card,html[data-tema="claro"] .home-ml .card{background:#fffdf8;border-color:#e8dfcf;color:#292524;box-shadow:0 2px 10px rgba(60,40,10,.08)}
+html[data-tema="claro"] .card h3,html[data-tema="claro"] .home-ml .card h3,html[data-tema="claro"] .home-ml .card-titulo{color:#292524}
+html[data-tema="claro"] .home-ml .preco-ml,html[data-tema="claro"] .preco{color:#1c1917}
+html[data-tema="claro"] .cat-tile,html[data-tema="claro"] .home-ml .cat-tile,html[data-tema="claro"] .how,html[data-tema="claro"] .home-ml .how,html[data-tema="claro"] .dif-card,html[data-tema="claro"] .anuncio-card{background:#fffdf8;border-color:#e8dfcf;color:#292524}
+html[data-tema="claro"] .how-grid p,html[data-tema="claro"] .dif-card small,html[data-tema="claro"] .anuncio-card p{color:#6b6459}
+html[data-tema="claro"] .how-grid strong{color:#292524}
+html[data-tema="claro"] .vazio{background:#fffdf8;border-color:#e0d4bd;color:#6b6459}
+html[data-tema="claro"] .vazio strong{color:#292524}
+html[data-tema="claro"] .grupo-comp,html[data-tema="claro"] .cupom-linha,html[data-tema="claro"] .guia-card,html[data-tema="claro"] .comparar-card{background:#fffdf8!important;border-color:#e8dfcf;color:#292524}
+html[data-tema="claro"] .loja-opcao{background:#faf3e7!important;border-color:#e8dfcf!important;color:#292524}
+html[data-tema="claro"] .loja-busca-card{background:#fffdf8;border-color:#e0d4bd;color:#292524}
+html[data-tema="claro"] .pagina,html[data-tema="claro"] .comp-wrap,html[data-tema="claro"] .cupons-wrap,html[data-tema="claro"] .guia-wrap{color:#292524}
+html[data-tema="claro"] .pagina p,html[data-tema="claro"] .pagina li{color:#57534e!important}
+html[data-tema="claro"] .guia-preco{color:#1c1917}
+html[data-tema="claro"] .drawer{background:#fffdf8;color:#292524}
+html[data-tema="claro"] .novidade-item{border-color:#efe6d4;color:#292524}
+html[data-tema="claro"] footer,html[data-tema="claro"] .home-ml footer{background:#292524;color:#d6d0c4}
