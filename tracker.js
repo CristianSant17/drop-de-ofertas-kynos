@@ -1,3 +1,4 @@
+function limparTitulo(t){return String(t||"Oferta").replace(/\s*[-–—|·:]\s*R\$\s*[\d.]+(?:,\d{1,2})?\b/gi,"").replace(/\bR\$\s*[\d.]+(?:,\d{1,2})?\b/gi,"").replace(/\s{2,}/g," ").replace(/[\s\-–—|·:]+$/,"").trim()||"Oferta";}
 const CANAL = "https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26";
 const CFG = window.DROP_SUPABASE || {};
 const app = document.querySelector("#app");
@@ -128,7 +129,7 @@ async function carregar() {
     api("postagens?select=*&order=quando.desc&limit=1000").catch(() => []),
   ]);
   ofertas = (Array.isArray(dados) ? dados : dados.ofertas || [])
-    .map((o) => ({ ...o, titulo: (o.titulo || "Oferta").replace(/\s*[-–—]\s*R\$\s*[\d.,]+\s*$/i, "") }));
+    .map((o) => ({ ...o, titulo: limparTitulo(o.titulo) }));
   try {
     const doBanco = await api("ofertas_site?select=*&order=criado_em.desc&limit=500");
     const links = new Set(ofertas.map((o) => o.link));
@@ -172,7 +173,7 @@ const desconto = (o) => o.precoAntigo && o.preco && o.precoAntigo > o.preco
 
 function textoWhats(o) {
   const d = desconto(o);
-  const titulo = (o.titulo || "Oferta").replace(/\s*[-–—]\s*R\$\s*[\d.,]+\s*$/i, "").trim();
+  const titulo = limparTitulo(o.titulo);
   const linhas = ["🔥 *" + titulo + "*", ""];
   if (o.preco != null) {
     linhas.push("💵 *" + moeda(o.preco) + "*"
@@ -207,7 +208,7 @@ async function registrar(o, acao) {
 
 function textoInsta(o) {
   const d = desconto(o);
-  const titulo = (o.titulo || "Oferta").replace(/\s*[-–—]\s*R\$\s*[\d.,]+\s*$/i, "").trim();
+  const titulo = limparTitulo(o.titulo);
   const linhas = ["🔥 " + titulo, ""];
   if (o.preco != null) {
     linhas.push("💵 " + moeda(o.preco)

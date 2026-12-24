@@ -32,8 +32,6 @@
       ${link("comparar.html", "scale", "Comparar preços")}
       ${link("cupons.html", "ticket", "Cupons", '<b class="nav-badge" id="nav-cupons-count" hidden></b>')}
       ${link("guia.html", "book", "Guia rápido")}
-      <a class="mainnav-link" href="index.html#favoritos"><span data-icon="heart"></span>Favoritos</a>
-      <a class="mainnav-link" href="${canal}" target="_blank" rel="noopener"><span data-icon="chat"></span>Canal</a>
     </div></nav>`;
 
   const antigo = document.querySelector("header.topbar");
@@ -55,8 +53,13 @@
         <a href="comparar.html">Comparar preços</a><a href="cupons.html">Cupons</a>
         <a href="guia.html">Guia rápido</a><a href="index.html#favoritos">Favoritos</a></nav>
       <nav class="rodape-col" aria-label="Categorias"><h3>Categorias</h3>
-        <a href="index.html?cat=Monitores">Monitores</a><a href="index.html?cat=PC%20Gamer">PC Gamer</a>
-        <a href="index.html?cat=Casa%20Tech">Casa Tech</a><a href="index.html?cat=Roupas">Roupas</a></nav>
+        <a href="index.html?cat=Monitores">Monitores</a><a href="index.html?cat=Perif%C3%A9ricos">Periféricos</a>
+        <a href="index.html?cat=%C3%81udio">Áudio</a><a href="index.html?cat=PC%20Gamer">PC Gamer</a>
+        <a href="index.html?cat=Celulares">Celulares</a><a href="index.html?cat=Games">Games</a>
+        <a href="index.html?cat=Casa%20Tech">Casa Tech</a><a href="index.html?cat=Casa">Casa</a>
+        <a href="index.html?cat=Roupas">Roupas</a><a href="index.html?cat=Beleza">Beleza</a>
+        <a href="index.html?cat=Esporte">Esporte</a><a href="index.html?cat=Mobilidade">Mobilidade</a>
+        <a href="index.html?cat=Brinquedos">Brinquedos</a></nav>
       <nav class="rodape-col" aria-label="Sobre"><h3>O Drop</h3>
         <a href="sobre.html">Sobre</a><a href="privacidade.html">Privacidade</a>
         <a href="${canal}" target="_blank" rel="noopener">Canal no WhatsApp</a></nav>

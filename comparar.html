@@ -84,10 +84,11 @@
     const desconto = (o) => (!o.precoAntigo || !o.preco || o.precoAntigo <= o.preco) ? 0 : Math.round((1 - o.preco / o.precoAntigo) * 100);
     let ofertas = [];
 
+    function limparTitulo(t){return String(t||"Oferta").replace(/\s*[-–—|·:]\s*R\$\s*[\d.]+(?:,\d{1,2})?\b/gi,"").replace(/\bR\$\s*[\d.]+(?:,\d{1,2})?\b/gi,"").replace(/\s{2,}/g," ").replace(/[\s\-–—|·:]+$/,"").trim()||"Oferta";}
     function normalizar(o) {
       return {
         id: o.id || Math.random().toString(36).slice(2),
-        titulo: (o.titulo || "Oferta").replace(/\s*-\s*R\$[\d.,]+\s*$/i, ""),
+        titulo: limparTitulo(o.titulo),
         categoria: (o.categoria && o.categoria !== "Outros") ? o.categoria : (/triciclo|bicicleta|patinete/i.test(o.titulo||"") ? "Mobilidade" : /cueca|meia|camiseta|tênis/i.test(o.titulo||"") ? "Roupas" : /chaleira|panela|mesa|cadeira|sofá/i.test(o.titulo||"") ? "Casa" : /perfume|shampoo|maquiagem/i.test(o.titulo||"") ? "Beleza" : /brinquedo|lego|jogo de tabuleiro/i.test(o.titulo||"") ? "Brinquedos" : (o.categoria || "Outros")),
         loja: (o.loja || "mercadolivre").toLowerCase(),
         preco: o.preco ?? null,
@@ -129,7 +130,7 @@
         ${menor ? `<span class="selo-menor">menor preço</span>` : ""}
         ${o.freteGratis ? `<span class="extra">Frete grátis</span>` : ""}
         ${o.parcelas ? `<span class="extra">${esc(o.parcelas)}</span>` : ""}
-        ${hist !== null ? `<span class="historico-preco">${icon("chart")} Menor em 30 dias: <strong>${moeda(hist)}</strong></span>` : ""}
+        ${hist !== null && o.preco !== null && hist < o.preco ? `<span class="historico-preco">${icon("chart")} Já esteve ${moeda(hist)} nos últimos 30 dias</span>` : ""}
         <a class="btn btn-oferta" href="${esc(o.link)}" target="_blank" rel="noopener sponsored">Ir pra ${esc(lojaDe(o).nome)}</a>
       </div>`;
     }
@@ -146,7 +147,7 @@
       const titulo = ordenada[0].titulo;
       return `<section class="grupo-comp">
         <h3>${esc(titulo)}</h3>
-        <p class="meta">${esc(ordenada[0].categoria)} · ${lojas} ${lojas === 1 ? "loja" : "lojas"} · menor preço <strong class="menor-preco-grande">${moeda(ordenada[0].preco)}</strong> ${veredito(ordenada[0])}</p>
+        <p class="meta">${esc(ordenada[0].categoria)} · ${lojas === 1 ? "preço conferido em 1 loja — confere nas outras abaixo" : lojas + " lojas, menor preço primeiro"} ${veredito(ordenada[0])}</p>
         <div class="lojas-lado">${ordenada.map((o, i) => opcaoHTML(o, i === 0 && lojas > 1)).join("")}</div>
       </section>`;
     }
@@ -170,8 +171,8 @@
     function buscarNasLojas(termo) {
       const el = document.querySelector("#buscar-lojas");
       if (!termo) { el.innerHTML = ""; return; }
-      el.innerHTML = `<h2>Ver “${esc(termo)}” nas lojas</h2>
-        <p class="mini">Sem preço nosso aqui — abre a busca direto na loja.</p>
+      el.innerHTML = `<h2>Comparar “${esc(termo)}” nas outras lojas</h2>
+        <p class="mini">Aqui a gente não conferiu o preço — abre a busca direto na loja e compara.</p>
         <div class="lojas-busca">${BUSCA_LOJAS.map(([nome, url]) =>
           `<a class="loja-busca-card" href="${url(termo)}" target="_blank" rel="noopener"><strong>${nome}</strong><span>buscar na loja ›</span></a>`).join("")}</div>`;
     }
@@ -189,8 +190,10 @@
       const resultado = document.querySelector("#resultado");
       const melhores = document.querySelector("#melhores");
 
-      document.querySelector("#resumo").textContent =
-        `${lista.length} ${lista.length === 1 ? "oferta" : "ofertas"} em ${new Set(lista.map((o) => o.loja)).size} lojas · ${multi.length} ${multi.length === 1 ? "produto" : "produtos"} com comparação entre lojas`;
+      const nLojas = new Set(lista.map((o) => o.loja)).size;
+      document.querySelector("#resumo").textContent = busca || cat
+        ? `${lista.length} ${lista.length === 1 ? "oferta conferida" : "ofertas conferidas"} no Drop · ${nLojas} ${nLojas === 1 ? "loja" : "lojas"}${multi.length ? ` · ${multi.length} ${multi.length === 1 ? "produto" : "produtos"} em mais de uma loja` : ""}`
+        : "Preço conferido no Drop primeiro. Não achou? Vê nas outras lojas em um clique.";
 
       if (multi.length && (busca || cat)) {
         resultado.innerHTML = `<h2>Mesmo produto, lojas diferentes</h2>` + multi.map(grupoHTML).join("");
@@ -214,7 +217,7 @@
               </button>`).join("")}</div>` : "";
         melhores.querySelectorAll("[data-sugestao]").forEach((b) => b.onclick = () => {
           document.querySelector("#busca-comp").value = b.dataset.sugestao; render();
-          window.scrollTo({ top: 0, behavior: "smooth" });
+          document.querySelector("#resultado").scrollIntoView({ behavior: "smooth", block: "start" });
         });
       }
       buscarNasLojas(busca);
@@ -249,6 +252,7 @@
         `<button type="button" class="atalho-comp" data-atalho="${t}">${t}</button>`).join("");
       document.querySelectorAll("[data-atalho]").forEach((b) => b.onclick = () => {
         document.querySelector("#busca-comp").value = b.dataset.atalho; render();
+        document.querySelector("#resultado").scrollIntoView({ behavior: "smooth", block: "start" });
       });
       const q = new URLSearchParams(location.search).get("q");
       if (q) document.querySelector("#busca-comp").value = q;

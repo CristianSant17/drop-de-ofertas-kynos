@@ -8,7 +8,7 @@
   <link rel="icon" href="logo.jpg">
   <link rel="stylesheet" href="styles.css">
   <style>
-    body{background:#f5f5f5}
+    body{background:#17181c}
     .pagina{max-width:900px;margin:0 auto;padding:28px 16px 60px;line-height:1.65}
     .pagina h1{margin:8px 0 6px;line-height:1.2}
     .pagina h2{margin:28px 0 8px}
@@ -34,8 +34,10 @@
   <script src="icons.js"></script>
   <script src="supabase-config.js"></script>
   <script>
+    function limparTitulo(t){return String(t||"Oferta").replace(/\s*[-–—|·:]\s*R\$\s*[\d.]+(?:,\d{1,2})?\b/gi,"").replace(/\bR\$\s*[\d.]+(?:,\d{1,2})?\b/gi,"").replace(/\s{2,}/g," ").replace(/[\s\-–—|·:]+$/,"").trim()||"Oferta";}
     const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const moeda = (v) => Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    const LOJAS = { mercadolivre: "Mercado Livre", amazon: "Amazon", kabum: "KaBuM", shopee: "Shopee", magalu: "Magalu" };
     const FAIXAS = [
       ["Até R$ 200", 0, 200], ["R$ 200–500", 200, 500], ["R$ 500–1.000", 500, 1000],
       ["R$ 1.000–2.500", 1000, 2500], ["Acima de R$ 2.500", 2500, 1e12],
@@ -46,15 +48,16 @@
       return `<a class="guia-big" href="${esc(o.link)}" target="_blank" rel="noopener sponsored">
         ${o.imagem ? `<img src="${esc(o.imagem)}" alt="" loading="lazy">` : ""}
         ${d ? `<span class="guia-off">${d}% OFF</span>` : ""}
-        <strong>${esc(o.titulo)}</strong>
+        <strong>${esc(limparTitulo(o.titulo))}</strong>
         <span class="guia-preco">${moeda(o.preco)}</span>
-        <span class="guia-cat">${esc(o.categoria)}</span></a>`;
+        <span class="guia-cat">${esc(o.categoria === "Outros" ? "" : o.categoria)}${o.loja ? " · " + esc(LOJAS[o.loja] || o.loja) : ""}</span>
+        <span class="btn btn-oferta guia-btn">Ver oferta</span></a>`;
     }
     function render() {
       const validas = ofertas.filter((o) => o.preco != null && o.status !== "invalida" && o.status !== "expirada");
       document.querySelector("#guia-chips").innerHTML = FAIXAS.map(([nome, min, max], i) => {
         const n = validas.filter((o) => o.preco >= min && o.preco < max).length;
-        return `<button type="button" data-faixa="${i}" class="${faixaAtiva === i ? "ativo" : ""}">${nome}<b>${n}</b></button>`;
+        return `<button type="button" data-faixa="${i}" class="${faixaAtiva === i ? "ativo" : ""}" ${n ? "" : "disabled"}>${nome}<b>${n}</b></button>`;
       }).join("");
       document.querySelectorAll("[data-faixa]").forEach((b) => b.onclick = () => {
         faixaAtiva = faixaAtiva === Number(b.dataset.faixa) ? null : Number(b.dataset.faixa); render();

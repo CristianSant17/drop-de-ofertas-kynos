@@ -711,3 +711,73 @@ footer .arvore-natal{position:absolute;left:14px;bottom:0;width:64px;opacity:.9}
 .cupom-linha .codigo{font-size:1.7rem;color:#fff}
 .btn-copiar-cupom{font-size:1.05rem;padding:14px 24px}
 @media(prefers-reduced-motion:reduce){.hero-slides{transition:none}.luzinha{display:none}}
+
+/* ===== correções do relatório de teste (2026-12-23) ===== */
+html,body{overflow-x:clip}
+.layout,.secao,#resultado,#buscar-lojas{scroll-margin-top:150px}
+/* header compacto: não come a tela */
+.topbar-in{padding-top:6px;padding-bottom:6px;gap:12px}
+.brand img{width:42px;height:42px}
+.brand-txt strong{font-size:1.02rem}
+.search input{padding:9px 14px}
+.mainnav-in{padding-top:4px;padding-bottom:4px;justify-content:safe center}
+.mainnav-link{padding:5px 12px;font-size:.88rem}
+.catnav .wrap{justify-content:safe center;overflow-x:auto;max-width:100%;padding-top:3px;padding-bottom:5px;scrollbar-width:thin}
+.catnav button,.home-ml .catnav button{padding:4px 11px;font-size:.85rem;flex:none}
+.catnav button small{opacity:.65;font-weight:700;font-size:.72rem}
+.sidebar{top:150px}
+/* filtrando: carrossel sai da frente do resultado */
+body.filtrando .hero-carrossel,body.filtrando .cupom-banner{display:none}
+/* categorias no corpo: proporcionais, sem sumir da tela */
+.cat-tiles,.home-ml .cat-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;overflow:visible;padding:12px 0 4px}
+.cat-tile,.home-ml .cat-tile{min-width:0;padding:12px 6px 10px;font-size:.86rem;font-weight:700;border-radius:14px}
+.cat-tile span,.home-ml .cat-tile span{width:46px;height:46px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center}
+.cat-tile .icon,.home-ml .cat-tile .icon{width:24px;height:24px}
+.cat-tile small{display:block;color:var(--texto2);font-size:.72rem;font-weight:600;margin-top:2px}
+.cat-tile.vazia{opacity:.45}
+.cat-tile.vazia:hover{transform:none}
+/* guirlanda: eixo X invertido, menor, atrás do header, sem retângulo preto */
+.guirlanda-real{width:min(300px,34vw);z-index:25;opacity:.92;transform:scaleX(-1);
+  -webkit-mask-image:radial-gradient(115% 115% at 0 0,#000 52%,transparent 76%);
+  mask-image:radial-gradient(115% 115% at 0 0,#000 52%,transparent 76%)}
+.guirlanda-real.dir{transform:none;
+  -webkit-mask-image:radial-gradient(115% 115% at 100% 0,#000 52%,transparent 76%);
+  mask-image:radial-gradient(115% 115% at 100% 0,#000 52%,transparent 76%)}
+@media(max-width:760px){.guirlanda-real{width:150px;opacity:.85}}
+/* Papai Noel inteiro, sem corte */
+.topbar{overflow:visible}
+.papai-noel{width:40px;height:40px;top:-5px;left:-17px}
+@media(max-width:760px){.papai-noel{width:32px;height:32px;top:-4px;left:-13px}}
+/* hero menor + bolinhas com área de toque de verdade */
+.hero-in{min-height:300px;padding-top:34px;padding-bottom:34px}
+.hero-txt h1{font-size:clamp(1.9rem,4.6vw,3.2rem)}
+.hero-logo{width:min(230px,30vw)}
+.hero-dots{gap:2px;padding:6px 0 2px}
+.hero-dots button{width:44px;height:44px;background:transparent;position:relative;border-radius:50%}
+.hero-dots button::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;border-radius:50%;background:#55565e;transform:translate(-50%,-50%);transition:all .3s}
+.hero-dots button:hover{background:transparent}
+.hero-dots button:hover::after{background:var(--dourado)}
+.hero-dots button.ativo{background:transparent;width:44px}
+.hero-dots button.ativo::after{width:36px;border-radius:999px;background:var(--laranja)}
+/* coração sem sobrepor selo */
+.fav-btn{left:8px;right:auto}
+.badge-off{left:auto;right:10px}
+/* filtros legíveis */
+.preco-inputs{align-items:flex-end}
+.preco-campo{display:flex;flex-direction:column;gap:3px;font-size:.78rem;font-weight:700;color:var(--texto2);flex:1;min-width:0}
+.preco-inputs input{width:100%;min-width:64px;padding:9px 8px;font-size:.95rem}
+.parecido-aviso{background:rgba(255,184,28,.13);border:1px solid rgba(255,184,28,.45);color:var(--texto);border-radius:12px;padding:12px 14px;margin:14px 0 0;font-size:.95rem}
+/* cupons vazio legível */
+.vazio-cupons{background:var(--superficie);border:1px dashed var(--borda);color:var(--texto)}
+.vazio-cupons strong{color:#fff;font-size:1.35rem}
+.vazio-cupons>span{color:var(--texto2)}
+/* comparador: imagem sem bloco branco enorme */
+.loja-opcao img{height:112px;max-width:230px;margin:0 auto}
+/* guia: faixa vazia apagada, botão visível */
+.guia-chips button:disabled{opacity:.4;cursor:not-allowed}
+.guia-chips button:disabled b{background:#55565e}
+.guia-btn{text-align:center;margin-top:auto;padding:10px}
+.guia-big .guia-cat{min-height:1.1em}
+/* árvores sem cobrir texto */
+.how .arvore-natal,footer .arvore-natal{opacity:.32;z-index:0}
+.how-grid,.how h2,.how .mini,.rodape-in,.rodape-fim{position:relative;z-index:1}

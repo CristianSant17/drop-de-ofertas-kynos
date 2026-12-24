@@ -83,10 +83,11 @@ function desconto(o) {
 function lojaDe(o) {
   return LOJAS[o.loja] || { nome: o.loja || "Loja", classe: "" };
 }
+function limparTitulo(t){return String(t||"Oferta").replace(/\s*[-–—|·:]\s*R\$\s*[\d.]+(?:,\d{1,2})?\b/gi,"").replace(/\bR\$\s*[\d.]+(?:,\d{1,2})?\b/gi,"").replace(/\s{2,}/g," ").replace(/[\s\-–—|·:]+$/,"").trim()||"Oferta";}
 function normalizar(o) {
   return {
     id: o.id || Math.random().toString(36).slice(2),
-    titulo: (o.titulo || "Oferta").replace(/\s*-\s*R\$[\d.,]+\s*$/i, ""),
+    titulo: limparTitulo(o.titulo),
     categoria: inferirCategoria(o.titulo, o.categoria),
     loja: (o.loja || "mercadolivre").toLowerCase(),
     preco: o.preco ?? null,
@@ -126,12 +127,20 @@ function nomeAtributo(chave) {
 }
 
 /* ---------- filtragem combinada ---------- */
+const semAcento = (t) => String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+/* 2 = termo é o produto (título começa com ele ou é a categoria); 1 = só aparece no meio (parecido); 0 = nada */
+function relevanciaBusca(o) {
+  const termos = semAcento(estado.busca).split(/\s+/).filter(Boolean);
+  if (!termos.length) return 2;
+  const titulo = semAcento(o.titulo), cat = semAcento(o.categoria);
+  const alvo = titulo + " " + cat + " " + semAcento(o.marca) + " " + semAcento(lojaDe(o).nome) + " " + semAcento(o.tags.join(" "));
+  if (!termos.every((p) => alvo.includes(p))) return 0;
+  const forte = termos.every((p) => titulo.startsWith(p) || cat === p || new RegExp("(^|\\s)" + p.replace(/[.*+?^${}()|[\]\\]/g,"\\$&") + "(s|es)?(\\s|$)").test(titulo.split(/[,\-]/)[0]));
+  return forte ? 2 : 1;
+}
 function passa(o) {
   const e = estado;
-  if (e.busca) {
-    const alvo = (o.titulo + " " + o.categoria + " " + o.marca + " " + lojaDe(o).nome + " " + o.tags.join(" ")).toLowerCase();
-    if (!e.busca.toLowerCase().split(/\s+/).every((p) => alvo.includes(p))) return false;
-  }
+  if (e.busca && relevanciaBusca(o) === 0) return false;
   if (e.categorias.size && !e.categorias.has(o.categoria)) return false;
   if (e.lojas.size && !e.lojas.has(o.loja)) return false;
   const attrs = atributosDaOferta(o);
@@ -275,6 +284,12 @@ function ligarCards(raiz) {
 }
 
 /* ---------- feed ---------- */
+function irProsResultados() {
+  const alvo = document.querySelector(".layout");
+  if (!alvo) return;
+  const topo = alvo.getBoundingClientRect().top + window.scrollY - (document.querySelector(".topbar")?.offsetHeight || 0) - 8;
+  window.scrollTo({ top: Math.max(0, topo), behavior: "smooth" });
+}
 function renderFeed() {
   document.body.classList.toggle("filtrando", filtrando());
   requestAnimationFrame(() => window.__reveal?.());
@@ -295,15 +310,16 @@ function renderFeed() {
         Entra no canal do WhatsApp pra ser avisado assim que a primeira oferta cair.<br><br>
         <a class="btn btn-whats" href="${CANAL}" target="_blank" rel="noopener">Entrar no canal</a></div>
       <section class="secao"><div class="secao-head"><h2>Comprar por categoria</h2></div>
-        <div class="cat-tiles">${CATEGORIAS_BASE.map((c) => `<button class="cat-tile" data-cat-tile="${esc(c)}" type="button"><span>${icon(ICONE_CATEGORIA[c] || "bag")}</span>${esc(c)}</button>`).join("")}</div>
+        <div class="cat-tiles">${tilesCategorias()}</div>
       </section>`;
     ligarTiles(feed);
     return;
   }
 
   if (filtrando()) {
+    const soParecidos = estado.busca && lista.length && lista.every((o) => relevanciaBusca(o) === 1);
     feed.innerHTML = lista.length
-      ? `<div class="grid">${lista.map(cardHTML).join("")}</div>`
+      ? `${soParecidos ? `<p class="parecido-aviso">Não achei <strong>“${esc(estado.busca)}”</strong> exato — isto aqui é <strong>resultado parecido</strong>. <a href="comparar.html?q=${encodeURIComponent(estado.busca)}">Comparar nas lojas ›</a></p>` : ""}<div class="grid">${[...lista].sort((a,b)=>relevanciaBusca(b)-relevanciaBusca(a)).map(cardHTML).join("")}</div>`
       : `<div class="vazio"><strong>Não achei “${esc(estado.busca || "isso")}” no Drop ainda</strong>Procura direto nas lojas ou limpa os filtros pra ver tudo.<br><br>
         ${estado.busca ? `<a class="btn btn-laranja" href="comparar.html?q=${encodeURIComponent(estado.busca)}">Comparar nas lojas</a> ` : ""}
         <button class="btn btn-sec" id="vazio-limpar" type="button">Limpar filtros</button></div>`;
@@ -324,7 +340,7 @@ function renderFeed() {
       <div class="fileira">${ofertasDoDia.map(cardHTML).join("")}</div></section>`;
   }
   html += `<section class="secao"><div class="secao-head"><h2>Categorias</h2></div>
-    <div class="cat-tiles">${CATEGORIAS_BASE.map((c) => `<button class="cat-tile" data-cat-tile="${esc(c)}" type="button"><span>${icon(ICONE_CATEGORIA[c] || "bag")}</span>${esc(c)}</button>`).join("")}</div></section>`;
+    <div class="cat-tiles">${tilesCategorias()}</div></section>`;
   const cuponsAtivos = cupons.filter((c) => c.status !== "expirado");
   if (cuponsAtivos.length) {
     html += `<section class="secao"><div class="secao-head"><h2>${icon("ticket")} Cupons ativos</h2></div>
@@ -334,9 +350,11 @@ function renderFeed() {
         ${c.linkAtivar ? `<a href="${esc(c.linkAtivar)}" target="_blank" rel="noopener sponsored">Ativar cupom ›</a>` : ""}
       </div>`).join("")}</div></section>`;
   }
+  const jaMostradas = new Set(ofertasDoDia.map((o) => o.id));
   const cats = [...new Set(ofertas.map((o) => o.categoria))];
   for (const cat of cats) {
-    const daCat = ordenarLista(ofertas.filter((o) => o.categoria === cat));
+    const daCat = ordenarLista(ofertas.filter((o) => o.categoria === cat && !jaMostradas.has(o.id)));
+    if (!daCat.length) continue;
     html += `<section class="secao"><div class="secao-head"><h2>${esc(cat)}</h2>
       <button class="link-btn" data-ver-cat="${esc(cat)}" type="button">Ver tudo</button></div>
       <div class="fileira">${daCat.map(cardHTML).join("")}</div></section>`;
@@ -345,26 +363,39 @@ function renderFeed() {
   feed.querySelector("[data-ver-tudo]")?.addEventListener("click", () => {
     estado.modoBusca = true;
     render();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    irProsResultados();
   });
   feed.querySelectorAll("[data-ver-cat]").forEach((b) => b.addEventListener("click", () => {
     estado.categorias = new Set([b.dataset.verCat]);
     render();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    irProsResultados();
   }));
   ligarTiles(feed);
   ligarCards(feed);
+}
+function tilesCategorias() {
+  const com = CATEGORIAS_BASE.map((c) => [c, ofertas.filter((o) => o.categoria === c && o.status !== "invalida" && o.status !== "expirada").length]);
+  const cheias = com.filter(([, n]) => n > 0), vazias = com.filter(([, n]) => !n);
+  return [...cheias, ...vazias].map(([c, n]) =>
+    `<button class="cat-tile${n ? "" : " vazia"}" data-cat-tile="${esc(c)}" type="button" ${n ? "" : 'aria-label="' + esc(c) + ' (em breve)"'}><span>${icon(ICONE_CATEGORIA[c] || "bag")}</span>${esc(c)}<small>${n ? n + (n === 1 ? " oferta" : " ofertas") : "em breve"}</small></button>`).join("");
 }
 function ligarTiles(raiz) {
   raiz.querySelectorAll("[data-cat-tile]").forEach((b) => b.addEventListener("click", () => {
     estado.categorias = new Set([b.dataset.catTile]);
     render();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    irProsResultados();
   }));
 }
 
 /* ---------- filtros (facetas geradas dos dados) ---------- */
-function contagem(fn) { return ofertas.filter(fn).length; }
+function contagem(fn, ignorar) {
+  const salvo = { categorias: estado.categorias, lojas: estado.lojas };
+  if (ignorar === "categoria") estado.categorias = new Set();
+  if (ignorar === "loja") estado.lojas = new Set();
+  const n = ofertas.filter((o) => passa(o) && fn(o)).length;
+  estado.categorias = salvo.categorias; estado.lojas = salvo.lojas;
+  return n;
+}
 function grupoCheck(titulo, itens, selecionados, aoMudar) {
   if (!itens.length) return "";
   return `<div class="filtro-grupo"><h3>${esc(titulo)}</h3>${itens.map((i) => `
@@ -373,15 +404,15 @@ function grupoCheck(titulo, itens, selecionados, aoMudar) {
 }
 function renderFiltros() {
   const cats = [...new Set([...CATEGORIAS_BASE, ...ofertas.map((o) => o.categoria)])]
-    .map((c) => ({ valor: c, rotulo: c, qtd: contagem((o) => o.categoria === c) }));
+    .map((c) => ({ valor: c, rotulo: c, qtd: contagem((o) => o.categoria === c, "categoria") })).filter((i) => i.qtd > 0 || estado.categorias.has(i.valor));
   const lojas = [...new Set(ofertas.map((o) => o.loja))]
-    .map((l) => ({ valor: l, rotulo: (LOJAS[l] || {}).nome || l, qtd: contagem((o) => o.loja === l) }));
+    .map((l) => ({ valor: l, rotulo: (LOJAS[l] || {}).nome || l, qtd: contagem((o) => o.loja === l, "loja") })).filter((i) => i.qtd > 0 || estado.lojas.has(i.valor));
 
   const chavesAttr = [...new Set(ofertas.flatMap((o) => Object.keys(atributosDaOferta(o))))];
   const gruposAttr = chavesAttr.map((chave) => {
     const valores = [...new Set(ofertas.map((o) => atributosDaOferta(o)[chave]).filter((v) => v !== undefined && v !== ""))]
       .sort((a, b) => (isNaN(a) || isNaN(b)) ? String(a).localeCompare(String(b)) : a - b)
-      .map((v) => ({ valor: String(v), rotulo: rotuloAtributo(chave, v), qtd: contagem((o) => String(atributosDaOferta(o)[chave] ?? "") === String(v)) }));
+      .map((v) => ({ valor: String(v), rotulo: rotuloAtributo(chave, v), qtd: contagem((o) => String(atributosDaOferta(o)[chave] ?? "") === String(v)) })).filter((i) => i.qtd > 0);
     return { chave, html: grupoCheck(nomeAtributo(chave), valores, estado.atributos[chave] || new Set()) };
   });
 
@@ -390,9 +421,9 @@ function renderFiltros() {
     <div class="filtro-grupo"><h3>Preço</h3>
       <div class="faixas">${FAIXAS_PRECO.map((f, i) => `<button type="button" data-faixa="${i}">${f.rotulo}</button>`).join("")}</div>
       <div class="preco-inputs" style="margin-top:8px">
-        <input id="preco-min" type="number" min="0" placeholder="Mín." value="${estado.precoMin ?? ""}">
+        <label class="preco-campo">Mín. R$<input id="preco-min" type="number" min="0" inputmode="numeric" placeholder="0" value="${estado.precoMin ?? ""}"></label>
         <span>até</span>
-        <input id="preco-max" type="number" min="0" placeholder="Máx." value="${estado.precoMax ?? ""}">
+        <label class="preco-campo">Máx. R$<input id="preco-max" type="number" min="0" inputmode="numeric" placeholder="sem limite" value="${estado.precoMax ?? ""}"></label>
       </div>
     </div>
     ${grupoCheck("Loja", lojas, estado.lojas)}
@@ -610,14 +641,17 @@ function render(reconstruirFiltros = true) {
   $("#fav-count").textContent = favoritos().length;
 }
 function renderCatnav() {
-  const cats = ["Todas", ...new Set([...CATEGORIAS_BASE, ...ofertas.map((o) => o.categoria)])];
+  const qtdCat = (c) => ofertas.filter((o) => o.categoria === c && o.status !== "invalida" && o.status !== "expirada").length;
+  const cats = ["Todas", ...new Set([...CATEGORIAS_BASE, ...ofertas.map((o) => o.categoria)])]
+    .filter((c) => c === "Todas" || qtdCat(c) > 0 || estado.categorias.has(c));
   $("#catnav").innerHTML = cats.map((c) =>
-    `<button type="button" data-navcat="${esc(c)}" class="${(c === "Todas" && !estado.categorias.size) || estado.categorias.has(c) ? "ativa" : ""}">${c === "Todas" ? icon("menu") + " Todas" : esc(c)}</button>`).join("");
+    `<button type="button" data-navcat="${esc(c)}" class="${(c === "Todas" && !estado.categorias.size) || estado.categorias.has(c) ? "ativa" : ""}">${c === "Todas" ? icon("menu") + " Todas" : esc(c) + ` <small>${qtdCat(c)}</small>`}</button>`).join("");
   const ativa = $("#catnav").querySelector("button.ativa");
   if (ativa) $("#catnav").scrollTo({ left: ativa.offsetLeft - $("#catnav").clientWidth / 2 + ativa.clientWidth / 2, behavior: "smooth" });
   $("#catnav").querySelectorAll("[data-navcat]").forEach((b) => b.addEventListener("click", () => {
     estado.categorias = b.dataset.navcat === "Todas" ? new Set() : new Set([b.dataset.navcat]);
     render();
+    if (b.dataset.navcat !== "Todas") irProsResultados();
   }));
 }
 
@@ -747,8 +781,8 @@ async function init() {
     }
   } catch { /* banco fora do ar: site segue com o ofertas.json */ }
 
-  $("#search-form").addEventListener("submit", (e) => { e.preventDefault(); render(); });
-  $("#busca").addEventListener("input", (e) => { estado.busca = e.target.value.trim(); render(false); renderChips(); renderFeed(); });
+  $("#search-form").addEventListener("submit", (e) => { e.preventDefault(); estado.busca = $("#busca").value.trim(); render(); irProsResultados(); });
+  $("#busca").addEventListener("input", (e) => { const era = estado.busca; estado.busca = e.target.value.trim(); render(false); renderChips(); renderFeed(); if (!era && estado.busca) irProsResultados(); });
   $("#ordenar").addEventListener("change", (e) => { estado.ordenar = e.target.value; render(false); renderChips(); renderFeed(); });
   $("#limpar-filtros").addEventListener("click", limparFiltros);
   $("#brand").addEventListener("click", (e) => { e.preventDefault(); limparFiltros(); window.scrollTo({ top: 0, behavior: "smooth" }); });
@@ -760,7 +794,7 @@ async function init() {
   document.querySelectorAll("[data-goto-cat]").forEach((b) => b.addEventListener("click", () => {
     estado.categorias = new Set([b.dataset.gotoCat]);
     render();
-    document.querySelector(".layout").scrollIntoView({ behavior: "smooth" });
+    irProsResultados();
   }));
 
   document.querySelectorAll('.mainnav-link[href="index.html#favoritos"]').forEach((a) =>
