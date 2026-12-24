@@ -623,3 +623,25 @@ footer,.home-ml footer{background:#101114;color:var(--texto2);border-top:2px sol
 footer{position:relative;overflow:hidden}
 footer .arvore-natal{position:absolute;left:14px;bottom:0;width:64px;opacity:.9}
 @media (max-width:760px){.hero-slide .arvore-natal{width:58px;left:8px}.how .arvore-natal,footer .arvore-natal{width:48px}}
+
+/* pressa: visual, pouco texto; guia rapido e busca nas lojas */
+.selo-conferido{display:inline-block;background:rgba(61,220,132,.16);color:#8ff0b3;border:1px solid rgba(61,220,132,.45);border-radius:999px;padding:2px 9px;font-size:.72rem;font-weight:800}
+.lojas-busca{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:12px 0 8px}
+.loja-busca-card{display:flex;flex-direction:column;gap:4px;background:var(--superficie);border:1px dashed var(--borda);border-radius:16px;padding:18px;text-decoration:none;color:var(--texto);transition:border-color .18s,transform .18s}
+.loja-busca-card:hover{border-color:var(--dourado);transform:translateY(-3px)}
+.loja-busca-card strong{font-size:1.15rem}
+.loja-busca-card span{color:var(--dourado);font-weight:800}
+.guia-visual h1{font-size:2.2rem}
+.guia-sub{color:var(--texto2);margin:0 0 16px}
+.guia-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.guia-chips button{background:var(--superficie);color:var(--texto);border:1px solid var(--borda);border-radius:999px;padding:10px 16px;font-weight:800;cursor:pointer}
+.guia-chips button b{background:var(--laranja);color:#fff;border-radius:999px;padding:0 8px;margin-left:7px}
+.guia-chips button.ativo{background:linear-gradient(90deg,var(--laranja2),var(--laranja));color:#fff;border-color:transparent}
+.guia-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin:12px 0 26px}
+.guia-big{position:relative;display:flex;flex-direction:column;gap:6px;background:var(--superficie);border:1px solid var(--borda);border-radius:16px;padding:14px;text-decoration:none;color:var(--texto);transition:border-color .18s,transform .18s}
+.guia-big:hover{border-color:var(--laranja);transform:translateY(-3px)}
+.guia-big img{width:100%;height:170px;object-fit:contain;background:#f7f4ec;border-radius:12px}
+.guia-big strong{font-size:.92rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.guia-off{position:absolute;top:22px;left:22px;background:linear-gradient(90deg,var(--laranja2),var(--laranja));color:#fff;font-weight:900;border-radius:999px;padding:4px 11px}
+.guia-preco{font-size:1.6rem;font-weight:900;color:#fff}
+.guia-cat{color:var(--dourado);font-weight:700;font-size:.85rem}

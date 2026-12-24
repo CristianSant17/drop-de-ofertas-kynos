@@ -710,7 +710,7 @@ async function init() {
   $("#ordenar").addEventListener("change", (e) => { estado.ordenar = e.target.value; render(false); renderChips(); renderFeed(); });
   $("#limpar-filtros").addEventListener("click", limparFiltros);
   $("#brand").addEventListener("click", (e) => { e.preventDefault(); limparFiltros(); window.scrollTo({ top: 0, behavior: "smooth" }); });
-  $("#btn-favoritos").addEventListener("click", () => abrirFavoritos(true));
+  $("#btn-favoritos").addEventListener("click", (e) => { e.preventDefault(); abrirFavoritos(true); });
   $("#fechar-favoritos").addEventListener("click", () => abrirFavoritos(false));
   $("#drawer-bg").addEventListener("click", () => abrirFavoritos(false));
   $("#abrir-filtros").addEventListener("click", () => $("#sidebar").classList.add("aberta"));

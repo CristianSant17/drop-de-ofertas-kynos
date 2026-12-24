@@ -45,20 +45,19 @@
   </header>
 
   <main class="pagina">
-    <h1><span data-icon="scale"></span> Comparar preços entre lojas</h1>
-    <p>Busca o produto ou modelo e vê o mesmo item no <strong>Mercado Livre, Amazon, KaBuM</strong> e outras lojas, lado a lado, com o <strong>menor preço em destaque</strong> e o histórico de 30 dias. #publi</p>
+    <h1><span data-icon="scale"></span> Comparar preços</h1>
 
     <form class="busca-comp" id="form-busca" role="search">
-      <input id="busca" type="search" placeholder="Buscar produto ou modelo: monitor Samsung, G203, Ryzen 5 5600..." autocomplete="off" aria-label="Buscar produto pra comparar">
+      <input id="busca-comp" type="search" placeholder="Buscar produto ou modelo: monitor Samsung, G203, Ryzen 5 5600..." autocomplete="off" aria-label="Buscar produto pra comparar">
       <select id="categoria" aria-label="Categoria"><option value="">Todas as categorias</option></select>
     </form>
     <p class="mini" id="resumo">Carregando ofertas…</p>
 
     <div id="resultado"></div>
+    <div id="buscar-lojas"></div>
     <div id="melhores"></div>
 
-    <p class="mini" style="margin-top:34px">Preços conferidos no cadastro e podem mudar na loja — confere o valor final, o frete e o prazo antes de fechar. Links de afiliado identificados com #publi, sem custo extra pra você.</p>
-    <p><a href="index.html">← Voltar pras ofertas</a> · <a href="cupons.html">Cupons</a> · <a href="guia.html">Guia de compra</a> · <a href="sobre.html">Sobre</a> · <a href="privacidade.html">Privacidade</a></p>
+    <p class="mini" style="margin-top:34px">Preço pode mudar na loja. #publi</p>
   </main>
 
   <footer>
@@ -68,6 +67,7 @@
     </div>
   </footer>
 
+  <script src="header-footer.js"></script>
   <script src="icons.js"></script>
   <script src="supabase-config.js"></script>
   <script>
@@ -122,7 +122,7 @@
       const d = desconto(o);
       const hist = menorPreco30d(o);
       return `<div class="loja-opcao ${menor ? "menor" : ""}">
-        <span class="loja-badge ${esc(lojaDe(o).classe)}">${esc(lojaDe(o).nome)}</span>
+        <span class="loja-badge ${esc(lojaDe(o).classe)}">${esc(lojaDe(o).nome)}</span><span class="selo-conferido">preço conferido no Drop</span>
         ${o.imagem ? `<img src="${esc(o.imagem)}" alt="${esc(o.titulo)}" loading="lazy">` : ""}
         ${o.precoAntigo ? `<span class="antigo">${moeda(o.precoAntigo)}</span>` : ""}
         <span class="preco">${moeda(o.preco)}${d ? ` <span class="off-ml">${d}% OFF</span>` : ""}</span>
@@ -152,8 +152,24 @@
       }
       return [...grupos.values()];
     }
+
+    const BUSCA_LOJAS = [
+      ["Mercado Livre", (q) => "https://lista.mercadolivre.com.br/" + encodeURIComponent(q).replace(/%20/g, "-")],
+      ["Amazon", (q) => "https://www.amazon.com.br/s?k=" + encodeURIComponent(q)],
+      ["KaBuM", (q) => "https://www.kabum.com.br/busca/" + encodeURIComponent(q)],
+      ["Shopee", (q) => "https://shopee.com.br/search?keyword=" + encodeURIComponent(q)],
+      ["Magalu", (q) => "https://www.magazineluiza.com.br/busca/" + encodeURIComponent(q) + "/"],
+    ];
+    function buscarNasLojas(termo) {
+      const el = document.querySelector("#buscar-lojas");
+      if (!termo) { el.innerHTML = ""; return; }
+      el.innerHTML = `<h2>Ver “${esc(termo)}” nas lojas</h2>
+        <p class="mini">Sem preço nosso aqui — abre a busca direto na loja.</p>
+        <div class="lojas-busca">${BUSCA_LOJAS.map(([nome, url]) =>
+          `<a class="loja-busca-card" href="${url(termo)}" target="_blank" rel="noopener"><strong>${nome}</strong><span>buscar na loja ›</span></a>`).join("")}</div>`;
+    }
     function render() {
-      const busca = document.querySelector("#busca").value.trim().toLowerCase();
+      const busca = document.querySelector("#busca-comp").value.trim().toLowerCase();
       const cat = document.querySelector("#categoria").value;
       let lista = ofertas.filter((o) => o.status !== "invalida" && o.status !== "expirada");
       if (cat) lista = lista.filter((o) => o.categoria === cat);
@@ -200,6 +216,7 @@
           <div class="lojas-lado">${top.map((o, i) => opcaoHTML(o, i === 0)).join("")}</div></section>`;
       }
       melhores.innerHTML = lista.length ? html : "";
+      buscarNasLojas(busca || (lista[0] ? lista[0].titulo.split(/\s+/).slice(0, 5).join(" ") : ""));
     }
     async function carregar() {
       try {
@@ -227,11 +244,11 @@
       document.querySelector("#categoria").innerHTML =
         `<option value="">Todas as categorias</option>` + cats.map((c) => `<option>${esc(c)}</option>`).join("");
       const q = new URLSearchParams(location.search).get("q");
-      if (q) document.querySelector("#busca").value = q;
+      if (q) document.querySelector("#busca-comp").value = q;
       render();
     }
     document.querySelector("#form-busca").addEventListener("submit", (e) => e.preventDefault());
-    document.querySelector("#busca").addEventListener("input", render);
+    document.querySelector("#busca-comp").addEventListener("input", render);
     document.querySelector("#categoria").addEventListener("change", render);
     carregar();
   </script>
