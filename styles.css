@@ -818,3 +818,30 @@ body[data-pagina]:not([data-pagina="index.html"]):not([data-pagina=""]) .guirlan
 .rodape .rodape-canal{background:linear-gradient(180deg,var(--dourado),var(--laranja))!important;color:#241300!important}
 .toast{visibility:hidden;opacity:0;transform:translate(-50%,160%)!important;transition:transform .25s,opacity .25s,visibility .25s}
 .toast.mostra{visibility:visible;opacity:1;transform:translate(-50%,0)!important}
+
+/* ===== feedback Cristian: guirlanda visível, dots bonitos, santa ao lado ===== */
+.guirlanda-real{top:-6px!important;left:-46px!important;width:min(250px,28vw)!important;z-index:35!important;opacity:.97!important}
+.guirlanda-real.dir{left:auto!important;right:-46px!important}
+@media(max-width:760px){.guirlanda-real{width:135px!important;left:-34px!important}.guirlanda-real.dir{right:-34px!important}}
+.brand .papai-noel{width:27px!important;height:27px!important;top:-10px!important;left:auto!important;right:-15px!important;transform:rotate(9deg)}
+.hero-dots{width:max-content;margin:10px auto 4px;padding:5px 10px!important;background:rgba(10,10,12,.45);border:1px solid rgba(255,255,255,.14);border-radius:999px;backdrop-filter:blur(6px)}
+.home-ml .dots.hero-dots button,.dots.hero-dots button{width:34px!important;height:26px!important}
+.home-ml .dots.hero-dots button::after,.dots.hero-dots button::after{width:8px;height:8px;background:rgba(255,255,255,.45)}
+.home-ml .dots.hero-dots button:hover::after,.dots.hero-dots button:hover::after{background:var(--dourado)}
+.home-ml .dots.hero-dots button.ativo,.dots.hero-dots button.ativo{width:34px!important}
+.home-ml .dots.hero-dots button.ativo::after,.dots.hero-dots button.ativo::after{width:26px;height:8px;background:linear-gradient(90deg,var(--dourado),var(--laranja));box-shadow:0 0 10px rgba(255,122,26,.65)}
+/* auditoria própria: contrastes que vazaram do tema claro */
+.cupom-linha{background:var(--superficie)!important;color:var(--texto)}
+.cupom-linha p{color:var(--texto2)!important}
+.drawer{background:#1d1e23!important;color:var(--texto)}
+.drawer a{color:var(--dourado)}
+.comparar-card{background:#1d1e23!important;color:var(--texto)!important}
+.comparar-linha{border-color:var(--borda)!important}
+.grupo-comp{background:var(--superficie)!important;color:var(--texto);border:1px solid var(--borda)}
+.grupo-comp .meta{color:var(--texto2)!important}
+.loja-opcao{border-color:var(--borda)!important;background:#17181c}
+.loja-opcao.menor{background:rgba(61,220,132,.08)!important;border-color:var(--verde-off)!important}
+.loja-opcao .preco{color:#fff}
+.busca-comp input,.busca-comp select{background:#101114!important;color:var(--texto)!important;border-color:var(--borda)!important}
+.vazio{background:var(--superficie)!important;color:var(--texto2)!important}
+.guia-card{background:var(--superficie)!important;color:var(--texto)}

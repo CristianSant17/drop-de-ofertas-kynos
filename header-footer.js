@@ -29,6 +29,7 @@
       </nav>
     </div>
     <nav class="mainnav" aria-label="Diferenciais do Drop"><div class="wrap mainnav-in">
+      ${link("index.html", "home", "Início")}
       ${link("comparar.html", "scale", "Comparar preços")}
       ${link("cupons.html", "ticket", "Cupons", '<b class="nav-badge" id="nav-cupons-count" hidden></b>')}
       ${link("guia.html", "book", "Guia rápido")}
