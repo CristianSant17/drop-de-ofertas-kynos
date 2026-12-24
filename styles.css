@@ -1048,3 +1048,24 @@ body{animation:paginaEntra .45s ease both}
 .hero-slide .hero-logo{transition:opacity .8s ease .15s,transform .8s cubic-bezier(.25,.8,.25,1) .15s}
 .hero-slide:not(.slide-ativo) .hero-logo{opacity:0;transform:translateY(10px) scale(.97)}
 @media(prefers-reduced-motion:reduce){.hero-slide .hero-tag,.hero-slide .hero-txt h1,.hero-slide .hero-sub,.hero-slide .hero-acoes,.hero-slide .hero-logo{transition:none!important;opacity:1!important;transform:none!important}}
+
+/* ===== Natal equilibrado: guirlanda visível de verdade, sem árvore SVG ===== */
+.arvore-natal{display:none!important}
+.guirlanda-real{width:min(340px,38vw)!important;top:-64px!important;left:-84px!important;right:auto!important;z-index:120!important;opacity:.98!important;pointer-events:none!important;transform:none!important;
+  -webkit-mask-image:radial-gradient(125% 125% at 0 0,#000 68%,transparent 94%)!important;
+  mask-image:radial-gradient(125% 125% at 0 0,#000 68%,transparent 94%)!important}
+.guirlanda-real.dir{left:auto!important;right:-84px!important;transform:scaleX(-1)!important;
+  -webkit-mask-image:radial-gradient(125% 125% at 0 0,#000 68%,transparent 94%)!important;
+  mask-image:radial-gradient(125% 125% at 0 0,#000 68%,transparent 94%)!important}
+@media(max-width:760px){.guirlanda-real{width:185px!important;top:-38px!important;left:-56px!important}.guirlanda-real.dir{right:-56px!important}}
+/* pisca-pisca discreto na base do menu */
+body.tema-natal .mainnav{position:relative}
+body.tema-natal .mainnav::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:6px;pointer-events:none;opacity:.75;
+  background:
+   radial-gradient(circle at 6px 3px,#ffb81c 2.2px,transparent 3px),
+   radial-gradient(circle at 30px 3px,#ff4d6d 2.2px,transparent 3px),
+   radial-gradient(circle at 54px 3px,#3ddc84 2.2px,transparent 3px),
+   radial-gradient(circle at 78px 3px,#ff7a1a 2.2px,transparent 3px);
+  background-size:96px 6px;background-repeat:repeat-x;animation:piscaSuave 2.6s ease-in-out infinite}
+@keyframes piscaSuave{0%,100%{opacity:.55}50%{opacity:.9}}
+@media(prefers-reduced-motion:reduce){body.tema-natal .mainnav::after{animation:none}}
