@@ -111,16 +111,32 @@
     const salvas = window.dropCarregarConfig ? await window.dropCarregarConfig("__mensagens__") : null;
     const atuais = padrao.map((p) => {
       const e = Array.isArray(salvas) ? salvas.find((x) => x && x.id === p.id) : null;
-      return { ...p, titulo: e?.titulo || p.titulo, texto: e?.texto || p.texto };
+      return { ...p, titulo: e?.titulo || p.titulo, texto: e?.texto || p.texto, padrao: true };
     });
+    const extras = (Array.isArray(salvas) ? salvas : [])
+      .filter((x) => x && x.id && !padrao.some((p) => p.id === x.id))
+      .map((x) => ({ id: x.id, titulo: x.titulo || "", texto: x.texto || "", imagem: x.imagem || null, padrao: false }));
+    const todas = [...atuais, ...extras];
     corpo.innerHTML = `
       <p class="muted" style="margin-top:0">Essas são as mensagens prontas que a equipe copia no tracker pra postar no canal. Edita aqui e o tracker passa a mostrar a tua versão.</p>
-      ${atuais.map((m) => `
+      ${todas.map((m) => `
         <div class="dash-msg" data-msg="${esc(m.id)}">
-          <div class="field"><label>Título no tracker</label><input data-msg-titulo value="${esc(m.titulo)}" maxlength="80"></div>
+          <div class="field"><label>Título no tracker ${m.padrao ? "(padrão)" : "(criada por ti)"}</label><input data-msg-titulo value="${esc(m.titulo)}" maxlength="80"></div>
+          <label class="dash-toggle" style="margin:8px 0"><input type="checkbox" data-msg-imagem ${m.imagem ? "checked" : ""}>
+            <span><strong>Com imagem promocional</strong><small>Botão "Copiar imagem" no tracker</small></span></label>
+          ${m.padrao ? "" : `<button class="mini" data-msg-apagar="${esc(m.id)}" type="button" style="margin-bottom:10px">Apagar esta mensagem</button>`}
           <div class="field"><label>Texto que vai pro canal</label>
             <textarea data-msg-texto rows="7" style="width:100%;padding:12px;border-radius:10px;border:1px solid #374151;background:#0b1220;color:#fff;font-size:1rem;font-family:inherit">${esc(m.texto)}</textarea></div>
         </div>`).join("")}
+      <h3 style="color:#fff;margin:22px 0 10px">Criar mensagem nova</h3>
+      <div class="dash-msg">
+        <div class="field"><label>Título no tracker</label><input id="msg-nova-titulo" maxlength="80" placeholder="Ex.: Promoção relâmpago"></div>
+        <div class="field"><label>Texto que vai pro canal</label>
+          <textarea id="msg-nova-texto" rows="5" placeholder="🔥 *Texto da mensagem*\n\n✨ Link: ...\n\n#publi" style="width:100%;padding:12px;border-radius:10px;border:1px solid #374151;background:#0b1220;color:#fff;font-size:1rem;font-family:inherit"></textarea></div>
+        <label class="dash-toggle" style="margin:8px 0"><input type="checkbox" id="msg-nova-imagem" checked>
+          <span><strong>Com imagem promocional</strong><small>Botão "Copiar imagem" no tracker</small></span></label>
+        <button class="btn-main" id="msg-criar" type="button" style="width:auto;padding:12px 26px">Criar mensagem</button>
+      </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
         <button class="btn-main" id="msg-salvar" type="button" style="width:auto;padding:12px 26px">Salvar mensagens</button>
         <button class="mini" id="msg-restaurar" type="button" style="padding:12px 18px">Voltar pro texto padrão</button>
@@ -128,22 +144,48 @@
       <p class="muted" id="msg-status"></p>`;
     const status = corpo.querySelector("#msg-status");
     corpo.querySelector("#msg-salvar").onclick = async () => {
-      const valor = [...corpo.querySelectorAll("[data-msg]")].map((bloco) => ({
-        id: bloco.dataset.msg,
-        titulo: bloco.querySelector("[data-msg-titulo]").value.trim(),
-        texto: bloco.querySelector("[data-msg-texto]").value,
-      }));
+      const valor = [...corpo.querySelectorAll("[data-msg]")].map((bloco) => {
+        const titulo = bloco.querySelector("[data-msg-titulo]").value.trim();
+        return {
+          id: bloco.dataset.msg, titulo,
+          texto: bloco.querySelector("[data-msg-texto]").value,
+          imagem: bloco.querySelector("[data-msg-imagem]")?.checked
+            ? (padrao.find((x) => x.id === bloco.dataset.msg)?.imagem
+               || [titulo.toUpperCase().slice(0, 28), "Drop de Ofertas", "Tech, casa & muito mais"]) : null,
+        };
+      });
       if (valor.some((m) => !m.titulo || !m.texto.trim())) { status.textContent = "Nenhuma mensagem pode ficar sem título ou texto."; return; }
       try {
         await salvarConfig("__mensagens__", valor, "https://drop.local/mensagens");
         status.textContent = "Salvo! O tracker já mostra as mensagens novas.";
       } catch (e) { status.textContent = "Deu erro ao salvar: " + e.message; }
     };
-    corpo.querySelector("#msg-restaurar").onclick = async () => {
-      if (!confirm("Voltar todas as mensagens pro texto padrão?")) return;
+    corpo.querySelector("#msg-criar").onclick = async () => {
+      const titulo = corpo.querySelector("#msg-nova-titulo").value.trim();
+      const texto = corpo.querySelector("#msg-nova-texto").value.trim();
+      if (!titulo || !texto) { status.textContent = "Mensagem nova precisa de título e texto."; return; }
+      const atuaisSalvas = Array.isArray(salvas) ? salvas : [];
+      const nova = { id: "msg-" + Date.now().toString(36), titulo, texto,
+        imagem: corpo.querySelector("#msg-nova-imagem").checked
+          ? [titulo.toUpperCase().slice(0, 28), "Drop de Ofertas", "Tech, casa & muito mais"] : null };
       try {
-        await salvarConfig("__mensagens__", [], "https://drop.local/mensagens");
-        status.textContent = "Texto padrão restaurado.";
+        await salvarConfig("__mensagens__", [...atuaisSalvas, nova], "https://drop.local/mensagens");
+        status.textContent = "Mensagem criada! Já aparece no tracker.";
+        desenharMensagens();
+      } catch (e) { status.textContent = "Deu erro ao criar: " + e.message; }
+    };
+    corpo.querySelectorAll("[data-msg-apagar]").forEach((b) => b.onclick = async () => {
+      if (!confirm("Apagar esta mensagem criada? Ela some do tracker.")) return;
+      try {
+        await salvarConfig("__mensagens__", (Array.isArray(salvas) ? salvas : []).filter((x) => x.id !== b.dataset.msgApagar), "https://drop.local/mensagens");
+        desenharMensagens();
+      } catch (e) { status.textContent = "Deu erro ao apagar: " + e.message; }
+    });
+    corpo.querySelector("#msg-restaurar").onclick = async () => {
+      if (!confirm("Voltar as 4 mensagens padrão pro texto original? As criadas por ti ficam.")) return;
+      try {
+        await salvarConfig("__mensagens__", extras, "https://drop.local/mensagens");
+        status.textContent = "Texto padrão restaurado (criadas mantidas).";
         desenharMensagens();
       } catch (e) { status.textContent = "Deu erro: " + e.message; }
     };

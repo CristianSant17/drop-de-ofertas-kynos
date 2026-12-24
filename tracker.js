@@ -10,7 +10,11 @@ let perfil = null;
 let ofertas = [];
 let postagens = [];
 let modoCadastro = false;
-const filtros = { busca: "", categoria: "todas", periodo: "tudo", status: "pendentes", ordem: "fila" };
+const filtros = { busca: "", categoria: "todas", loja: "todas", responsavel: "todos", periodo: "tudo", ordem: "fila", agrupar: true };
+const LOTE = 20;
+let limiteFila = LOTE, limiteEnviadas = LOTE;
+const gruposFechados = new Set();
+const LOJAS_NOME = { mercadolivre: "Mercado Livre", amazon: "Amazon", kabum: "KaBuM", pichau: "Pichau", terabyte: "TerabyteShop", shopee: "Shopee", magalu: "Magalu", temu: "Temu", shein: "SHEIN" };
 
 function toast(msg) {
   const t = document.querySelector("#toast");
@@ -160,7 +164,9 @@ function listaFiltrada() {
   let lista = ofertas.filter((o) => {
     if (cats.length && !cats.includes(o.categoria)) return false;
     if (filtros.categoria !== "todas" && o.categoria !== filtros.categoria) return false;
-    if (filtros.busca && !(o.titulo + " " + o.categoria).toLowerCase().includes(filtros.busca.toLowerCase())) return false;
+    if (filtros.loja !== "todas" && (o.loja || "") !== filtros.loja) return false;
+    if (filtros.responsavel !== "todos" && (o.responsavel || "") !== filtros.responsavel) return false;
+    if (filtros.busca && !(o.titulo + " " + o.categoria + " " + (LOJAS_NOME[o.loja] || o.loja || "")).toLowerCase().includes(filtros.busca.toLowerCase())) return false;
     if (limite && o.criadoEm && agora - new Date(o.criadoEm).getTime() > limite * 3600e3) return false;
     return true;
   });
@@ -285,10 +291,14 @@ async function carregarMensagensProntas() {
   try {
     const salvas = window.dropCarregarConfig ? await window.dropCarregarConfig("__mensagens__") : null;
     if (Array.isArray(salvas)) {
-      MENSAGENS_PRONTAS = MENSAGENS_PRONTAS.map((padrao) => {
+      const base = MENSAGENS_PRONTAS.map((padrao) => {
         const editada = salvas.find((x) => x && x.id === padrao.id);
-        return editada ? { ...padrao, titulo: editada.titulo || padrao.titulo, texto: editada.texto || padrao.texto } : padrao;
+        return editada ? { ...padrao, titulo: editada.titulo || padrao.titulo, texto: editada.texto || padrao.texto,
+          imagem: editada.imagem === null ? null : (editada.imagem || padrao.imagem) } : padrao;
       });
+      const extras = salvas.filter((x) => x && x.id && x.titulo && x.texto && !base.some((m) => m.id === x.id))
+        .map((x) => ({ id: x.id, titulo: x.titulo, texto: x.texto, imagem: x.imagem || null }));
+      MENSAGENS_PRONTAS = [...base, ...extras];
     }
   } catch { /* fica o padrão */ }
 }
@@ -347,6 +357,35 @@ function render() {
   const fila = lista.filter((o) => !postadaPor(o.id));
   const enviadas = lista.filter((o) => postadaPor(o.id))
     .sort((a, b) => new Date(postadaPor(b.id).quando || 0) - new Date(postadaPor(a.id).quando || 0));
+  const lojasVisiveis = [...new Set(minhaFila.map((o) => o.loja).filter(Boolean))];
+  const responsaveisVisiveis = [...new Set(minhaFila.map((o) => o.responsavel).filter(Boolean))];
+  const agrupar = filtros.agrupar && filtros.categoria === "todas";
+  function secaoCards(itens, limite, enviada, chaveLimite) {
+    if (!itens.length) return "";
+    const visiveis = itens.slice(0, limite);
+    let html;
+    if (agrupar) {
+      const grupos = {};
+      visiveis.forEach((o) => { (grupos[o.categoria || "Outros"] ||= []).push(o); });
+      html = Object.entries(grupos).map(([cat, doGrupo]) => {
+        const totalGrupo = itens.filter((o) => (o.categoria || "Outros") === cat).length;
+        const fechado = gruposFechados.has((enviada ? "e:" : "f:") + cat);
+        return `<div class="tracker-grupo">
+          <button class="tracker-grupo-topo" data-grupo="${enviada ? "e" : "f"}:${esc(cat)}" type="button" aria-expanded="${!fechado}">
+            <span>${fechado ? "▸" : "▾"} ${esc(cat)}</span><span class="secao-count">${totalGrupo}</span></button>
+          ${fechado ? "" : `<div class="grid">${doGrupo.map((o) => card(o, itens.indexOf(o), enviada)).join("")}</div>`}
+        </div>`;
+      }).join("");
+    } else {
+      html = `<div class="grid">${visiveis.map((o, i) => card(o, i, enviada)).join("")}</div>`;
+    }
+    if (itens.length > limite) {
+      html += `<div style="text-align:center;margin:18px 0">
+        <button class="btn btn-laranja" data-mais="${chaveLimite}" type="button" style="padding:14px 28px">
+          Mostrar mais ${Math.min(LOTE, itens.length - limite)} (faltam ${itens.length - limite})</button></div>`;
+    }
+    return html;
+  }
 
   const card = (o, i, enviada) => {
     const feita = postadaPor(o.id);
@@ -356,7 +395,7 @@ function render() {
       ${d ? `<span class="badge-off">-${d}%</span>` : ""}
       <div class="card-img">${o.imagem ? `<img src="${esc(o.imagem)}" alt="" loading="lazy">` : ""}</div>
       <div class="card-body">
-        <span class="loja-badge">${esc(o.categoria)}</span>
+        <span class="loja-badge">${esc(o.categoria)}${o.loja ? " · " + esc(LOJAS_NOME[o.loja] || o.loja) : ""}${o.responsavel ? " · " + esc(o.responsavel) : ""}</span>
         <h3>${esc(o.titulo)}</h3>
         ${o.precoAntigo ? `<div class="preco-antigo">De: <s>${moeda(o.precoAntigo)}</s></div>` : ""}
         ${o.preco != null ? `<div class="preco"><small>R$</small> ${moeda(o.preco).replace("R$", "").trim()}</div>` : ""}
@@ -374,7 +413,7 @@ function render() {
 
   app.innerHTML = `
     <header class="topbar"><div class="wrap topbar-in">
-      <a class="brand" href="index.html?v=20261224-polimento18"><img src="logo.jpg?v=20261224-polimento18" alt="" width="52" height="52">
+      <a class="brand" href="index.html?v=20261224-polimento19"><img src="logo.jpg?v=20261224-polimento19" alt="" width="52" height="52">
         <span class="brand-txt"><strong>Drop de Ofertas</strong><small>TRACKER DA EQUIPE</small></span></a>
       <div style="flex:1"></div>
       <span style="font-weight:800">${esc(perfil.nome)}</span>
@@ -399,6 +438,15 @@ function render() {
             ${[["tudo","Qualquer época"],["3h","Últimas 3h"],["5h","Últimas 5h"],["1d","Último dia"],["1s","Última semana"]]
               .map(([v, r]) => `<option value="${v}" ${filtros.periodo === v ? "selected" : ""}>${r}</option>`).join("")}
           </select>
+          <select id="loja" aria-label="Loja">
+            <option value="todas" ${filtros.loja === "todas" ? "selected" : ""}>Todas as lojas</option>
+            ${lojasVisiveis.map((l) => `<option value="${esc(l)}" ${filtros.loja === l ? "selected" : ""}>${esc(LOJAS_NOME[l] || l)}</option>`).join("")}
+          </select>
+          <select id="responsavel" aria-label="Responsável">
+            <option value="todos" ${filtros.responsavel === "todos" ? "selected" : ""}>Toda a equipe</option>
+            ${responsaveisVisiveis.map((r) => `<option value="${esc(r)}" ${filtros.responsavel === r ? "selected" : ""}>${esc(r)}</option>`).join("")}
+          </select>
+          <button class="chip-filtro ${filtros.agrupar ? "ativo" : ""}" id="agrupar" type="button">Agrupar por categoria</button>
           <select id="ordem">
             ${[["fila","Ordem da fila"],["menor","Menor preço"],["maior","Maior preço"],["desconto","Maior desconto"]]
               .map(([v, r]) => `<option value="${v}" ${filtros.ordem === v ? "selected" : ""}>${r}</option>`).join("")}
@@ -408,15 +456,13 @@ function render() {
 
       <section>
         <h2 class="secao-titulo">${icon("flame")} Na fila pra enviar <span class="secao-count">${fila.length}</span></h2>
-        ${fila.length
-          ? `<div class="grid">${fila.map((o, i) => card(o, i, false)).join("")}</div>`
+        ${fila.length ? secaoCards(fila, limiteFila, false, "fila")
           : `<div class="vazio"><strong>Fila zerada</strong><br>Nada esperando envio nessa missão. Boa!</div>`}
       </section>
 
       <section>
         <h2 class="secao-titulo">${icon("check")} Já enviados <span class="secao-count">${enviadas.length}</span></h2>
-        ${enviadas.length
-          ? `<div class="grid">${enviadas.map((o, i) => card(o, i, true)).join("")}</div>`
+        ${enviadas.length ? secaoCards(enviadas, limiteEnviadas, true, "enviadas")
           : `<div class="vazio"><strong>Nada enviado ainda</strong><br>Quando confirmar um envio, o produto aparece aqui.</div>`}
       </section>
 
@@ -435,10 +481,26 @@ function render() {
     </main>`;
 
   document.querySelector("#sair").onclick = sair;
-  document.querySelector("#busca").oninput = (e) => { filtros.busca = e.target.value; render(); document.querySelector("#busca").focus(); };
-  document.querySelectorAll("[data-cat]").forEach((b) => b.onclick = () => { filtros.categoria = b.dataset.cat; render(); });
-  document.querySelector("#periodo").onchange = (e) => { filtros.periodo = e.target.value; render(); };
-  document.querySelector("#ordem").onchange = (e) => { filtros.ordem = e.target.value; render(); };
+  const resetarLotes = () => { limiteFila = LOTE; limiteEnviadas = LOTE; };
+  document.querySelector("#busca").oninput = (e) => {
+    filtros.busca = e.target.value; resetarLotes(); render();
+    const b = document.querySelector("#busca"); b.focus();
+    b.setSelectionRange(b.value.length, b.value.length);
+  };
+  document.querySelectorAll("[data-cat]").forEach((b) => b.onclick = () => { filtros.categoria = b.dataset.cat; resetarLotes(); render(); });
+  document.querySelector("#periodo").onchange = (e) => { filtros.periodo = e.target.value; resetarLotes(); render(); };
+  document.querySelector("#ordem").onchange = (e) => { filtros.ordem = e.target.value; resetarLotes(); render(); };
+  document.querySelector("#loja").onchange = (e) => { filtros.loja = e.target.value; resetarLotes(); render(); };
+  document.querySelector("#responsavel").onchange = (e) => { filtros.responsavel = e.target.value; resetarLotes(); render(); };
+  document.querySelector("#agrupar").onclick = () => { filtros.agrupar = !filtros.agrupar; render(); };
+  document.querySelectorAll("[data-grupo]").forEach((b) => b.onclick = () => {
+    gruposFechados.has(b.dataset.grupo) ? gruposFechados.delete(b.dataset.grupo) : gruposFechados.add(b.dataset.grupo);
+    render();
+  });
+  document.querySelectorAll("[data-mais]").forEach((b) => b.onclick = () => {
+    if (b.dataset.mais === "fila") limiteFila += LOTE; else limiteEnviadas += LOTE;
+    render();
+  });
   document.querySelectorAll("[data-msg-texto]").forEach((b) => b.onclick = () => copiarMensagem(MENSAGENS_PRONTAS.find((m) => m.id === b.dataset.msgTexto)));
   document.querySelectorAll("[data-msg-foto]").forEach((b) => b.onclick = () => copiarImagemPromo(MENSAGENS_PRONTAS.find((m) => m.id === b.dataset.msgFoto)));
   document.querySelectorAll("[data-foto]").forEach((b) => b.onclick = () => copiarFoto(ofertas.find((o) => o.id === b.dataset.foto)));

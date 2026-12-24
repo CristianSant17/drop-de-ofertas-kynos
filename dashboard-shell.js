@@ -176,6 +176,41 @@
   }
 
   /* ---------- apagar dados de quem enviou / faturou ---------- */
+  async function apagarPessoa(nome, remover) {
+    const rotulo = remover ? `remover ${nome} da lista e apagar os dados dela` : `zerar os dados de ${nome} (envios e comissões)`;
+    if (!confirm(`Quer ${rotulo}? Isso não tem volta.`)) return;
+    if (remover && !confirm("Atenção: isso NÃO apaga a conta de login da pessoa — ela continua podendo entrar no tracker, e se enviar algo de novo o nome volta pra lista. Remover mesmo assim?")) return;
+    try {
+      await api("postagens?quem=eq." + encodeURIComponent(nome), { method: "DELETE" });
+      await api("lancamentos?quem=eq." + encodeURIComponent(nome), { method: "DELETE" });
+      if (remover) await api("equipe?nome=eq." + encodeURIComponent(nome), { method: "DELETE" });
+      alert(remover ? nome + " removida da lista e dados apagados." : "Dados de " + nome + " zerados.");
+      location.reload();
+    } catch (e) { alert("Não consegui apagar: " + e.message); }
+  }
+  function injetarAcoesQuemEnviou() {
+    document.querySelectorAll(".panel").forEach((painel) => {
+      if (!/quem enviou e quanto faturou/i.test(painel.querySelector("h2")?.textContent || "")) return;
+      const tabela = painel.querySelector("table");
+      if (!tabela || tabela.dataset.acoes) return;
+      tabela.dataset.acoes = "1";
+      tabela.querySelector("thead tr")?.insertAdjacentHTML("beforeend", "<th>Ações</th>");
+      tabela.querySelectorAll("tbody tr").forEach((tr) => {
+        const nome = tr.querySelector("td strong")?.textContent?.trim();
+        const td = document.createElement("td");
+        td.style.whiteSpace = "nowrap";
+        if (nome) {
+          td.innerHTML = `<button class="mini" type="button" data-zerar>Zerar dados</button>
+            <button class="mini" type="button" data-remover style="margin-left:6px">Remover da lista</button>`;
+          td.querySelector("[data-zerar]").onclick = () => apagarPessoa(nome, false);
+          td.querySelector("[data-remover]").onclick = () => apagarPessoa(nome, true);
+        }
+        tr.appendChild(td);
+      });
+      painel.insertAdjacentHTML("beforeend",
+        '<p class="muted"><strong>Zerar dados</strong> apaga envios e comissões da pessoa (a linha fica, com zeros). <strong>Remover da lista</strong> apaga os dados e tira o nome da tabela — mas não apaga a conta de login dela.</p>');
+    });
+  }
   function montarApagarDados() {
     const sec = document.createElement("section");
     sec.className = "panel"; sec.dataset.dashSecao = "equipe";
@@ -288,7 +323,8 @@
     desenharGraficos();
     desenharLog();
     // painéis que os outros módulos criam depois entram na seção certa
-    new MutationObserver(() => organizar()).observe(app, { childList: true });
+    new MutationObserver(() => { organizar(); injetarAcoesQuemEnviou(); }).observe(app, { childList: true, subtree: true });
+    injetarAcoesQuemEnviou();
   }
   new MutationObserver(montar).observe(document.querySelector("#app"), { childList: true });
   montar();
