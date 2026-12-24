@@ -4,7 +4,7 @@
    filtros, badges e botões se adaptam sozinhos. */
 
 const CANAL = "https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26";
-const VERSAO = window.DROP_VERSAO || "20261224-refs2";
+const VERSAO = window.DROP_VERSAO || "20261224-refs3";
 const urlV = window.dropUrl || ((href) => href + (href.includes("?") ? "&" : "?") + "v=" + VERSAO);
 
 const LOJAS_PADRAO = {
@@ -265,6 +265,7 @@ function cardHTML(o) {
       ${attrs ? `<div class="atributos">${esc(attrs)}</div>` : ""}
       ${o.precoAntigo ? `<div class="preco-antigo"><s>${moeda(o.precoAntigo)}</s></div>` : ""}
       ${o.preco !== null ? `<div class="preco-linha">${precoHTML(o.preco)}${d ? `<span class="off-ml">${d}% OFF</span>` : ""}</div>` : ""}
+      ${(() => { const g = mesmoProduto(o); const n = new Set(g.map((x) => x.loja)).size; const min = Math.min(...g.map((x) => x.preco ?? Infinity)); return n > 1 && isFinite(min) ? `<div class="a-partir-card">a partir de <strong>${moeda(min)}</strong> em ${n} lojas</div>` : ""; })()}
       ${o.parcelas ? `<div class="parcelas">${esc(o.parcelas)}</div>` : ""}
       ${o.freteGratis ? `<div class="frete">Frete grátis</div>` : ""}
       ${d >= 40 ? `<div class="veredito-preco forte">${icon("flame")} Preço forte: ${d}% abaixo do preço antigo</div>` : d >= 20 ? `<div class="veredito-preco">${icon("chart")} Desconto real de ${d}% conferido</div>` : ""}
@@ -345,11 +346,6 @@ function renderFeed() {
   let html = "";
   const destaques = ordenarLista(ofertas.filter((o) => o.destaque || desconto(o) >= 30)).slice(0, 12);
   const ofertasDoDia = destaques.length ? destaques : ordenarLista(ofertas).slice(0, 12);
-  if (ofertasDoDia.length) {
-    html += `<section class="secao"><div class="secao-head"><h2>Ofertas do dia</h2>
-      <button class="link-btn" data-ver-tudo type="button">Mostrar todas as ofertas</button></div>
-      <div class="fileira">${ofertasDoDia.map(cardHTML).join("")}</div></section>`;
-  }
   const porLoja = [...new Set(ofertas.map((o) => o.loja))].map((loja) => {
     const daLoja = ofertas.filter((o) => o.loja === loja && o.status !== "invalida" && o.status !== "expirada");
     return { loja, nome: lojaDe(daLoja[0] || { loja }).nome, maior: Math.max(0, ...daLoja.map(desconto)), n: daLoja.length };
@@ -357,8 +353,13 @@ function renderFeed() {
   if (porLoja.length) {
     html += `<section class="secao"><div class="secao-head"><h2>Achadinhos por loja</h2></div>
       <div class="circulos-lojas">${porLoja.map((x) => `<button type="button" class="circulo-loja" data-loja-circ="${esc(x.loja)}">
-        <span class="circulo">${x.maior ? `até<br><strong>${x.maior}% OFF</strong>` : `<strong>${x.n}</strong><br>ofertas`}</span>
+        <span class="circulo"><span class="circulo-badge ${esc((LOJAS[x.loja]||{}).classe || x.loja)}">${esc(x.nome.split(/\s+/).map((p)=>p[0]).join("").slice(0,2).toUpperCase())}</span>${x.maior ? `até<br><strong>${x.maior}% OFF</strong>` : `<strong>${x.n}</strong><br>ofertas`}</span>
         <span>${esc(x.nome)}</span></button>`).join("")}</div></section>`;
+  }
+  if (ofertasDoDia.length) {
+    html += `<section class="secao"><div class="secao-head"><h2>Ofertas do dia</h2>
+      <button class="link-btn" data-ver-tudo type="button">Mostrar todas as ofertas</button></div>
+      <div class="fileira">${ofertasDoDia.map(cardHTML).join("")}</div></section>`;
   }
   html += `<section class="secao"><div class="secao-head"><h2>Categorias</h2></div>
     <div class="cat-tiles">${tilesCategorias()}</div></section>`;
@@ -867,7 +868,7 @@ async function init() {
   } catch { /* banco fora do ar: site segue com o ofertas.json */ }
 
   $("#search-form").addEventListener("submit", (e) => { e.preventDefault(); estado.busca = $("#busca").value.trim(); render(); irProsResultados(); });
-  $("#busca").addEventListener("input", (e) => { const era = estado.busca; estado.busca = e.target.value.trim(); render(false); renderChips(); renderFeed(); if (!era && estado.busca) irProsResultados(); });
+  /* digitar só mostra sugestões: sem render nem rolagem até Enter ou clique numa sugestão */
   $("#ordenar").addEventListener("change", (e) => { estado.ordenar = e.target.value; render(false); renderChips(); renderFeed(); });
   $("#limpar-filtros").addEventListener("click", limparFiltros);
   $("#brand").addEventListener("click", (e) => { e.preventDefault(); limparFiltros(); window.scrollTo({ top: 0, behavior: "smooth" }); });

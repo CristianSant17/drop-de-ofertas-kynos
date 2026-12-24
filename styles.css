@@ -899,3 +899,17 @@ body[data-pagina]:not([data-pagina="index.html"]):not([data-pagina=""]) .guirlan
 .a-partir strong{color:#3ddc84;font-size:1.15rem}
 .caras-recolhidas{margin-top:12px}
 .caras-recolhidas summary{cursor:pointer;color:#ffb81c;font-weight:700;padding:8px 0}
+
+/* autocomplete visível sobre o menu fixo + achadinhos com identidade da loja */
+.topbar{z-index:90}
+.search{overflow:visible!important;position:relative;z-index:95}
+.search input{border-radius:999px 0 0 999px}
+.search button{border-radius:0 999px 999px 0}
+.sugestoes{z-index:999!important;max-height:min(70vh,460px);overflow-y:auto}
+.circulo-badge{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#ffe600;color:#2d3277;font-weight:900;font-size:.8rem;margin-bottom:4px;border:2px solid rgba(255,255,255,.65)}
+.circulo-badge.amazon{background:#232f3e;color:#ff9900}
+.circulo-badge.shopee{background:#ee4d2d;color:#fff}
+.circulo-badge.magalu{background:#0086ff;color:#fff}
+.circulo-badge.kabum{background:#003399;color:#fff}
+.a-partir-card{margin-top:2px;font-size:.86rem;color:var(--texto2,#b8bcc7)}
+.a-partir-card strong{color:#3ddc84}
