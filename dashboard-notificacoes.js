@@ -191,6 +191,28 @@
     };
   }
 
+  async function desenharGanchos() {
+    const corpo = document.querySelector("#ganchos-corpo"); if (!corpo) return;
+    const padrao = window.DROP_GANCHOS_PADRAO || {};
+    const salvos = window.dropCarregarConfig ? await window.dropCarregarConfig("__ganchos__") : null;
+    const atuais = { ...padrao, ...(salvos && typeof salvos === "object" ? salvos : {}) };
+    corpo.innerHTML = `<p class="muted" style="margin-top:0">Gancho que entra no começo da legenda do WhatsApp/Instagram. Chave pode ser categoria ou palavra do título (ex.: ar-condicionado). No tracker dá pra trocar por produto.</p>
+      ${Object.entries(atuais).map(([k,v]) => `<div class="field"><label>${esc(k)}</label><textarea data-gancho-chave="${esc(k)}" rows="2" style="width:100%;padding:12px;border-radius:10px;border:1px solid #374151;background:#0b1220;color:#fff;font-family:inherit">${esc(v)}</textarea></div>`).join("")}
+      <div class="field"><label>Nova chave (categoria ou palavra)</label><input id="gancho-nova-chave" placeholder="Ex.: air fryer"></div>
+      <div class="field"><label>Gancho novo</label><textarea id="gancho-novo-texto" rows="2" style="width:100%;padding:12px;border-radius:10px;border:1px solid #374151;background:#0b1220;color:#fff;font-family:inherit"></textarea></div>
+      <button class="btn-main" id="ganchos-salvar" type="button" style="width:auto;padding:12px 26px">Salvar ganchos</button>
+      <p class="muted" id="ganchos-status"></p>`;
+    corpo.querySelector("#ganchos-salvar").onclick = async () => {
+      const valor = {};
+      corpo.querySelectorAll("[data-gancho-chave]").forEach((t) => { if (t.value.trim()) valor[t.dataset.ganchoChave] = t.value.trim(); });
+      const nk = corpo.querySelector("#gancho-nova-chave").value.trim();
+      const nt = corpo.querySelector("#gancho-novo-texto").value.trim();
+      if (nk && nt) valor[nk] = nt;
+      try { await salvarConfig("__ganchos__", valor, "https://drop.local/ganchos");
+        corpo.querySelector("#ganchos-status").textContent = "Ganchos salvos! O tracker já usa os novos.";
+      } catch (e) { corpo.querySelector("#ganchos-status").textContent = "Deu erro: " + e.message; }
+    };
+  }
   function montar() {
     if (montado || !document.querySelector(".dash-top")) return;
     montado = true;
@@ -201,7 +223,11 @@
     const secM = document.createElement("section");
     secM.className = "panel"; secM.id = "mensagens-admin";
     secM.innerHTML = `<h2>Mensagens prontas do tracker</h2><div id="mensagens-corpo"><p class="muted">Carregando…</p></div>`;
-    app.append(secN, secM);
+    const secG = document.createElement("section");
+    secG.className = "panel"; secG.id = "ganchos-admin";
+    secG.innerHTML = `<h2>Ganchos das mensagens por categoria/tópico</h2><div id="ganchos-corpo"><p class="muted">Carregando…</p></div>`;
+    app.append(secN, secM, secG);
+    desenharGanchos();
     desenharNotificacoes();
     desenharMensagens();
   }

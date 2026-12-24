@@ -196,10 +196,18 @@ function listaFiltrada() {
 const desconto = (o) => o.precoAntigo && o.preco && o.precoAntigo > o.preco
   ? Math.round((1 - o.preco / o.precoAntigo) * 100) : 0;
 
+let GANCHOS = { ...(window.DROP_GANCHOS_PADRAO || {}) };
+async function carregarGanchos(){ try{ const g = window.dropCarregarConfig ? await window.dropCarregarConfig("__ganchos__") : null; if(g && typeof g==="object") GANCHOS={...GANCHOS,...g}; }catch{} }
+function ganchoDe(o){
+  try{ const custom = JSON.parse(localStorage.getItem("drop:ganchos-oferta")||"{}")[o.id]; if(custom) return custom; }catch{}
+  const txt=(o.titulo||"").toLowerCase();
+  for(const [k,v] of Object.entries(GANCHOS)) if(v && txt.includes(k.toLowerCase())) return v;
+  return GANCHOS[o.categoria] || "";
+}
 function textoWhats(o) {
   const d = desconto(o);
   const titulo = limparTitulo(o.titulo);
-  const linhas = ["🔥 *" + titulo + "*", ""];
+  const gancho = ganchoDe(o); const linhas = [...(gancho ? [gancho, ""] : []), "🔥 *" + titulo + "*", ""];
   if (o.preco != null) {
     linhas.push("💵 *" + moeda(o.preco) + "*"
       + (o.precoAntigo ? " ~" + moeda(o.precoAntigo) + "~" : "")
@@ -239,7 +247,7 @@ async function registrar(o, acao) {
 function textoInsta(o) {
   const d = desconto(o);
   const titulo = limparTitulo(o.titulo);
-  const linhas = ["🔥 " + titulo, ""];
+  const ganchoI = ganchoDe(o).replace(/\*/g,""); const linhas = [...(ganchoI ? [ganchoI, ""] : []), "🔥 " + titulo, ""];
   if (o.preco != null) {
     linhas.push("💵 " + moeda(o.preco)
       + (o.precoAntigo ? " (de " + moeda(o.precoAntigo) + ")" : "")
@@ -426,6 +434,7 @@ function render() {
         ${o.precoAntigo ? `<div class="preco-antigo">De: <s>${moeda(o.precoAntigo)}</s></div>` : ""}
         ${o.preco != null ? `<div class="preco"><small>R$</small> ${moeda(o.preco).replace("R$", "").trim()}</div>` : ""}
         ${o.cupom?.codigo ? `<div class="cupom-card">${icon("ticket")} Cupom ${esc(o.cupom.codigo)}</div>` : ""}
+        <label class="gancho-campo">Gancho da mensagem<input data-gancho="${esc(o.id)}" value="${esc((() => { try { return JSON.parse(localStorage.getItem("drop:ganchos-oferta")||"{}")[o.id] || ""; } catch { return ""; } })())}" placeholder="${esc(ganchoDe(o) || "Ex.: calor de El Niño...")}"></label>
         <div class="card-acoes">
           <button class="btn btn-laranja" data-foto="${esc(o.id)}" type="button">${icon("copy")} Copiar foto</button>
           <button class="btn-sec" data-legenda="${esc(o.id)}" type="button">${icon("copy")} Copiar legenda</button>
@@ -450,7 +459,7 @@ function render() {
 
   app.innerHTML = `
     <header class="topbar"><div class="wrap topbar-in">
-      <a class="brand" href="index.html?v=20261224-polimento27"><img src="logo.jpg?v=20261224-polimento27" alt="" width="52" height="52">
+      <a class="brand" href="index.html?v=20261224-polimento28"><img src="logo.jpg?v=20261224-polimento28" alt="" width="52" height="52">
         <span class="brand-txt"><strong>Drop de Ofertas</strong><small>TRACKER DA EQUIPE</small></span></a>
       <div style="flex:1"></div>
       <span style="font-weight:800">${esc(perfil.nome)}</span>
@@ -546,3 +555,11 @@ function render() {
 }
 
 iniciar();
+
+document.addEventListener("input", (e) => {
+  const inp = e.target.closest?.("[data-gancho]"); if (!inp) return;
+  try { const m = JSON.parse(localStorage.getItem("drop:ganchos-oferta") || "{}");
+    if (inp.value.trim()) m[inp.dataset.gancho] = inp.value.trim(); else delete m[inp.dataset.gancho];
+    localStorage.setItem("drop:ganchos-oferta", JSON.stringify(m)); } catch {}
+});
+carregarGanchos();

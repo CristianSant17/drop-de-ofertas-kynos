@@ -3,7 +3,7 @@
 (function () {
   /* Versão do site: bump aqui E nos ?v= dos HTML a cada publicação.
      Links internos levam ?v= pra navegação nunca pegar HTML velho do cache do Pages. */
-  const VERSAO = "20261224-polimento27";
+  const VERSAO = "20261224-polimento28";
   const urlV = (href) => {
     const [base, hash] = href.split("#");
     const sep = base.includes("?") ? "&" : "?";
@@ -308,7 +308,12 @@
       try { vistas = JSON.parse(localStorage.getItem(CHAVE) || "null"); } catch (e) {}
       if (!vistas) { marcarVistas(); return; } // primeira visita: base, sem alarde
       const vO = new Set(vistas.ofertas || []), vC = new Set(vistas.cupons || []), vP = new Set(vistas.personalizadas || []);
+      const favIds = (() => { try { return new Set(JSON.parse(localStorage.getItem("drop:favoritos") || "[]")); } catch (e) { return new Set(); } })();
+      const favPrecos = (() => { try { return JSON.parse(localStorage.getItem("drop:fav-precos") || "{}"); } catch (e) { return {}; } })();
+      const quedasFav = ofertas.filter((o) => favIds.has(o.id) && favPrecos[o.id] != null && o.preco != null && o.preco < favPrecos[o.id])
+        .map((o) => ({ id: "fav:" + o.id + ":" + o.preco, tipo: "favorito", titulo: "Baixou! " + String(o.titulo || "").slice(0, 60), texto: "De " + moedaN(favPrecos[o.id]) + " pra " + moedaN(o.preco), preco: o.preco, imagem: o.imagem || "", link: o.link || "#" }));
       novas = [
+        ...quedasFav,
         ...(config.produtoNovo === false ? [] : ofertas).filter((o) => !vO.has(o.link || o.id)).map((o) => ({ id: "oferta:" + (o.link || o.id), tipo: "oferta", titulo: String(o.titulo || "Oferta nova").replace(/\s*[-–—|·:]\s*R\$\s*[\d.]+(?:,\d{1,2})?\b/gi, "").trim(), preco: o.preco ?? null, imagem: o.imagem || "", link: o.link || "#" })),
         ...(config.cupomNovo === false ? [] : cupons).filter((c) => !vC.has((c.codigo || "") + "|" + (c.link || ""))).map((c) => ({ id: "cupom:" + (c.codigo || "") + "|" + (c.link || ""), tipo: "cupom", titulo: (c.codigo ? c.codigo + " — " : "") + (c.descricao || "Cupom novo"), preco: null, imagem: "", link: urlV("cupons.html") })),
         ...personalizadas.filter((p) => !vP.has(p.id)).map((p) => ({ id: "personalizada:" + p.id, tipo: "personalizada", titulo: p.titulo, texto: p.texto || "", preco: null, imagem: "", link: p.link || urlV("index.html") })),
@@ -327,8 +332,13 @@
         ding();
         if ("Notification" in window && Notification.permission === "granted") {
           try {
-            const n = new Notification("Drop de Ofertas", { body: novasSemAlerta.length === 1 ? "1 novidade desde tua última visita" : novasSemAlerta.length + " novidades desde tua última visita", icon: "logo.jpg", silent: false });
-            n.onclick = () => { window.focus(); abrirPainel(true); n.close(); };
+            const corpo = novasSemAlerta.length === 1 ? novasSemAlerta[0].titulo : novasSemAlerta.length + " novidades desde tua última visita";
+            if (navigator.serviceWorker?.ready) {
+              navigator.serviceWorker.ready.then((reg) => reg.showNotification("Drop de Ofertas", { body: corpo, icon: "logo.jpg", badge: "logo.jpg", tag: "drop-novidades" })).catch(() => {});
+            } else {
+              const n = new Notification("Drop de Ofertas", { body: corpo, icon: "logo.jpg", silent: false });
+              n.onclick = () => { window.focus(); abrirPainel(true); n.close(); };
+            }
           } catch (e) {}
         }
       }
@@ -379,3 +389,8 @@
     else location.href = urlV("index.html?q=" + encodeURIComponent(input.value.trim()));
   });
 })();
+
+/* PWA: registra service worker leve (instalavel + notificacao na barra) */
+if ("serviceWorker" in navigator) {
+  addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}

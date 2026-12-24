@@ -1661,3 +1661,8 @@ html[data-tema="claro"] .tracker-secao-topo{color:#292524}
 @media(max-width:1100px){.grade-dia{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:860px){.grade-dia{grid-template-columns:repeat(3,1fr);gap:8px}}
 @media(max-width:480px){.grade-dia{grid-template-columns:repeat(2,1fr)}}
+
+.validade-card{color:#ffb81c;font-size:.82rem;font-weight:700;margin-top:4px}
+.btn-compartilhar{flex:0 0 auto}
+.gancho-campo{display:block;font-size:.8rem;font-weight:700;margin:8px 0}
+.gancho-campo input{width:100%;margin-top:4px;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.25);color:inherit;font:inherit}

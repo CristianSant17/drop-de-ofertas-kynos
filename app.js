@@ -4,7 +4,7 @@
    filtros, badges e botões se adaptam sozinhos. */
 
 const CANAL = "https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26";
-const VERSAO = window.DROP_VERSAO || "20261224-polimento27";
+const VERSAO = window.DROP_VERSAO || "20261224-polimento28";
 const urlV = window.dropUrl || ((href) => href + (href.includes("?") ? "&" : "?") + "v=" + VERSAO);
 
 const LOJAS_PADRAO = {
@@ -126,6 +126,7 @@ function normalizar(o) {
     criadoEm: o.criadoEm || o.criado_em || "",
     grupo: o.grupo || o.modelo || "",
     cupom: o.cupom || null,
+    validade: o.validade || o.expira_em || o.expiraEm || "",
     historicoPreco: o.historicoPreco || o.historico_preco || [],
   };
 }
@@ -298,6 +299,7 @@ function cardHTML(o) {
       ${(() => { const g = mesmoProduto(o); const n = new Set(g.map((x) => x.loja)).size; const min = Math.min(...g.map((x) => x.preco ?? Infinity)); return n > 1 && isFinite(min) ? `<div class="a-partir-card">a partir de <strong>${moeda(min)}</strong> em ${n} lojas</div>` : ""; })()}
       ${o.parcelas ? `<div class="parcelas">${esc(o.parcelas)}</div>` : ""}
       ${o.freteGratis ? `<div class="frete">Frete grátis</div>` : ""}
+      ${o.validade ? `<div class="validade-card">${icon("ticket")} Válido até ${esc(new Date(o.validade).toLocaleDateString("pt-BR"))}</div>` : ""}
       ${d >= 40 ? `<div class="veredito-preco forte">${icon("flame")} Preço forte: ${d}% abaixo do preço antigo</div>` : d >= 20 ? `<div class="veredito-preco">${icon("chart")} Desconto real de ${d}% conferido</div>` : ""}
       ${menorPreco30d(o) !== null && o.preco != null && menorPreco30d(o) < o.preco ? `<div class="historico-preco">${icon("chart")} Menor preço em 30 dias: <strong>${moeda(menorPreco30d(o))}</strong></div>` : ""}
       ${miniGrafico(o)}
@@ -309,6 +311,7 @@ function cardHTML(o) {
       </div>
       <div class="card-acoes">
         <a class="btn btn-oferta" href="${esc(o.link)}" target="_blank" rel="noopener sponsored">Ver oferta</a>
+        <button class="btn-sec btn-compartilhar" data-compartilhar="${esc(o.id)}" type="button" aria-label="Compartilhar oferta">Compartilhar</button>
         ${new Set(mesmoProduto(o).map((x) => x.loja)).size > 1
           ? `<button class="btn-sec btn-comparar" data-comparar="${esc(o.id)}" type="button">${icon("scale")} Comparar preços</button>`
           : `<a class="btn-sec btn-comparar" href="${urlV("comparar.html?q=" + encodeURIComponent(o.titulo.split(/\s+/).slice(0, 4).join(" ")))}">${icon("scale")} Comparar preços</a>`}
@@ -344,6 +347,15 @@ function ligarCards(raiz) {
   ligarGalerias(raiz);
   raiz.querySelectorAll("[data-fav]").forEach((b) => b.addEventListener("click", () => alternarFavorito(b.dataset.fav)));
   raiz.querySelectorAll("[data-comparar]").forEach((b) => b.addEventListener("click", () => abrirComparacao(b.dataset.comparar)));
+  raiz.querySelectorAll("[data-compartilhar]").forEach((b) => b.addEventListener("click", async () => {
+    const o = ofertas.find((x) => x.id === b.dataset.compartilhar); if (!o) return;
+    const texto = "🔥 " + o.titulo + (o.preco != null ? " por " + moeda(o.preco) : "") + " no Drop de Ofertas #publi";
+    if (navigator.share) { try { await navigator.share({ title: o.titulo, text: texto, url: o.link }); return; } catch {} }
+    const escolha = prompt("Compartilhar: digite 1 WhatsApp, 2 Telegram, 3 copiar link", "1");
+    if (escolha === "1") window.open("https://wa.me/?text=" + encodeURIComponent(texto + "\n" + o.link), "_blank");
+    else if (escolha === "2") window.open("https://t.me/share/url?url=" + encodeURIComponent(o.link) + "&text=" + encodeURIComponent(texto), "_blank");
+    else if (escolha === "3") { try { await navigator.clipboard.writeText(o.link); toast("Link copiado!"); } catch {} }
+  }));
   raiz.querySelectorAll("[data-cupom]").forEach((b) => b.addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(b.dataset.cupom); } catch {}
     toast("Cupom " + b.dataset.cupom + " copiado!");
@@ -486,8 +498,14 @@ function renderFeed() {
     feed.innerHTML = lista.length
       ? `${soParecidos ? `<p class="parecido-aviso">Não achei <strong>“${esc(estado.busca)}”</strong> exato — isto aqui é <strong>resultado parecido</strong>. <a href="${urlV("comparar.html?q=" + encodeURIComponent(estado.busca))}">Comparar nas lojas ›</a></p>` : ""}<div class="grid">${[...lista].sort((a,b)=>relevanciaBusca(b)-relevanciaBusca(a)).map(cardHTML).join("")}</div>`
       : `<div class="vazio"><strong>Não achei “${esc(estado.busca || "isso")}” no Drop ainda</strong>Procura direto nas lojas ou limpa os filtros pra ver tudo.<br><br>
-        ${estado.busca ? `<a class="btn btn-laranja" href="${urlV("comparar.html?q=" + encodeURIComponent(estado.busca))}">Comparar nas lojas</a> ` : ""}
+        ${estado.busca ? `<a class="btn btn-laranja" href="${urlV("comparar.html?q=" + encodeURIComponent(estado.busca))}">Comparar nas lojas</a> <button class="btn btn-whats" id="pedir-canal" type="button">Pedir no canal</button> ` : ""}
         <button class="btn btn-sec" id="vazio-limpar" type="button">Limpar filtros</button></div>`;
+    if (estado.busca && !lista.length) registrarEvento("busca_sem_resultado", { termo: estado.busca });
+    $("#pedir-canal")?.addEventListener("click", async () => {
+      registrarEvento("pedido", { termo: estado.busca });
+      try { await navigator.clipboard.writeText("Andy, garimpa pra mim: " + estado.busca); toast("Pedido copiado! Cola no canal."); } catch {}
+      window.open(CANAL, "_blank");
+    });
     const lc = $("#vazio-limpar");
     if (lc) lc.addEventListener("click", limparFiltros);
     ligarCards(feed);

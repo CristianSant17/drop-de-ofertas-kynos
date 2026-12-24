@@ -55,3 +55,17 @@ window.DROP_MENSAGENS_PADRAO = [
   { id: "insta", titulo: "Instagram @promoskynos (sem foto)", imagem: null,
     texto: "📸 *O Drop também tá no Instagram!*\n\nSegue lá pra não perder nenhuma oferta: @promoskynos\nhttps://www.instagram.com/promoskynos/\n\n#publi" },
 ];
+
+/* Ganchos personalizados por topico/categoria (editaveis no dashboard,
+   salvos em __ganchos__). {categoriaOuPalavra: "texto do gancho"} */
+window.DROP_GANCHOS_PADRAO = {
+  "ar-condicionado": "🥵 *Calor de El Niño não perdoa!* Garante o teu ar antes que o preço suba junto com a temperatura.",
+  "ventilador": "🥵 *Esse calor tá pedindo socorro?* Olha esse preço antes que acabe.",
+  "Casa Tech": "🏠 *Tua casa merece esse upgrade* — e teu bolso agradece o desconto.",
+  "PC Gamer": "🎮 *Setup novo, FPS lá em cima* sem estourar o orçamento.",
+  "Celulares": "📱 *Trocar de celular pagando menos* é agora.",
+  "Roupas": "👕 *Renova o guarda-roupa* pagando preço de promoção de verdade.",
+  "Beleza": "✨ *Autocuidado com desconto* — porque tu merece.",
+  "Monitores": "🖥️ *Tela nova muda o jogo* (e o trabalho também).",
+  "Games": "🕹️ *Pra zerar a fila de jogos* sem pesar no bolso.",
+};
