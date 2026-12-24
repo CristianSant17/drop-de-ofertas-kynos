@@ -52,6 +52,10 @@ window.DROP_MENSAGENS_PADRAO = [
     texto: "⚖️ *Antes de comprar, compara!*\n\nNo site do Drop tu busca o produto e vê o preço conferido e onde mais vale a pena comprar — Mercado Livre, Amazon, KaBuM, Shopee e mais.\n\n✨ Comparar agora: https://cristiansant17.github.io/drop-de-ofertas-kynos/comparar.html\n\n#publi" },
   { id: "orcamento", titulo: "Por orçamento", imagem: ["POR ORÇAMENTO", "Tem até quanto pra gastar?", "Drop de Ofertas"],
     texto: "💰 *Tem um valor em mente?*\n\nNo Drop tu escolhe a faixa — até R$ 100, R$ 300, R$ 700... — e vê só o que cabe no teu bolso, com desconto de verdade.\n\n✨ Ver por orçamento: https://cristiansant17.github.io/drop-de-ofertas-kynos/guia.html\n\n#publi" },
+  { id: "natal", titulo: "Natal — presente de última hora", imagem: ["ESPECIAL DE NATAL", "Presente bom, preço baixo", "Drop de Ofertas"],
+    texto: "🎄 *Chegou o Natal e ainda não comprou nada?* 😬\n\nCalma que dá tempo: no Drop tem presente pra mãe, pai e família toda com desconto de verdade — e cupom ativo pra pagar menos ainda.\n\n✨ Corre: https://cristiansant17.github.io/drop-de-ofertas-kynos/\n🎟️ Cupons: https://cristiansant17.github.io/drop-de-ofertas-kynos/cupons.html\n\n#publi" },
+  { id: "ano-novo", titulo: "Ano Novo — começa economizando", imagem: ["ANO NOVO", "Começa o ano pagando menos", "Drop de Ofertas"],
+    texto: "🎆 *Ano novo, bolso novo!*\n\nComeça 2027 economizando: ofertas conferidas todo dia, comparador de preços e cupons no site do Drop.\n\n✨ Entra aí: https://cristiansant17.github.io/drop-de-ofertas-kynos/\n\n#publi" },
   { id: "insta", titulo: "Instagram @promoskynos (sem foto)", imagem: null,
     texto: "📸 *O Drop também tá no Instagram!*\n\nSegue lá pra não perder nenhuma oferta: @promoskynos\nhttps://www.instagram.com/promoskynos/\n\n#publi" },
 ];
@@ -68,4 +72,10 @@ window.DROP_GANCHOS_PADRAO = {
   "Beleza": "✨ *Autocuidado com desconto* — porque tu merece.",
   "Monitores": "🖥️ *Tela nova muda o jogo* (e o trabalho também).",
   "Games": "🕹️ *Pra zerar a fila de jogos* sem pesar no bolso.",
+  "natal": "🎄 *Chegou o Natal e não comprou nada?* Corre que ainda dá tempo de garantir esse presente pagando menos!",
+  "presente": "🎁 *Presente de última hora sem pagar caro* — esse aqui salva!",
+  "mae": "💐 *Pra presentear a mãe* com algo que ela vai amar (e teu bolso também).",
+  "pai": "🎁 *Presente pro pai* com desconto de verdade, sem enrolação.",
+  "familia": "🎄 *Pra família toda* aproveitar — Natal bom é Natal com desconto.",
+  "ano-novo": "🎆 *Começa o ano novo economizando* — preço baixo pra entrar em 2027 no azul.",
 };

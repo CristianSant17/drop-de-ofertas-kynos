@@ -3,7 +3,7 @@
 (function () {
   /* Versão do site: bump aqui E nos ?v= dos HTML a cada publicação.
      Links internos levam ?v= pra navegação nunca pegar HTML velho do cache do Pages. */
-  const VERSAO = "20261224-polimento32";
+  const VERSAO = "20261224-polimento33";
   const urlV = (href) => {
     const [base, hash] = href.split("#");
     const sep = base.includes("?") ? "&" : "?";
@@ -80,6 +80,18 @@
     }, true);
     window.addEventListener("pageshow", esconder);
     window.addEventListener("beforeunload", mostrar);
+  } catch (e) {}
+  /* Faixa sazonal leve (24-31/12): Natal/Ano Novo sem poluir */
+  try {
+    const hoje = new Date();
+    if (pagina === "index.html" && hoje.getMonth() === 11 && hoje.getDate() >= 24) {
+      const faixa = document.createElement("div");
+      faixa.style.cssText = "background:linear-gradient(90deg,#7f1d1d,#b45309);color:#fff;text-align:center;padding:9px 12px;font-weight:800;font-size:.92rem";
+      faixa.innerHTML = hoje.getDate() <= 25
+        ? `🎄 Chegou o Natal e não comprou nada? <a href="${urlV("guia.html")}" style="color:#fde68a">Presente por orçamento</a> · <a href="${urlV("cupons.html")}" style="color:#fde68a">Cupons</a>`
+        : `🎆 Ano Novo chegando: começa economizando · <a href="${urlV("cupons.html")}" style="color:#fde68a">Cupons ativos</a>`;
+      document.body.prepend(faixa);
+    }
   } catch (e) {}
   const canal = "https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26";
   const insta = "https://www.instagram.com/promoskynos/";
