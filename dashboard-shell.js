@@ -31,6 +31,7 @@
     ["relatorio", "Relatório", "Números da semana"],
     ["log", "Log", "Últimos registros"],
     ["categorias", "Categorias", "Categorias do site"],
+    ["cupons", "Cupons", "Cadastrar cupom do Drop"],
     ["notificacoes", "Notificações", "Sino do site"],
     ["mensagens", "Mensagens do tracker", "Textos prontos pro canal"],
     ["anuncios", "Anúncios", "Publicidade no site"],
@@ -43,6 +44,7 @@
     if (/relatório/.test(titulo)) return "relatorio";
     if (/^log|últimos registros|ultimos registros/.test(titulo)) return "log";
     if (/categorias/.test(titulo)) return "categorias";
+    if (/^cupons/.test(titulo)) return "cupons";
     if (/notifica/.test(titulo)) return "notificacoes";
     if (/mensagens prontas/.test(titulo)) return "mensagens";
     if (/anúncios|anuncios/.test(titulo)) return "anuncios";

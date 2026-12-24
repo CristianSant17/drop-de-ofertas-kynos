@@ -14,6 +14,11 @@ const filtros = { busca: "", categoria: "todas", loja: "todas", responsavel: "to
 const LOTE = 20;
 let limiteFila = LOTE, limiteEnviadas = LOTE;
 const gruposFechados = new Set();
+/* secoes do tracker recolhiveis: fila abre, enviados/mensagens comecam
+   fechados pra pagina nao ficar gigante; escolha salva no aparelho */
+let secoesFechadas;
+try { secoesFechadas = new Set(JSON.parse(localStorage.getItem("drop:tracker-secoes") || '["enviados","mensagens"]')); }
+catch { secoesFechadas = new Set(["enviados", "mensagens"]); }
 const LOJAS_NOME = { mercadolivre: "Mercado Livre", amazon: "Amazon", kabum: "KaBuM", pichau: "Pichau", terabyte: "TerabyteShop", shopee: "Shopee", magalu: "Magalu", temu: "Temu", shein: "SHEIN" };
 
 function toast(msg) {
@@ -105,6 +110,17 @@ async function iniciar() {
         <p>Oi, ${esc(perfil.nome)}. Tua conta existe, mas o Cristian ainda precisa liberar tua missão no dashboard.</p>
         <button class="btn-main" id="sair" type="button">Sair</button></div></div>`;
       document.querySelector("#sair").onclick = sair;
+  document.querySelectorAll("[data-secao]").forEach((b) => b.onclick = () => {
+    secoesFechadas.has(b.dataset.secao) ? secoesFechadas.delete(b.dataset.secao) : secoesFechadas.add(b.dataset.secao);
+    try { localStorage.setItem("drop:tracker-secoes", JSON.stringify([...secoesFechadas])); } catch {}
+    render();
+  });
+  document.querySelectorAll("[data-ir]").forEach((b) => b.onclick = () => {
+    secoesFechadas.delete(b.dataset.ir);
+    try { localStorage.setItem("drop:tracker-secoes", JSON.stringify([...secoesFechadas])); } catch {}
+    render();
+    document.querySelector("#sec-" + b.dataset.ir)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
       return;
     }
     await carregar();
@@ -411,9 +427,20 @@ function render() {
     </article>`;
   };
 
+  const secaoTracker = (id, icone, titulo, conta, conteudo) => {
+    const fechada = secoesFechadas.has(id);
+    return `<section class="tracker-secao" id="sec-${id}">
+      <button class="tracker-secao-topo" data-secao="${id}" type="button" aria-expanded="${!fechada}">
+        <span>${icon(icone)} ${titulo}</span>
+        <span class="tracker-secao-meta">${conta !== null ? `<span class="secao-count">${conta}</span>` : ""}<span aria-hidden="true">${fechada ? "▸" : "▾"}</span></span>
+      </button>
+      ${fechada ? "" : `<div class="tracker-secao-corpo">${conteudo}</div>`}
+    </section>`;
+  };
+
   app.innerHTML = `
     <header class="topbar"><div class="wrap topbar-in">
-      <a class="brand" href="index.html?v=20261224-polimento20"><img src="logo.jpg?v=20261224-polimento20" alt="" width="52" height="52">
+      <a class="brand" href="index.html?v=20261224-polimento24"><img src="logo.jpg?v=20261224-polimento24" alt="" width="52" height="52">
         <span class="brand-txt"><strong>Drop de Ofertas</strong><small>TRACKER DA EQUIPE</small></span></a>
       <div style="flex:1"></div>
       <span style="font-weight:800">${esc(perfil.nome)}</span>
@@ -421,13 +448,18 @@ function render() {
     </div></header>
 
     <main class="wrap" style="padding-bottom:60px">
-      <section class="missao">
-        <div style="flex:1;min-width:240px">
+      <section class="missao missao-compacta">
+        <div style="flex:1;min-width:220px">
           <h2>Tua missão: ${cats.length ? esc(cats.join(" · ")) : "todas as categorias"}</h2>
           <div class="progresso"><div style="width:${minhaFila.length ? Math.round(feitas / minhaFila.length * 100) : 0}%"></div></div>
-          <p>${feitas} de ${minhaFila.length} enviadas</p>
+          <p>${feitas} de ${minhaFila.length} enviadas · ${fila.length} na fila</p>
         </div>
       </section>
+      <nav class="tracker-nav" aria-label="Seções do tracker">
+        <button type="button" data-ir="fila">Fila <b>${fila.length}</b></button>
+        <button type="button" data-ir="enviados">Enviados <b>${enviadas.length}</b></button>
+        <button type="button" data-ir="mensagens">Mensagens <b>${MENSAGENS_PRONTAS.length}</b></button>
+      </nav>
 
       <section class="toolbar" style="margin-top:16px">
         <div class="filtros" style="width:100%">
@@ -454,20 +486,15 @@ function render() {
         </div>
       </section>
 
-      <section>
-        <h2 class="secao-titulo">${icon("flame")} Na fila pra enviar <span class="secao-count">${fila.length}</span></h2>
-        ${fila.length ? secaoCards(fila, limiteFila, false, "fila")
-          : `<div class="vazio"><strong>Fila zerada</strong><br>Nada esperando envio nessa missão. Boa!</div>`}
-      </section>
+      ${secaoTracker("fila", "flame", "Na fila pra enviar", fila.length,
+        fila.length ? secaoCards(fila, limiteFila, false, "fila")
+          : `<div class="vazio"><strong>Fila zerada</strong><br>Nada esperando envio nessa missão. Boa!</div>`)}
 
-      <section>
-        <h2 class="secao-titulo">${icon("check")} Já enviados <span class="secao-count">${enviadas.length}</span></h2>
-        ${enviadas.length ? secaoCards(enviadas, limiteEnviadas, true, "enviadas")
-          : `<div class="vazio"><strong>Nada enviado ainda</strong><br>Quando confirmar um envio, o produto aparece aqui.</div>`}
-      </section>
+      ${secaoTracker("enviados", "check", "Já enviados", enviadas.length,
+        enviadas.length ? secaoCards(enviadas, limiteEnviadas, true, "enviadas")
+          : `<div class="vazio"><strong>Nada enviado ainda</strong><br>Quando confirmar um envio, o produto aparece aqui.</div>`)}
 
-      <section>
-        <h2 class="secao-titulo">${icon("flame")} Mensagens prontas pro canal</h2>
+      ${secaoTracker("mensagens", "flame", "Mensagens prontas pro canal", MENSAGENS_PRONTAS.length, `
         <div class="grid">
           ${MENSAGENS_PRONTAS.map((m) => `<article class="card"><div class="card-body">
             <strong>${esc(m.titulo)}</strong>
@@ -476,8 +503,7 @@ function render() {
               ${m.imagem ? `<button class="chip-filtro" data-msg-foto="${m.id}" type="button">Copiar imagem</button>` : ""}
               <button class="chip-filtro" data-msg-texto="${m.id}" type="button">Copiar legenda</button>
             </div></div></article>`).join("")}
-        </div>
-      </section>
+        </div>`)}
     </main>`;
 
   document.querySelector("#sair").onclick = sair;

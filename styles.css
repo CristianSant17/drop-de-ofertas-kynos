@@ -1611,3 +1611,30 @@ html[data-tema="claro"] .catnav button.cat-todas::before{background:#fff1e6}
   .cat-tiles{padding-top:8px!important;gap:8px!important}
   .cupons{padding-top:8px!important}
 }
+
+/* ===== Ofertas do dia: duas fileiras passando sozinhas (marquee) ===== */
+.secao-dia .marquee-fileira{scroll-snap-type:none;scrollbar-width:none;padding-top:10px;padding-bottom:4px}
+.secao-dia .marquee-fileira::-webkit-scrollbar{display:none}
+.secao-dia .marquee-fileira + .marquee-fileira{padding-top:6px}
+
+/* ===== Tracker organizado: cards de secao recolhiveis + nav rapida ===== */
+.missao-compacta{padding:14px 18px!important;margin-top:14px!important}
+.missao-compacta h2{font-size:1.02rem!important}
+.missao-compacta .progresso{margin-top:8px}
+.tracker-nav{position:sticky;top:0;z-index:60;display:flex;gap:8px;padding:10px 0;background:var(--bg,#17181c)}
+.tracker-nav button{flex:1;min-height:48px;border:1px solid var(--borda,#3a3d46);border-radius:14px;background:#26282f;color:#f5f1e8;font:inherit;font-weight:900;cursor:pointer}
+.tracker-nav button b{background:#f25c05;color:#fff;border-radius:999px;padding:1px 9px;margin-left:4px}
+.tracker-secao{background:#1d1e23;border:1px solid #2e3038;border-radius:18px;padding:6px 14px 14px;margin-top:14px}
+.tracker-secao-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:54px;padding:8px 2px;border:0;background:none;color:#fff;font:inherit;font-weight:900;font-size:1.08rem;cursor:pointer;text-align:left}
+.tracker-secao-topo .icon{color:#ff7a1a;width:24px;height:24px;vertical-align:-5px;margin-right:6px}
+.tracker-secao-meta{display:flex;align-items:center;gap:10px;font-size:1.1rem}
+.tracker-secao .tracker-grupo-topo{margin-top:8px}
+html[data-tema="claro"] .tracker-nav{background:#f3ede1}
+html[data-tema="claro"] .tracker-nav button{background:#fffdf8;color:#292524;border-color:#e0d4bd}
+html[data-tema="claro"] .tracker-secao{background:#fffdf8;border-color:#e8dfcf}
+html[data-tema="claro"] .tracker-secao-topo{color:#292524}
+@media(max-width:860px){
+  .tracker-secao{padding:4px 10px 12px;border-radius:16px}
+  .tracker-secao-topo{font-size:1rem;min-height:50px}
+  .secao-dia .marquee-fileira{padding-top:8px}
+}

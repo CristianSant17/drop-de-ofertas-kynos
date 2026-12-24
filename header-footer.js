@@ -3,7 +3,7 @@
 (function () {
   /* Versão do site: bump aqui E nos ?v= dos HTML a cada publicação.
      Links internos levam ?v= pra navegação nunca pegar HTML velho do cache do Pages. */
-  const VERSAO = "20261224-polimento23";
+  const VERSAO = "20261224-polimento24";
   const urlV = (href) => {
     const [base, hash] = href.split("#");
     const sep = base.includes("?") ? "&" : "?";
@@ -281,8 +281,11 @@
             { headers: { apikey: cfg.publishableKey, Authorization: "Bearer " + cfg.publishableKey } });
           if (r.ok) {
             const links = new Set(ofertas.map((o) => o.link));
+            const brutas = await r.json();
+            try { const lista = JSON.parse(brutas.find((o) => o.id === "__cupons__")?.titulo || "[]");
+              if (Array.isArray(lista)) cupons = [...lista.filter((c) => c && c.codigo && c.ativo !== false && c.status !== "expirado"), ...cupons]; } catch (e) {}
             /* NUNCA notificar fila do servidor nem linha de config: só oferta pronta */
-            ofertas = [...(await r.json()).filter((o) => !links.has(o.link) && !String(o.id || "").startsWith("__")
+            ofertas = [...brutas.filter((o) => !links.has(o.link) && !String(o.id || "").startsWith("__")
               && o.status !== "pendente" && o.status !== "erro" && o.status !== "oculta"
               && o.status !== "invalida" && o.status !== "expirada"), ...ofertas];
           }

@@ -4,7 +4,7 @@
    filtros, badges e botões se adaptam sozinhos. */
 
 const CANAL = "https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26";
-const VERSAO = window.DROP_VERSAO || "20261224-polimento20";
+const VERSAO = window.DROP_VERSAO || "20261224-polimento24";
 const urlV = window.dropUrl || ((href) => href + (href.includes("?") ? "&" : "?") + "v=" + VERSAO);
 
 const LOJAS_PADRAO = {
@@ -400,6 +400,33 @@ function ativarArrastoFileiras(raiz) {
       if (moveu) { e.preventDefault(); e.stopPropagation(); moveu = false; }
     }, true);
     f.addEventListener("dragstart", (e) => e.preventDefault());
+    /* marquee: passa sozinha, pausa no toque/hover/foco, respeita reduced-motion */
+    if (f.dataset.marquee && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const dir = Number(f.dataset.marquee) || 1;
+      let pausado = false, retomar = null, ultimo = performance.now();
+      const pausar = (ms) => { pausado = true; clearTimeout(retomar); if (ms) retomar = setTimeout(() => { pausado = false; }, ms); };
+      f.addEventListener("pointerenter", () => pausar());
+      f.addEventListener("pointerleave", () => pausar(600));
+      f.addEventListener("pointerdown", () => pausar());
+      f.addEventListener("pointerup", () => pausar(2500));
+      f.addEventListener("touchstart", () => pausar(), { passive: true });
+      f.addEventListener("touchend", () => pausar(2500), { passive: true });
+      f.addEventListener("focusin", () => pausar());
+      f.addEventListener("focusout", () => pausar(600));
+      if (dir < 0) requestAnimationFrame(() => { f.scrollLeft = f.scrollWidth / 2; });
+      const passo = (agora) => {
+        if (!f.isConnected) return;
+        const dt = Math.min(50, agora - ultimo); ultimo = agora;
+        const metade = f.scrollWidth / 2;
+        if (!pausado && metade > f.clientWidth) {
+          f.scrollLeft += dir * dt * 0.035;
+          if (f.scrollLeft >= metade) f.scrollLeft -= metade;
+          if (f.scrollLeft <= 0) f.scrollLeft += metade;
+        }
+        requestAnimationFrame(passo);
+      };
+      requestAnimationFrame(passo);
+    }
   });
 }
 
@@ -449,9 +476,16 @@ function renderFeed() {
   const destaques = ordenarLista(ofertas.filter((o) => o.destaque || desconto(o) >= 30)).slice(0, 12);
   const ofertasDoDia = destaques.length ? destaques : ordenarLista(ofertas).slice(0, 12);
   if (ofertasDoDia.length) {
-    html += `<section class="secao"><div class="secao-head"><h2>Ofertas do dia</h2>
+    /* Duas fileiras passando sozinhas (marquee suave): uma pra cada lado,
+       pausa no toque/hover e arrastar continua funcionando. Conteudo
+       duplicado pra volta ser invisivel. */
+    const fileiraA = ofertasDoDia.filter((_, i) => i % 2 === 0);
+    const fileiraB = ofertasDoDia.filter((_, i) => i % 2 === 1);
+    const marquee = (lista, dir) => lista.length
+      ? `<div class="fileira marquee-fileira" data-marquee="${dir}" aria-label="Ofertas do dia deslizando">${[...lista, ...lista].map(cardHTML).join("")}</div>` : "";
+    html += `<section class="secao secao-dia"><div class="secao-head"><h2>Ofertas do dia</h2>
       <button class="link-btn" data-ver-tudo type="button">Mostrar todas as ofertas</button></div>
-      <div class="fileira">${ofertasDoDia.map(cardHTML).join("")}</div></section>`;
+      ${marquee(fileiraA, 1)}${marquee(fileiraB, -1)}</section>`;
   }
   html += `<section class="secao"><div class="secao-head"><h2>Categorias</h2></div>
     <div class="cat-tiles">${tilesCategorias()}</div></section>`;
@@ -460,8 +494,8 @@ function renderFeed() {
     html += `<section class="secao"><div class="secao-head"><h2>${icon("ticket")} Cupons ativos</h2></div>
       <div class="cupons">${cuponsAtivos.map((c) => `<div class="cupom-box">
         <button type="button" class="cupom-codigo grande" data-cupom="${esc(c.codigo)}">${esc(c.codigo)} ⧉</button>
-        <p>${esc(c.descricao || "")}</p>
-        ${c.linkAtivar ? `<a href="${esc(c.linkAtivar)}" target="_blank" rel="noopener sponsored">Ativar cupom ›</a>` : ""}
+        <p>${esc([c.desconto, c.descricao].filter(Boolean).join(" — "))}</p>
+        ${(c.linkAtivar || c.link) ? `<a href="${esc(c.linkAtivar || c.link)}" target="_blank" rel="noopener sponsored">Ativar cupom ›</a>` : ""}
       </div>`).join("")}</div></section>`;
   }
   const jaMostradas = new Set(ofertasDoDia.map((o) => o.id));
@@ -990,6 +1024,8 @@ async function init() {
       });
       if (r.ok) {
         const brutas = await r.json();
+        const cfgCupons = brutas.find((o) => o.id === "__cupons__");
+        try { const lista = JSON.parse(cfgCupons?.titulo || "[]"); if (Array.isArray(lista)) cupons = [...lista.filter((c) => c && c.codigo && c.ativo !== false), ...cupons]; } catch {}
         const cfgCats = brutas.find((o) => o.id === "__categorias__");
         try { const extras = JSON.parse(cfgCats?.titulo || "[]"); if (Array.isArray(extras)) CATEGORIAS_BASE = [...new Set([...CATEGORIAS_BASE, ...extras.filter((c) => typeof c === "string" && c.trim() && c !== "Outros")])]; } catch {}
         const doBanco = brutas.filter((o) => !String(o.id || "").startsWith("__") && o.status !== "pendente" && o.status !== "erro").map(normalizar);
