@@ -3,7 +3,7 @@
 (function () {
   /* Versão do site: bump aqui E nos ?v= dos HTML a cada publicação.
      Links internos levam ?v= pra navegação nunca pegar HTML velho do cache do Pages. */
-  const VERSAO = "20261224-polimento11";
+  const VERSAO = "20261224-polimento12";
   const urlV = (href) => {
     const [base, hash] = href.split("#");
     const sep = base.includes("?") ? "&" : "?";
@@ -80,6 +80,7 @@
         <button type="submit" aria-label="Buscar"><span data-icon="search"></span></button>
       </form>
       <nav class="top-actions">
+        <button class="top-btn sino" id="btn-novidades" type="button" aria-label="Novidades" aria-haspopup="true"><span data-icon="bell"></span> <span>Novidades</span> <b id="novidades-count" hidden>0</b></button>
         <a class="top-btn" id="btn-favoritos" href="${urlV("index.html#favoritos")}"><span data-icon="heart"></span> <span>Favoritos</span> <b id="fav-count">${favs}</b></a>
         <a class="top-btn insta" href="${insta}" target="_blank" rel="noopener" aria-label="Instagram @promoskynos"><span data-icon="instagram"></span> <span>@promoskynos</span></a>
         <a class="top-btn whats" href="${canal}" target="_blank" rel="noopener"><span data-icon="chat"></span> <span>Canal</span></a>
@@ -125,6 +126,127 @@
     <div class="wrap rodape-fim"><span>Preço pode mudar na loja — confira antes de fechar. Links de afiliado identificados. #publi</span><a href="${urlV("tracker.html")}">Área da equipe</a></div>`;
   const footerAntigo = document.querySelector("footer");
   if (footerAntigo) footerAntigo.replaceWith(footer); else document.body.appendChild(footer);
+
+
+  /* ---------- novidades: sino com badge desde a última visita ----------
+     Sem backend e sem push falso: compara ofertas/cupons atuais com o que
+     este navegador já viu (localStorage). Primeira visita vira a base,
+     sem badge nem toast. Notification só com permissão pedida no botão. */
+  (function novidades() {
+    const escN = (x) => String(x ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const moedaN = (v) => v == null ? "" : Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    const CHAVE = "drop:novidades-vistas";
+    let novas = [], atuais = null;
+
+    const bg = document.createElement("div");
+    bg.className = "drawer-bg novidades-bg"; bg.hidden = true;
+    const painel = document.createElement("aside");
+    painel.className = "drawer novidades-painel"; painel.hidden = true;
+    painel.setAttribute("aria-label", "Novidades do Drop");
+    painel.innerHTML = `<div class="drawer-head"><h2>Novidades</h2>
+      <button type="button" class="link-btn fechar-grande" id="fechar-novidades">Fechar ✕</button></div>
+      <div id="lista-novidades"></div>
+      <div class="novidades-rodape">
+        <button type="button" class="btn btn-oferta" id="ativar-notificacao" hidden>Ativar notificações neste aparelho</button>
+        <p class="mini" id="notificacao-status"></p>
+      </div>`;
+    document.body.append(bg, painel);
+
+    const badge = () => document.querySelector("#novidades-count");
+    function atualizarBadge() {
+      const b = badge(); if (!b) return;
+      b.textContent = novas.length > 99 ? "99+" : String(novas.length);
+      b.hidden = !novas.length;
+    }
+    function marcarVistas() {
+      if (!atuais) return;
+      try { localStorage.setItem(CHAVE, JSON.stringify({ ...atuais, quando: new Date().toISOString() })); } catch (e) {}
+    }
+    function statusNotificacao() {
+      const btn = painel.querySelector("#ativar-notificacao");
+      const st = painel.querySelector("#notificacao-status");
+      if (!("Notification" in window)) { btn.hidden = true; st.textContent = "Este navegador não suporta notificações. O sino aqui no site continua funcionando."; return; }
+      if (Notification.permission === "granted") { btn.hidden = true; st.textContent = "Notificações ativadas neste aparelho: ao abrir o Drop com novidade, a gente avisa. Sem push com o site fechado."; }
+      else if (Notification.permission === "denied") { btn.hidden = true; st.textContent = "Notificações bloqueadas no navegador. O sino aqui no site continua funcionando."; }
+      else { btn.hidden = false; st.textContent = "Opcional: avisar neste aparelho quando tu abrir o Drop e tiver novidade. Sem push com o site fechado."; }
+    }
+    function renderPainel() {
+      painel.querySelector("#lista-novidades").innerHTML = novas.length ? novas.map((n) => `
+        <a class="novidade-item" href="${escN(n.link)}" ${n.tipo === "oferta" ? 'target="_blank" rel="noopener sponsored"' : ""}>
+          ${n.imagem ? `<img src="${escN(n.imagem)}" alt="" loading="lazy">` : `<span class="novidade-sem">${n.tipo === "cupom" ? "Cupom" : "Novo"}</span>`}
+          <span class="novidade-txt"><strong>${escN(n.titulo)}</strong>
+          <small>${n.tipo === "cupom" ? "Cupom novo" : "Oferta nova"}${n.preco != null ? " · " + moedaN(n.preco) : ""}</small></span>
+          <span class="novidade-seta">›</span></a>`).join("")
+        : `<div class="vazio" style="box-shadow:none"><strong>Nada novo desde tua última visita</strong>Quando cair oferta ou cupom novo, aparece aqui e no sino.</div>`;
+      statusNotificacao();
+    }
+    function abrirPainel(abrir) {
+      painel.hidden = !abrir; bg.hidden = !abrir;
+      document.body.classList.toggle("gaveta-aberta", abrir);
+      if (abrir) { renderPainel(); marcarVistas(); novas = []; atualizarBadge(); }
+    }
+    document.querySelector("#btn-novidades")?.addEventListener("click", () => abrirPainel(true));
+    painel.querySelector("#fechar-novidades").addEventListener("click", () => abrirPainel(false));
+    bg.addEventListener("click", () => abrirPainel(false));
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !painel.hidden) abrirPainel(false); });
+    painel.querySelector("#ativar-notificacao").addEventListener("click", async () => {
+      try { await Notification.requestPermission(); } catch (e) {}
+      statusNotificacao();
+    });
+
+    function toastNovidades() {
+      const t = document.createElement("button");
+      t.type = "button"; t.className = "toast-novidades";
+      t.textContent = novas.length === 1 ? "1 novidade desde tua última visita — toca pra ver" : novas.length + " novidades desde tua última visita — toca pra ver";
+      t.addEventListener("click", () => { t.remove(); abrirPainel(true); });
+      document.body.appendChild(t);
+      requestAnimationFrame(() => t.classList.add("mostra"));
+      setTimeout(() => { t.classList.remove("mostra"); setTimeout(() => t.remove(), 350); }, 7000);
+    }
+
+    (async () => {
+      let ofertas = [], cupons = [];
+      try {
+        const dados = await (await fetch("ofertas.json?t=" + Date.now())).json();
+        ofertas = (Array.isArray(dados) ? dados : dados.ofertas || []).filter((o) => o.status !== "invalida" && o.status !== "expirada");
+        cupons = (dados.cupons || []).filter((c) => c.status !== "expirado" && c.status !== "invalido");
+      } catch (e) {}
+      try {
+        if (!window.DROP_SUPABASE) await new Promise((res) => { const sc = document.createElement("script"); sc.src = "supabase-config.js?v=" + VERSAO; sc.onload = res; sc.onerror = res; document.head.appendChild(sc); });
+        const cfg = window.DROP_SUPABASE;
+        if (cfg?.url && cfg?.publishableKey) {
+          const r = await fetch(cfg.url + "/rest/v1/ofertas_site?select=*&order=criado_em.desc&limit=500",
+            { headers: { apikey: cfg.publishableKey, Authorization: "Bearer " + cfg.publishableKey } });
+          if (r.ok) {
+            const links = new Set(ofertas.map((o) => o.link));
+            ofertas = [...(await r.json()).filter((o) => !links.has(o.link)), ...ofertas];
+          }
+        }
+      } catch (e) {}
+      atuais = {
+        ofertas: ofertas.map((o) => o.link || o.id),
+        cupons: cupons.map((c) => (c.codigo || "") + "|" + (c.link || "")),
+      };
+      let vistas = null;
+      try { vistas = JSON.parse(localStorage.getItem(CHAVE) || "null"); } catch (e) {}
+      if (!vistas) { marcarVistas(); return; } // primeira visita: base, sem alarde
+      const vO = new Set(vistas.ofertas || []), vC = new Set(vistas.cupons || []);
+      novas = [
+        ...ofertas.filter((o) => !vO.has(o.link || o.id)).map((o) => ({ tipo: "oferta", titulo: String(o.titulo || "Oferta nova").replace(/\s*[-–—|·:]\s*R\$\s*[\d.]+(?:,\d{1,2})?\b/gi, "").trim(), preco: o.preco ?? null, imagem: o.imagem || "", link: o.link || "#" })),
+        ...cupons.filter((c) => !vC.has((c.codigo || "") + "|" + (c.link || ""))).map((c) => ({ tipo: "cupom", titulo: (c.codigo ? c.codigo + " — " : "") + (c.descricao || "Cupom novo"), preco: null, imagem: "", link: urlV("cupons.html") })),
+      ];
+      atualizarBadge();
+      if (novas.length) {
+        toastNovidades();
+        if ("Notification" in window && Notification.permission === "granted") {
+          try {
+            const n = new Notification("Drop de Ofertas", { body: novas.length === 1 ? "1 novidade desde tua última visita" : novas.length + " novidades desde tua última visita", icon: "logo.jpg" });
+            n.onclick = () => { window.focus(); abrirPainel(true); n.close(); };
+          } catch (e) {}
+        }
+      }
+    })();
+  })();
 
   /* guirlanda realista pendurada nos cantos + luzinhas ao clicar */
   if (document.body.classList.contains("tema-natal") && (pagina === "index.html" || pagina === "")) {

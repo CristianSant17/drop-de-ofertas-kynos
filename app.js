@@ -4,7 +4,7 @@
    filtros, badges e botões se adaptam sozinhos. */
 
 const CANAL = "https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26";
-const VERSAO = window.DROP_VERSAO || "20261224-polimento11";
+const VERSAO = window.DROP_VERSAO || "20261224-polimento12";
 const urlV = window.dropUrl || ((href) => href + (href.includes("?") ? "&" : "?") + "v=" + VERSAO);
 
 const LOJAS_PADRAO = {
@@ -642,6 +642,7 @@ function renderFavoritos() {
 function abrirFavoritos(abrir) {
   $("#drawer-favoritos").hidden = !abrir;
   $("#drawer-bg").hidden = !abrir;
+  document.body.classList.toggle("gaveta-aberta", abrir);
   if (abrir) renderFavoritos();
 }
 
@@ -968,8 +969,29 @@ async function init() {
   $("#btn-favoritos").addEventListener("click", (e) => { e.preventDefault(); abrirFavoritos(true); });
   $("#fechar-favoritos").addEventListener("click", () => abrirFavoritos(false));
   $("#drawer-bg").addEventListener("click", () => abrirFavoritos(false));
-  $("#abrir-filtros").addEventListener("click", () => $("#sidebar").classList.add("aberta"));
-  $("#fechar-filtros").addEventListener("click", () => $("#sidebar").classList.remove("aberta"));
+  /* gaveta de filtros no celular: fundo, X, Esc e Aplicar fecham */
+  const filtrosBg = document.createElement("div");
+  filtrosBg.className = "drawer-bg filtros-bg"; filtrosBg.hidden = true;
+  document.body.appendChild(filtrosBg);
+  const flutuante = document.createElement("button");
+  flutuante.type = "button"; flutuante.id = "filtros-flutuante"; flutuante.className = "filtros-flutuante";
+  flutuante.innerHTML = `${icon("filter")} Filtros`;
+  document.body.appendChild(flutuante);
+  const aplicar = document.createElement("button");
+  aplicar.type = "button"; aplicar.className = "btn btn-oferta aplicar-filtros"; aplicar.textContent = "Aplicar filtros";
+  $("#sidebar").appendChild(aplicar);
+  const abrirFiltros = (abrir) => {
+    $("#sidebar").classList.toggle("aberta", abrir);
+    filtrosBg.hidden = !abrir;
+    document.body.classList.toggle("gaveta-aberta", abrir);
+    flutuante.setAttribute("aria-expanded", String(abrir));
+  };
+  $("#abrir-filtros").addEventListener("click", () => abrirFiltros(true));
+  flutuante.addEventListener("click", () => abrirFiltros(true));
+  $("#fechar-filtros").addEventListener("click", () => abrirFiltros(false));
+  filtrosBg.addEventListener("click", () => abrirFiltros(false));
+  aplicar.addEventListener("click", () => { abrirFiltros(false); irProsResultados(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { abrirFiltros(false); abrirFavoritos(false); } });
   document.querySelectorAll("[data-goto-cat]").forEach((b) => b.addEventListener("click", () => {
     estado.categorias = new Set([b.dataset.gotoCat]);
     render();

@@ -1169,3 +1169,52 @@ body.tema-natal .mainnav::after{content:"";position:absolute;left:0;right:0;bott
   .fileira .btn-comparar{padding:8px 6px;font-size:.8rem;margin-top:6px}
   .fileira .loja-badge{font-size:.68rem}
 }
+
+/* ===== mobile utilizavel: gaveta de filtros, header, sino de novidades ===== */
+body.gaveta-aberta{overflow:hidden}
+.filtros-flutuante{display:none}
+.aplicar-filtros{display:none}
+.sino{position:relative}
+#novidades-count{position:absolute;top:-6px;right:-6px;background:#e11d48;color:#fff;border-radius:999px;min-width:20px;height:20px;display:grid;place-items:center;font-size:.72rem;font-weight:900;padding:0 5px;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+#novidades-count[hidden]{display:none}
+.novidades-bg{z-index:202!important}
+.novidades-painel{z-index:203!important;display:flex;flex-direction:column}
+.novidades-painel[hidden]{display:none}
+#lista-novidades{flex:1}
+.novidade-item{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--borda);text-decoration:none;color:var(--texto)}
+.novidade-item img{width:56px;height:56px;object-fit:contain;background:#f7f4ec;border-radius:10px;flex:none}
+.novidade-sem{width:56px;height:56px;display:grid;place-items:center;background:rgba(255,184,28,.16);color:var(--dourado);border-radius:10px;font-weight:900;font-size:.72rem;flex:none;text-align:center}
+.novidade-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.novidade-txt strong{font-size:.9rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.novidade-txt small{color:var(--texto2);font-weight:700}
+.novidade-seta{font-size:1.4rem;color:var(--dourado)}
+.novidades-rodape{border-top:1px solid var(--borda);padding-top:14px;margin-top:8px}
+.novidades-rodape .btn{width:100%}
+.toast-novidades{position:fixed;left:50%;bottom:22px;transform:translate(-50%,90px);background:var(--grafite2,#1f2126);color:#fff;border:1px solid var(--dourado,#ffb81c);font-weight:800;padding:13px 20px;border-radius:999px;transition:transform .3s;z-index:230;max-width:92vw;text-align:center;box-shadow:0 12px 32px rgba(0,0,0,.45);cursor:pointer;font-size:.92rem}
+.toast-novidades.mostra{transform:translate(-50%,0)}
+.fechar-grande{font-size:1rem;font-weight:900;padding:10px 14px;min-height:44px}
+.drawer-head{position:sticky;top:-18px;background:inherit;z-index:2;padding-top:6px}
+@media(max-width:860px){
+  /* header: logo + busca + icones sem estourar */
+  .topbar-in{gap:8px}
+  .brand img{width:42px;height:42px}
+  .search{flex:1;min-width:0}
+  .search input{min-width:0;font-size:16px}
+  .top-actions{gap:4px;flex:none}
+  .top-btn{padding:8px;min-height:42px}
+  .top-btn.insta{display:none}
+  .mainnav-in,.catnav .wrap{justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+  .mainnav-link,.catnav button{flex:none;white-space:nowrap}
+  .confianca-strip{display:flex;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+  .confianca-strip>span{flex:none;white-space:nowrap}
+  /* gaveta de filtros: fora da tela quando fechada, nunca consome a tela */
+  .home-ml .sidebar{display:block!important;position:fixed!important;top:0;left:0;height:100dvh;width:min(340px,88vw);z-index:205!important;background:var(--grafite2,#1f2126);border-radius:0;overflow-y:auto;overscroll-behavior:contain;padding:16px;transform:translateX(-105%);visibility:hidden;transition:transform .28s ease,visibility .28s;box-shadow:12px 0 36px rgba(0,0,0,.5)}
+  .home-ml .sidebar.aberta{transform:none;visibility:visible}
+  .filtros-bg{z-index:204!important}
+  .sidebar .side-head{position:sticky;top:-16px;background:var(--grafite2,#1f2126);z-index:2;padding:10px 0}
+  #fechar-filtros{display:inline-block!important;font-size:1rem;font-weight:900;padding:10px 14px;min-height:44px;color:var(--dourado)}
+  .aplicar-filtros{display:block;position:sticky;bottom:0;width:100%;margin-top:16px;padding:14px;font-size:1rem;z-index:2}
+  .filtros-flutuante{display:inline-flex;align-items:center;gap:7px;position:fixed;left:14px;bottom:18px;z-index:150;background:linear-gradient(180deg,var(--dourado),var(--laranja));color:#241300;border:0;border-radius:999px;font-weight:900;padding:13px 20px;box-shadow:0 12px 28px rgba(0,0,0,.45);cursor:pointer}
+  .drawer{width:min(400px,94vw)}
+  .novidades-painel{width:min(400px,94vw)}
+}
