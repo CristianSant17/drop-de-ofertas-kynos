@@ -3,7 +3,7 @@
    de quem enviou/faturou e selecionar missão por categoria (sem escrever). */
 (function () {
   const CFG = window.DROP_SUPABASE || {};
-  const CATEGORIAS = ["Monitores", "Periféricos", "Áudio", "PC Gamer", "Celulares", "Games", "Casa Tech", "Roupas", "Casa", "Beleza", "Esporte", "Mobilidade", "Brinquedos", "Outros"];
+  let CATEGORIAS = ["Monitores", "Periféricos", "Áudio", "PC Gamer", "Celulares", "Games", "Casa Tech", "Roupas", "Casa", "Beleza", "Esporte", "Mobilidade", "Brinquedos", "Outros"];
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const sessao = () => { try { return JSON.parse(localStorage.getItem("drop:sessao") || "null"); } catch { return null; } };
   async function api(path, opcoes = {}) {
@@ -49,9 +49,10 @@
         api("perfis?select=*&order=nome"),
         api("ofertas_ocultas?select=*").catch(() => []),
       ]);
+      if (window.dropCarregarCategorias) CATEGORIAS = await window.dropCarregarCategorias();
       const ocultos = new Set(ocultas.map((o) => o.link));
       const todos = [
-        ...produtos.map((o) => ({ ...o, fonte: "banco" })),
+        ...produtos.filter((o) => o.id !== "__categorias__").map((o) => ({ ...o, fonte: "banco" })),
         ...doArquivo.filter((o) => !produtos.some((p) => p.link === o.link))
           .map((o) => ({ ...o, criado_em: o.criadoEm, fonte: "arquivo" })),
       ].filter((o) => !ocultos.has(o.link));

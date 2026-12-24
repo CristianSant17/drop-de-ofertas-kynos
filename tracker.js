@@ -123,7 +123,9 @@ const REGRAS_CATEGORIA = [
 const corrigirCategoria = (o) => (o.categoria && o.categoria !== "Outros") ? o.categoria
   : (REGRAS_CATEGORIA.find(([, re]) => re.test(o.titulo || ""))?.[0] || o.categoria || "Outros");
 
+let TODAS_CATEGORIAS = [];
 async function carregar() {
+  TODAS_CATEGORIAS = window.dropCarregarCategorias ? await window.dropCarregarCategorias() : [];
   const [dados, posts] = await Promise.all([
     fetch("ofertas.json?t=" + Date.now()).then((r) => r.json()),
     api("postagens?select=*&order=quando.desc&limit=1000").catch(() => []),
@@ -133,7 +135,7 @@ async function carregar() {
   try {
     const doBanco = await api("ofertas_site?select=*&order=criado_em.desc&limit=500");
     const links = new Set(ofertas.map((o) => o.link));
-    ofertas = [...doBanco.filter((o) => !links.has(o.link)).map((o) => ({
+    ofertas = [...doBanco.filter((o) => o.id !== "__categorias__" && !links.has(o.link)).map((o) => ({
       ...o, precoAntigo: o.preco_antigo, freteGratis: o.frete_gratis, criadoEm: o.criado_em,
     })), ...ofertas];
   } catch { /* sem banco, segue só com o ofertas.json */ }
@@ -289,9 +291,8 @@ async function confirmarEnviado(o) {
 
 function render() {
   const cats = minhasCategorias();
-  const categoriasVisiveis = [...new Set(ofertas
-    .filter((o) => !cats.length || cats.includes(o.categoria))
-    .map((o) => o.categoria))];
+  const categoriasVisiveis = [...new Set([...TODAS_CATEGORIAS, ...ofertas.map((o) => o.categoria)])]
+    .filter((c) => c !== "Outros" && (!cats.length || cats.includes(c)));
   const minhaFila = ofertas.filter((o) => !cats.length || cats.includes(o.categoria));
   const feitas = minhaFila.filter((o) => postadaPor(o.id)).length;
   const lista = listaFiltrada();
@@ -325,7 +326,7 @@ function render() {
 
   app.innerHTML = `
     <header class="topbar"><div class="wrap topbar-in">
-      <a class="brand" href="index.html?v=20261224-polimento12"><img src="logo.jpg?v=20261224-polimento12" alt="" width="52" height="52">
+      <a class="brand" href="index.html?v=20261224-polimento13"><img src="logo.jpg?v=20261224-polimento13" alt="" width="52" height="52">
         <span class="brand-txt"><strong>Drop de Ofertas</strong><small>TRACKER DA EQUIPE</small></span></a>
       <div style="flex:1"></div>
       <span style="font-weight:800">${esc(perfil.nome)}</span>

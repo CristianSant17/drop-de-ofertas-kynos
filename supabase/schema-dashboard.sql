@@ -172,3 +172,17 @@ drop policy if exists "admin apaga lancamentos" on public.lancamentos;
 create policy "admin apaga lancamentos" on public.lancamentos
   for delete to authenticated using (public.eh_admin());
 grant delete on public.lancamentos to authenticated;
+
+-- Categorias criadas pelo admin: hoje guardadas na linha __categorias__ da
+-- ofertas_site (leitura pública, escrita admin). Tabela própria opcional:
+create table if not exists public.categorias (
+  nome text primary key,
+  criado_em timestamptz not null default now()
+);
+alter table public.categorias enable row level security;
+drop policy if exists "categorias leitura publica" on public.categorias;
+create policy "categorias leitura publica" on public.categorias for select to anon, authenticated using (true);
+drop policy if exists "admin gerencia categorias" on public.categorias;
+create policy "admin gerencia categorias" on public.categorias for all to authenticated using (public.eh_admin()) with check (public.eh_admin());
+grant select on public.categorias to anon, authenticated;
+grant insert, update, delete on public.categorias to authenticated;

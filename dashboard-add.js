@@ -3,7 +3,7 @@
    da página pública, cadastra no Supabase e a oferta aparece no site e no tracker. */
 (function () {
   const CFG = window.DROP_SUPABASE || {};
-  const CATEGORIAS = ["Monitores", "Periféricos", "Áudio", "PC Gamer", "Celulares", "Games", "Casa Tech", "Roupas", "Casa", "Beleza", "Esporte", "Mobilidade", "Brinquedos", "Outros"];
+  let CATEGORIAS = ["Monitores", "Periféricos", "Áudio", "PC Gamer", "Celulares", "Games", "Casa Tech", "Roupas", "Casa", "Beleza", "Esporte", "Mobilidade", "Brinquedos", "Outros"];
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   const sessao = () => { try { return JSON.parse(localStorage.getItem("drop:sessao") || "null"); } catch { return null; } };
@@ -53,7 +53,75 @@
     return m ? Number(m[1].replace(/\./g, "").replace(",", ".")) : null;
   }
 
-  async function enriquecer(link, textoColado) {
+
+  /* Leitura da página em cadeia: Microlink (com retry) -> proxies CORS públicos
+     lendo OG/JSON-LD. O Microlink grátis tem limite por IP e às vezes o navegador
+     bloqueia; a cadeia garante que colar o link quase sempre baste. */
+  const comTimeout = (url, ms) => fetch(url, { signal: AbortSignal.timeout(ms) });
+  function limparTitulo(t) {
+    return String(t || "").trim().replace(/\s*-\s*R\$[\d.,]+\s*$/i, "").replace(/\s*\|\s*Mercado Livre.*$/i, "").trim();
+  }
+  async function viaMicrolink(link, prerender) {
+    const u = "https://api.microlink.io/?" + (prerender ? "prerender=true&" : "") + "url=" + encodeURIComponent(link);
+    const r = await comTimeout(u, 15000);
+    if (!r.ok) throw new Error("microlink " + r.status);
+    const d = (await r.json())?.data || {};
+    if (!d.title) throw new Error("microlink vazio");
+    return { titulo: limparTitulo(d.title), imagem: d.image?.url || "", preco: precoDoTexto(d.title) ?? precoDoTexto(d.description) };
+  }
+  function parseHtml(html) {
+    const meta = (prop) => {
+      const m = html.match(new RegExp('property=["\']' + prop + '["\'][^>]*content=["\']([^"\']+)["\']', "i"))
+        || html.match(new RegExp('content=["\']([^"\']+)["\'][^>]*property=["\']' + prop + '["\']', "i"));
+      return m ? m[1].replace(/&amp;/g, "&").replace(/&quot;/g, '"') : "";
+    };
+    let titulo = meta("og:title"), imagem = meta("og:image"), preco = precoDoTexto(titulo) ?? precoDoTexto(meta("og:description"));
+    const ld = html.match(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/i);
+    if (ld) {
+      try {
+        const j = JSON.parse(ld[1]);
+        const prod = Array.isArray(j) ? j.find((x) => x["@type"] === "Product") : j;
+        if (prod) {
+          titulo = titulo || prod.name || "";
+          imagem = imagem || (Array.isArray(prod.image) ? prod.image[0] : prod.image) || "";
+          const oferta = Array.isArray(prod.offers) ? prod.offers[0] : prod.offers;
+          if (preco === null && oferta?.price) preco = Number(oferta.price);
+        }
+      } catch { /* JSON-LD quebrado, segue com OG */ }
+    }
+    if (!titulo) titulo = (html.match(/<title[^>]*>([^<]+)<\/title>/i) || [])[1] || "";
+    if (!imagem) imagem = (html.match(/https:\/\/http2\.mlstatic\.com\/[^\s"']+/) || [])[0] || "";
+    return { titulo: limparTitulo(titulo), imagem, preco };
+  }
+  async function viaProxy(link, montar) {
+    const r = await comTimeout(montar(link), 20000);
+    if (!r.ok) throw new Error("proxy " + r.status);
+    const dados = parseHtml(await r.text());
+    if (!dados.titulo || /mercado livre$/i.test(dados.titulo)) throw new Error("proxy sem título");
+    return dados;
+  }
+  async function lerPagina(link, avisar) {
+    const tentativas = [
+      () => viaMicrolink(link, false),
+      () => viaMicrolink(link, false),
+      () => viaProxy(link, (l) => "https://api.allorigins.win/raw?url=" + encodeURIComponent(l)),
+      () => viaProxy(link, (l) => "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(l)),
+      () => viaMicrolink(link, true),
+      () => viaProxy(link, (l) => "https://r.jina.ai/" + l),
+    ];
+    let parcial = null;
+    for (let i = 0; i < tentativas.length; i++) {
+      try {
+        const d = await tentativas[i]();
+        if (d.titulo && d.preco !== null) return d;
+        parcial = parcial || d;
+      } catch { /* próxima fonte */ }
+      if (avisar && i === 1) avisar("A primeira leitura falhou, tentando outro caminho...");
+    }
+    return parcial;
+  }
+
+  async function enriquecer(link, textoColado, avisar) {
     const dados = { titulo: "", preco: null, precoAntigo: null, imagem: "", cupom: null };
     // preço/cupom do texto colado (post de grupo) valem mais que o da página
     const de = textoColado.match(/[Dd]e:?\s*R\$\s*([\d.]+,\d{2})/);
@@ -66,17 +134,22 @@
       .find((l) => l.length > 12 && !/^(de|por|cupom|compre|mais drops)/i.test(l));
     if (tituloColado) dados.titulo = tituloColado.replace(/\s*-\s*R\$[\d.,]+\s*$/i, "");
 
-    try {
-      const r = await fetch("https://api.microlink.io/?url=" + encodeURIComponent(link));
-      const j = await r.json();
-      const d = j?.data || {};
-      if (d.title && !dados.titulo) dados.titulo = d.title.replace(/\s*-\s*R\$[\d.,]+\s*$/i, "").trim();
-      if (d.image?.url) dados.imagem = d.image.url;
-      if (dados.preco === null) dados.preco = precoDoTexto(d.title) ?? precoDoTexto(d.description);
-    } catch { /* sem enriquecimento, cai pro manual */ }
+    const lido = await lerPagina(link, avisar);
+    if (lido) {
+      if (lido.titulo && !dados.titulo) dados.titulo = lido.titulo;
+      if (lido.imagem) dados.imagem = lido.imagem;
+      if (dados.preco === null) dados.preco = lido.preco;
+    }
     return dados;
   }
 
+  async function atualizarCategorias() {
+    if (window.dropCarregarCategorias) {
+      CATEGORIAS = await window.dropCarregarCategorias();
+      const sel = document.querySelector("#qa-cat");
+      if (sel) { const atual = sel.value; sel.innerHTML = CATEGORIAS.map((c) => `<option>${esc(c)}</option>`).join(""); sel.value = CATEGORIAS.includes(atual) ? atual : "Outros"; }
+    }
+  }
   function montar() {
     if (document.querySelector("#quick-add")) return;
     const topo = document.querySelector(".dash-top");
@@ -156,7 +229,7 @@
         for (const linkBruto of links) {
           const link = linkBruto.replace(/[)\].,]+$/, "");
           status.textContent = "Lendo a página do produto...";
-          const dados = await enriquecer(link, texto);
+          const dados = await enriquecer(link, texto, (m) => { status.textContent = m; });
           if (!dados.titulo || dados.preco === null) {
             pendente = { link, ...dados };
             sec.querySelector("#qa-titulo").value = dados.titulo || "";
@@ -203,6 +276,7 @@
       } catch (e) { status.textContent = "Deu erro: " + e.message; }
     };
     input.focus();
+    atualizarCategorias();
   }
 
   new MutationObserver(montar).observe(document.querySelector("#app"), { childList: true });

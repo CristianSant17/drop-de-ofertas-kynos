@@ -4,7 +4,7 @@
    filtros, badges e botões se adaptam sozinhos. */
 
 const CANAL = "https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26";
-const VERSAO = window.DROP_VERSAO || "20261224-polimento12";
+const VERSAO = window.DROP_VERSAO || "20261224-polimento13";
 const urlV = window.dropUrl || ((href) => href + (href.includes("?") ? "&" : "?") + "v=" + VERSAO);
 
 const LOJAS_PADRAO = {
@@ -19,7 +19,7 @@ const LOJAS_PADRAO = {
   shein: { nome: "SHEIN", classe: "shein", sigla: "SN" },
 };
 
-const CATEGORIAS_BASE = ["Monitores", "Periféricos", "Áudio", "PC Gamer", "Celulares", "Games", "Casa Tech", "Roupas", "Casa", "Beleza", "Esporte", "Mobilidade", "Brinquedos"];
+let CATEGORIAS_BASE = ["Monitores", "Periféricos", "Áudio", "PC Gamer", "Celulares", "Games", "Casa Tech", "Roupas", "Casa", "Beleza", "Esporte", "Mobilidade", "Brinquedos"];
 /* categoria pelo título: corrige "Outros" antigo e classifica o novo */
 const REGRAS_CATEGORIA = [
   ["Mobilidade", /triciclo|bicicleta|bike|patinete|moto el[ée]trica|scooter|hoverboard/i],
@@ -947,7 +947,10 @@ async function init() {
         headers: { apikey: cfg.publishableKey, Authorization: "Bearer " + cfg.publishableKey },
       });
       if (r.ok) {
-        const doBanco = (await r.json()).map(normalizar);
+        const brutas = await r.json();
+        const cfgCats = brutas.find((o) => o.id === "__categorias__");
+        try { const extras = JSON.parse(cfgCats?.titulo || "[]"); if (Array.isArray(extras)) CATEGORIAS_BASE = [...new Set([...CATEGORIAS_BASE, ...extras.filter((c) => typeof c === "string" && c.trim() && c !== "Outros")])]; } catch {}
+        const doBanco = brutas.filter((o) => o.id !== "__categorias__").map(normalizar);
         const links = new Set(ofertas.map((o) => o.link));
         ofertas = [...doBanco.filter((o) => !links.has(o.link)), ...ofertas];
       }
