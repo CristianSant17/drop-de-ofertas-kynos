@@ -1111,3 +1111,20 @@ body.tema-natal .mainnav::after{content:"";position:absolute;left:0;right:0;bott
 .loja-busca-card .loja-logo img,.loja-busca-card.loja-temu .loja-logo img{width:22px!important;height:22px!important;max-width:22px!important;padding:0!important;margin:0!important;background:transparent!important;border-radius:50%!important;object-fit:contain!important}
 /* comparador com 1 loja: cartao centralizado em largura sensata */
 .lojas-lado:has(>.loja-opcao:only-child){grid-template-columns:minmax(260px,420px)!important;justify-content:center!important}
+
+/* ===== debug ML comparador + cartao unico + fileiras arrastaveis ===== */
+/* logo ML recortado no oval, sem margem branca: badge oval amarelo */
+.loja-badge.loja-mercadolivre .loja-logo{width:32px!important;min-width:32px!important;height:22px!important;background:#ffe600!important;border-radius:999px!important}
+.loja-badge.loja-mercadolivre .loja-logo img{width:100%!important;height:100%!important;max-width:100%!important;object-fit:cover!important;border-radius:999px!important;background:#ffe600!important}
+.loja-busca-card.loja-mercadolivre .loja-logo{width:36px!important;min-width:36px!important;height:26px!important}
+.circulo-badge.mercadolivre img{object-fit:cover!important;background:#ffe600!important}
+/* comparador 1 loja: grupo inteiro encolhe e centraliza, sem faixa vazia */
+.grupo-comp:has(.lojas-lado>.loja-opcao:only-child){max-width:480px!important;margin-left:auto!important;margin-right:auto!important}
+.grupo-comp:has(.lojas-lado>.loja-opcao:only-child) .lojas-lado{grid-template-columns:minmax(0,1fr)!important;justify-content:stretch!important}
+/* fileiras por categoria: carrossel arrastavel (swipe mobile + mouse PC) */
+.fileira{cursor:grab;scroll-snap-type:x proximity!important;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none}
+.fileira::-webkit-scrollbar{display:none}
+.fileira.arrastando-fileira{cursor:grabbing;scroll-snap-type:none!important;user-select:none}
+.fileira.arrastando-fileira *{pointer-events:none!important}
+.fileira .card{scroll-snap-align:start}
+.fileira img{-webkit-user-drag:none;user-select:none}

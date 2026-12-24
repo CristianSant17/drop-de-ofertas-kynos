@@ -4,7 +4,7 @@
    filtros, badges e botões se adaptam sozinhos. */
 
 const CANAL = "https://whatsapp.com/channel/0029VbEeo31HFxP5Xkc46K26";
-const VERSAO = window.DROP_VERSAO || "20261224-polimento6";
+const VERSAO = window.DROP_VERSAO || "20261224-polimento7";
 const urlV = window.dropUrl || ((href) => href + (href.includes("?") ? "&" : "?") + "v=" + VERSAO);
 
 const LOJAS_PADRAO = {
@@ -315,6 +315,34 @@ function irProsResultados() {
   const topo = alvo.getBoundingClientRect().top + window.scrollY - (document.querySelector(".topbar")?.offsetHeight || 0) - 8;
   window.scrollTo({ top: Math.max(0, topo), behavior: "smooth" });
 }
+
+/* Fileiras de produtos arrastáveis: swipe nativo no mobile (overflow-x +
+   snap) e arrastar com mouse no PC, sem vazar clique nos cards. */
+function ativarArrastoFileiras(raiz) {
+  raiz.querySelectorAll(".fileira").forEach((f) => {
+    if (f.dataset.arrasto) return;
+    f.dataset.arrasto = "1";
+    let down = false, startX = 0, startScroll = 0, moveu = false;
+    f.addEventListener("pointerdown", (e) => {
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      down = true; moveu = false; startX = e.clientX; startScroll = f.scrollLeft;
+    });
+    f.addEventListener("pointermove", (e) => {
+      if (!down) return;
+      const dx = e.clientX - startX;
+      if (!moveu && Math.abs(dx) > 6) { moveu = true; f.classList.add("arrastando-fileira"); try { f.setPointerCapture(e.pointerId); } catch {} }
+      if (moveu) f.scrollLeft = startScroll - dx;
+    });
+    const soltar = () => { down = false; f.classList.remove("arrastando-fileira"); };
+    f.addEventListener("pointerup", soltar);
+    f.addEventListener("pointercancel", soltar);
+    f.addEventListener("click", (e) => {
+      if (moveu) { e.preventDefault(); e.stopPropagation(); moveu = false; }
+    }, true);
+    f.addEventListener("dragstart", (e) => e.preventDefault());
+  });
+}
+
 function renderFeed() {
   document.body.classList.toggle("filtrando", filtrando());
   const ach = $("#achadinhos-lojas"); if (ach && ach.innerHTML) ach.hidden = filtrando();
@@ -386,6 +414,7 @@ function renderFeed() {
       <div class="fileira">${daCat.map(cardHTML).join("")}</div></section>`;
   }
   feed.innerHTML = html;
+  ativarArrastoFileiras(feed);
   feed.querySelector("[data-ver-tudo]")?.addEventListener("click", () => {
     estado.modoBusca = true;
     render();
