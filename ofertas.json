@@ -19,6 +19,27 @@
   },
   "ofertas": [
     {
+      "id": "quebra-sol-para-brisa-carro-protetor-solar-guarda-chuva-r-28-2026-12-25",
+      "titulo": "Quebra Sol Para Brisa Carro Protetor Solar Guarda Chuva",
+      "categoria": "Beleza",
+      "loja": "mercadolivre",
+      "atributos": {},
+      "preco": 28.69,
+      "imagem": "https://http2.mlstatic.com/D_NQ_NP_641143-MLB121224794475_112026-F.jpg",
+      "imagens": [
+        "https://http2.mlstatic.com/D_NQ_NP_641143-MLB121224794475_112026-F.jpg",
+        "https://http2.mlstatic.com/D_NQ_NP_707014-MLA110242942605_042026-F.jpg"
+      ],
+      "link": "https://meli.la/16PvpFH",
+      "avaliacao": 4.6,
+      "obs": "",
+      "responsavel": "Carioca",
+      "status": "valida",
+      "ultimaVerificacao": "2026-12-25T17:24:22.390Z",
+      "data": "25/12/2026",
+      "criadoEm": "2026-12-25T17:24:22.390Z"
+    },
+    {
       "id": "webcam-full-hd-1080p-com-microfone-duplo-e-capa-de-privacida-2026-12-24",
       "titulo": "Webcam Full HD 1080p com Microfone Duplo e Capa de Privacidade USB para PC",
       "categoria": "Periféricos",
